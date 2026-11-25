@@ -2,12 +2,16 @@
   "name": "@oyren-ai/codemaths-leango",
   "version": "1.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Human-readable, graph-structured Lean 4 & Mathlib curriculum content for LeanGo (CodeMaths)",
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate.mjs",
     "build": "node scripts/validate.mjs && node scripts/build-bundle.mjs",
-    "test": "node scripts/validate.mjs && node scripts/build-bundle.mjs"
+    "test": "node scripts/validate.mjs && node scripts/build-bundle.mjs",
+    "dev": "npm --prefix app run dev",
+    "app": "npm --prefix app run dev",
+    "build:app": "npm --prefix app run build"
   },
   "files": [
     "manifest.json",
