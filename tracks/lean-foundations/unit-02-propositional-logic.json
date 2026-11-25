@@ -1,0 +1,794 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-2",
+  "number": 2,
+  "title": "Propositional Logic",
+  "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications.",
+  "accentColor": "#0284c7",
+  "guidebook": [
+    {
+      "tactic": "intro h",
+      "summary": "Turns a goal `⊢ P → Q` into hypothesis `h : P` and new goal `⊢ Q`.",
+      "example": "theorem id (P : Prop) : P → P := by\n  intro hp\n  exact hp"
+    },
+    {
+      "tactic": "exact h",
+      "summary": "Closes the current goal when term `h` has the exact type of the goal.",
+      "example": "exact hp"
+    },
+    {
+      "tactic": "apply hpq",
+      "summary": "If `hpq : P → Q` and the goal is `⊢ Q`, reduces the goal backward to `⊢ P`.",
+      "example": "apply hpq\nexact hp"
+    },
+    {
+      "tactic": "have hq : Q := ...",
+      "summary": "Adds a new intermediate fact `hq : Q` to the local context (forward reasoning).",
+      "example": "have hq : Q := hpq hp"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u2-l1",
+      "unitId": "unit-2",
+      "order": 4,
+      "title": "intro & exact",
+      "subtitle": "Reading the ⊢ Infoview",
+      "icon": "arrow-forward-circle-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "intro",
+        "exact",
+        "⊢"
+      ],
+      "exercises": [
+        {
+          "id": "u2-l1-e1",
+          "kind": "predict_goal",
+          "prompt": "What does the Infoview look like after `intro hp`?",
+          "hint": "`intro hp` moves the left side of `→` into your hypotheses above `⊢`.",
+          "explanation": "`intro hp` assumes `hp : P` so your remaining goal shrinks from `P → Q` to `Q`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              }
+            ],
+            "goal": "P → Q"
+          },
+          "appliedTactic": "intro hp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l1-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove `P → P` step by step",
+          "theoremSignature": "theorem imp_self (P : Prop) : P → P := by",
+          "hint": "First assume `P` with `intro hp`, then hand `hp` directly to `exact`.",
+          "explanation": "Every implication proof starts by introducing its assumption into context.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P → P"
+              },
+              "prompt": "Assume the premise of the implication:",
+              "options": [
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "exact P"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "We now have `hp : P` and need `⊢ P`. Close the goal:",
+              "options": [
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e3",
+          "kind": "order_lines",
+          "prompt": "Order the tactics to prove `P → Q → P`",
+          "subtitle": "Tap each proof line in order. Leave out the wrong line!",
+          "theoremSignature": "theorem imp_const (P Q : Prop) : P → Q → P := by",
+          "hint": "Introduce `hp` first, then `hq`, then return `hp` (not `hq`).",
+          "explanation": "`P → Q → P` associates right as `P → (Q → P)`, so two `intro`s give `hp : P` and `hq : Q`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hq",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Introduce both premises on one line",
+          "hint": "`intro` accepts multiple names separated by spaces.",
+          "explanation": "`intro hp hq` is shorthand for `intro hp` followed by `intro hq`.",
+          "codeTemplate": "theorem second (P Q : Prop) : P → Q → Q := by\n  ___0___ hp hq\n  ___1___ hq",
+          "answers": [
+            "intro",
+            "exact"
+          ],
+          "choices": [
+            "intro",
+            "exact",
+            "rfl",
+            "apply",
+            "def"
+          ]
+        },
+        {
+          "id": "u2-l1-e5",
+          "kind": "assemble",
+          "prompt": "Prove `P → Q → Q` in term mode (no `by`)",
+          "prefix": "theorem second_term (P Q : Prop) : P → Q → Q :=",
+          "hint": "Under Curry–Howard, a proof of `P → Q → Q` is just a function `fun hp hq => hq`.",
+          "explanation": "A proof of an implication IS a function from proofs of the premise to proofs of the conclusion!",
+          "answerTokens": [
+            "fun",
+            "hp",
+            "hq",
+            "=>",
+            "hq"
+          ],
+          "distractors": [
+            "hp",
+            "by",
+            "intro",
+            "exact"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u2-l2",
+      "unitId": "unit-2",
+      "order": 5,
+      "title": "Backward Reasoning",
+      "subtitle": "Working backward with apply",
+      "icon": "return-up-back-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "apply"
+      ],
+      "exercises": [
+        {
+          "id": "u2-l2-e1",
+          "kind": "predict_goal",
+          "prompt": "What is the new goal after `apply hpq`?",
+          "hint": "Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.",
+          "explanation": "`apply hpq` matches the conclusion `Q` with the current goal and leaves its premise `P` as the new goal.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hpq",
+                "type": "P → Q"
+              }
+            ],
+            "goal": "Q"
+          },
+          "appliedTactic": "apply hpq",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                }
+              ],
+              "goal": "P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                }
+              ],
+              "goal": "P → Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l2-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove modus ponens using `apply`",
+          "theoremSignature": "theorem mp (hp : P) (hpq : P → Q) : Q := by",
+          "hint": "Apply `hpq` to reduce the goal from `Q` to `P`, then close with `exact hp`.",
+          "explanation": "Chaining `apply` backward from the goal is one of the most idiomatic Lean 4 workflows.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Reduce the goal `⊢ Q` using `hpq`:",
+              "options": [
+                {
+                  "code": "apply hpq"
+                },
+                {
+                  "code": "intro hpq"
+                },
+                {
+                  "code": "exact hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Now finish the remaining goal `⊢ P`:",
+              "options": [
+                {
+                  "code": "apply hpq"
+                },
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e3",
+          "kind": "order_lines",
+          "prompt": "Order the proof of implication transitivity",
+          "theoremSignature": "theorem imp_trans (hpq : P → Q) (hqr : Q → R) : P → R := by",
+          "hint": "Assume `hp : P`, work backward from `R` via `hqr`, then via `hpq`, then close with `hp`.",
+          "explanation": "Working backward: `R` ← `Q` (via `hqr`) ← `P` (via `hpq`) ← `hp`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "apply hqr",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "apply hpq",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hqr",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Pick the right order of `apply` steps",
+          "hint": "Start from the final goal `C`: which hypothesis ends in `C`?",
+          "explanation": "`h2 : B → C` matches goal `C` first, leaving `B`; then `h1 : A → B` leaves `A`.",
+          "codeTemplate": "theorem chain (h1 : A → B) (h2 : B → C) (ha : A) : C := by\n  apply ___0___\n  apply ___1___\n  exact ha",
+          "answers": [
+            "h2",
+            "h1"
+          ],
+          "choices": [
+            "h2",
+            "h1",
+            "ha",
+            "C",
+            "A"
+          ]
+        },
+        {
+          "id": "u2-l2-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each tactic with what it does",
+          "hint": "`intro` peels off `→` on the goal; `apply` uses an existing `→` hypothesis backward.",
+          "explanation": "Knowing `intro`, `exact`, and `apply` unlocks a huge slice of Lean 4 proofs.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "intro h",
+              "right": "Move premise of → into context"
+            },
+            {
+              "id": "p2",
+              "left": "exact h",
+              "right": "Close goal matching h"
+            },
+            {
+              "id": "p3",
+              "left": "apply h",
+              "right": "Reduce goal backward via h"
+            },
+            {
+              "id": "p4",
+              "left": "⊢ Q",
+              "right": "Current goal to prove"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u2-l3",
+      "unitId": "unit-2",
+      "order": 6,
+      "title": "Forward Steps with have",
+      "subtitle": "Building intermediate facts",
+      "icon": "layers-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "have"
+      ],
+      "exercises": [
+        {
+          "id": "u2-l3-e1",
+          "kind": "predict_goal",
+          "prompt": "How does `have` update the Infoview?",
+          "hint": "`have` proves a new local hypothesis without changing the target goal `⊢ R`.",
+          "explanation": "`have hq : Q := hpq hp` applies `hpq` to `hp` forward and adds `hq : Q` to your context.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hpq",
+                "type": "P → Q"
+              }
+            ],
+            "goal": "R"
+          },
+          "appliedTactic": "have hq : Q := hpq hp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                }
+              ],
+              "goal": "Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "hq",
+                  "type": "R",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l3-e2",
+          "kind": "assemble",
+          "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
+          "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
+          "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`.",
+          "answerTokens": [
+            "have",
+            "hq",
+            ":",
+            "Q",
+            ":=",
+            "hpq",
+            "hp"
+          ],
+          "distractors": [
+            "apply",
+            "by",
+            "→"
+          ]
+        },
+        {
+          "id": "u2-l3-e3",
+          "kind": "tactic_step",
+          "prompt": "Solve a 2-step chain using forward reasoning",
+          "theoremSignature": "theorem fwd (hp : P) (hpq : P → Q) (hqr : Q → R) : R := by",
+          "hint": "First build `hq : Q`, then pass `hq` to `hqr`.",
+          "explanation": "`have` reads just like a human math proof: establish an intermediate fact, then use it.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Establish `Q` in the context first:",
+              "options": [
+                {
+                  "code": "have hq : Q := hpq hp"
+                },
+                {
+                  "code": "intro hq"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Close `⊢ R` using `hqr` and `hq`:",
+              "options": [
+                {
+                  "code": "exact hqr hq"
+                },
+                {
+                  "code": "exact hpq hp"
+                },
+                {
+                  "code": "exact hq"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e4",
+          "kind": "order_lines",
+          "prompt": "Order the forward proof from A to C",
+          "theoremSignature": "theorem two_steps (ha : A) (hab : A → B) (hbc : B → C) : C := by",
+          "hint": "First build `hb : B`, next `hc : C`, finally `exact hc`.",
+          "explanation": "Forward proofs grow the context one derived hypothesis at a time.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have hb : B := hab ha",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have hc : C := hbc hb",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hc",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "intro hc",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e5",
+          "kind": "fill_sorry",
+          "prompt": "Patch the forward proof",
+          "hint": "Use `have` to name `hq`, then `exact` to finish.",
+          "explanation": "Combining `have` with direct term application makes proofs crystal clear.",
+          "codeTemplate": "theorem use_have (hp : P) (hpq : P → Q) : Q := by\n  ___0___ hq : Q := hpq hp\n  ___1___ hq",
+          "answers": [
+            "have",
+            "exact"
+          ],
+          "choices": [
+            "have",
+            "exact",
+            "def",
+            "rfl",
+            "intro"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LeanGo Content Graph Manifest",
+  "type": "object",
+  "required": ["schemaVersion", "contentVersion", "tracks", "graph", "tacticFiles"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "contentVersion": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "field", "badge", "accentColor", "description", "entryUnitIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "field": { "type": "string" },
+          "badge": { "type": "string" },
+          "accentColor": { "type": "string" },
+          "description": { "type": "string" },
+          "requiresTracks": { "type": "array", "items": { "type": "string" } },
+          "entryUnitIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": ["nodes"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "trackId", "file", "requires"],
+            "properties": {
+              "id": { "type": "string" },
+              "trackId": { "type": "string" },
+              "file": { "type": "string" },
+              "requires": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "tacticFiles": { "type": "array", "items": { "type": "string" } }
+  }
+}

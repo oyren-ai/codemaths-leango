@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LeanGo Tactic Lexicon File",
+  "type": "object",
+  "required": ["tactics"],
+  "properties": {
+    "tactics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "category", "unitNumber", "tagline", "description", "code"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "category": { "enum": ["Core", "Logic", "Equality", "Automation", "Quantifiers", "Symbols", "Mathlib"] },
+          "unitNumber": { "type": "integer" },
+          "tagline": { "type": "string" },
+          "description": { "type": "string" },
+          "code": { "type": "string" }
+        }
+      }
+    }
+  }
+}

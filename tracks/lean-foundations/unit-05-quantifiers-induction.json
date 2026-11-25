@@ -1,0 +1,681 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-5",
+  "number": 5,
+  "title": "Quantifiers & Induction",
+  "description": "Prove universal and existential theorems, and master mathematical induction on Nat.",
+  "accentColor": "#e11d48",
+  "guidebook": [
+    {
+      "tactic": "∀ x : Nat, P x",
+      "summary": "Use `intro x` to pick an arbitrary `x : Nat` and prove `P x`.",
+      "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n\n  rfl"
+    },
+    {
+      "tactic": "∃ x : Nat, P x",
+      "summary": "Prove an existential by providing a witness and its proof: `exact ⟨witness, proof⟩`.",
+      "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
+    },
+    {
+      "tactic": "induction n with",
+      "summary": "Proves a claim for all `n : Nat` via a base case `| zero =>` and step `| succ n ih =>`.",
+      "example": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u5-l1",
+      "unitId": "unit-5",
+      "order": 13,
+      "title": "For All ∀ & Exists ∃",
+      "subtitle": "intro x & witness ⟨w, proof⟩",
+      "icon": "infinite-outline",
+      "xpReward": 40,
+      "tacticsIntroduced": [
+        "∀",
+        "∃",
+        "⟨w, h⟩"
+      ],
+      "exercises": [
+        {
+          "id": "u5-l1-e1",
+          "kind": "predict_goal",
+          "prompt": "What does `intro n` do to a `∀` goal?",
+          "hint": "Just like `→`, `intro n` moves the bound variable `n : Nat` into context.",
+          "explanation": "In dependent type theory, `∀` is a generalized arrow—so `intro n` works identically!",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "∀ n : Nat, n + 0 = n"
+          },
+          "appliedTactic": "intro n",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "n + 0 = n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "n + 0 = n",
+                  "highlight": true
+                }
+              ],
+              "goal": "Nat"
+            },
+            {
+              "hypotheses": [],
+              "goal": "0 + 0 = 0"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l1-e2",
+          "kind": "assemble",
+          "prompt": "Provide a witness proving `∃ n : Nat, n + 3 = 7`",
+          "prefix": "theorem ex_four : ∃ n : Nat, n + 3 = 7 := by",
+          "hint": "What value of `n` satisfies `n + 3 = 7`? Pair it with `rfl` inside `⟨...⟩`.",
+          "explanation": "`exact ⟨4, rfl⟩` gives witness `4` and proves `4 + 3 = 7` by reflexivity!",
+          "answerTokens": [
+            "exact",
+            "⟨",
+            "4,",
+            "rfl",
+            "⟩"
+          ],
+          "distractors": [
+            "3,",
+            "7,",
+            "intro",
+            "simp"
+          ]
+        },
+        {
+          "id": "u5-l1-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove `∀ x : Nat, ∃ y : Nat, y = x + 1`",
+          "theoremSignature": "theorem has_succ : ∀ x : Nat, ∃ y : Nat, y = x + 1 := by",
+          "hint": "First introduce `x : Nat`, then supply witness `x + 1` with `rfl`.",
+          "explanation": "A `∀ ... ∃ ...` proof introduces the universal variable first, then constructs a witness depending on it.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ x : Nat, ∃ y : Nat, y = x + 1"
+              },
+              "prompt": "Pick an arbitrary `x : Nat`:",
+              "options": [
+                {
+                  "code": "intro x"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "exact ⟨0, rfl⟩"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "∃ y : Nat, y = x + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "∃ y : Nat, y = x + 1"
+              },
+              "prompt": "Provide the witness for `y`:",
+              "options": [
+                {
+                  "code": "exact ⟨x, rfl⟩"
+                },
+                {
+                  "code": "exact ⟨x + 1, rfl⟩"
+                },
+                {
+                  "code": "intro y"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Unpack an existential hypothesis with `cases`",
+          "hint": "`cases h with | intro x hx =>` unpacks both the witness `x` and proof `hx`.",
+          "explanation": "Unpacking `h : ∃ x, x > 5` yields a witness `x : Nat` and a proof `hx : x > 5`, which `omega` uses to show `x > 0`.",
+          "codeTemplate": "theorem unpack_ex (h : ∃ x : Nat, x > 5) : ∃ x : Nat, x > 0 := by\n  ___0___ h with\n  | intro x hx => exact ⟨___1___, by omega⟩",
+          "answers": [
+            "cases",
+            "x"
+          ],
+          "choices": [
+            "cases",
+            "x",
+            "hx",
+            "intro",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u5-l1-e5",
+          "kind": "match_pairs",
+          "prompt": "Match quantifier syntax & tactics",
+          "hint": "`∀` is proved by `intro`; `∃` is proved by `⟨witness, proof⟩`.",
+          "explanation": "Quantifiers in Lean 4 follow the same introduction/elimination rhythm as `→` and `∧`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "∀ x, P x",
+              "right": "For every x, P x holds"
+            },
+            {
+              "id": "p2",
+              "left": "∃ x, P x",
+              "right": "There exists an x with P x"
+            },
+            {
+              "id": "p3",
+              "left": "intro x",
+              "right": "Start proving ⊢ ∀ x, P x"
+            },
+            {
+              "id": "p4",
+              "left": "exact ⟨w, hw⟩",
+              "right": "Prove ⊢ ∃ x, P x with witness w"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u5-l2",
+      "unitId": "unit-5",
+      "order": 14,
+      "title": "Nat & Arithmetic Lemmas",
+      "subtitle": "Nat.add_zero, Nat.add_succ & comm",
+      "icon": "calculator-outline",
+      "xpReward": 40,
+      "tacticsIntroduced": [
+        "Nat.add_succ",
+        "Nat.add_comm",
+        "Nat.zero_add"
+      ],
+      "exercises": [
+        {
+          "id": "u5-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean 4 `Nat` library lemma",
+          "hint": "Names read left-to-right: `zero_add` is `0 + n = n`, `add_zero` is `n + 0 = n`.",
+          "explanation": "Lean 4’s standard library uses systematic naming so you can predict lemma names on sight.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Nat.add_zero",
+              "right": "n + 0 = n"
+            },
+            {
+              "id": "p2",
+              "left": "Nat.zero_add",
+              "right": "0 + n = n"
+            },
+            {
+              "id": "p3",
+              "left": "Nat.add_succ",
+              "right": "m + (n + 1) = (m + n) + 1"
+            },
+            {
+              "id": "p4",
+              "left": "Nat.add_comm",
+              "right": "m + n = n + m"
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e2",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [Nat.add_succ]` turn `⊢ 0 + (n + 1) = n + 1` into?",
+          "hint": "`Nat.add_succ` pulls `+ 1` outside the addition: `a + (b + 1) = (a + b) + 1`.",
+          "explanation": "`Nat.add_succ 0 n` rewrites `0 + (n + 1)` into `(0 + n) + 1`, exposing `0 + n` for an induction hypothesis!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "ih",
+                "type": "0 + n = n"
+              }
+            ],
+            "goal": "0 + (n + 1) = n + 1"
+          },
+          "appliedTactic": "rw [Nat.add_succ]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "0 + n = n"
+                }
+              ],
+              "goal": "(0 + n) + 1 = n + 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "0 + n = n"
+                }
+              ],
+              "goal": "n + 1 = 0 + (n + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "0 = 0"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l2-e3",
+          "kind": "assemble",
+          "prompt": "Swap `a + b` into `b + a` with `rw`",
+          "prefix": "theorem swap_add (a b : Nat) : a + b = b + a := by",
+          "hint": "Use `Nat.add_comm` inside `rw [...]`.",
+          "explanation": "`rw [Nat.add_comm]` rewrites `a + b` into `b + a` and automatically finishes by `rfl`.",
+          "answerTokens": [
+            "rw",
+            "[",
+            "Nat.add_comm",
+            "]"
+          ],
+          "distractors": [
+            "Nat.add_zero",
+            "intro",
+            "cases"
+          ]
+        },
+        {
+          "id": "u5-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Rewrite `a + (b + c)` using associativity & commutativity",
+          "hint": "First rewrite `b + c` to `c + b` using `Nat.add_comm b c`.",
+          "explanation": "Passing arguments like `Nat.add_comm b c` targets the exact subexpression you want to rewrite.",
+          "codeTemplate": "theorem swap_inner (a b c : Nat) : a + (b + c) = a + (c + b) := by\n  ___0___ [___1___ b c]",
+          "answers": [
+            "rw",
+            "Nat.add_comm"
+          ],
+          "choices": [
+            "rw",
+            "Nat.add_comm",
+            "Nat.zero_add",
+            "exact",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u5-l2-e5",
+          "kind": "tactic_step",
+          "prompt": "Clean up `0 + (n + 0) = n` using exact Nat lemmas",
+          "theoremSignature": "theorem clean_zeros (n : Nat) : 0 + (n + 0) = n := by",
+          "hint": "Peel off the outer `0 + ...` with `Nat.zero_add`, then `n + 0` with `Nat.add_zero`.",
+          "explanation": "Explicit `rw` chains show exactly which algebraic axioms power a proof.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "0 + (n + 0) = n"
+              },
+              "prompt": "Remove the leading `0 +`:",
+              "options": [
+                {
+                  "code": "rw [Nat.zero_add]"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "intro n"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n + 0 = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n + 0 = n"
+              },
+              "prompt": "Close the remaining `n + 0 = n`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_zero]"
+                },
+                {
+                  "code": "rw [Nat.add_succ]"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u5-l3",
+      "unitId": "unit-5",
+      "order": 15,
+      "title": "Proof by induction",
+      "subtitle": "Your milestone Lean 4 proof!",
+      "icon": "trophy-outline",
+      "xpReward": 50,
+      "tacticsIntroduced": [
+        "induction",
+        "zero",
+        "succ"
+      ],
+      "exercises": [
+        {
+          "id": "u5-l3-e1",
+          "kind": "predict_goal",
+          "prompt": "What cases does `induction n with` create for `n : Nat`?",
+          "hint": "`Nat` has two constructors: `zero` (base case) and `succ n` (inductive step with hypothesis `ih`).",
+          "explanation": "Mathematical induction in Lean 4 mirrors the inductive definition of `Nat`: `zero` and `succ n ih`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "0 + n = n"
+          },
+          "appliedTactic": "induction n with",
+          "options": [
+            {
+              "caseLabel": "case zero  &  case succ n ih",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "0 + n = n",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 + 0 = 0   and   0 + (n + 1) = n + 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "h",
+                  "type": "n = 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 + n = 0"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l3-e2",
+          "kind": "tactic_step",
+          "prompt": "Complete the inductive step of `0 + n = n`!",
+          "theoremSignature": "theorem zero_add_proof (n : Nat) : 0 + n = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>",
+          "hint": "First pull `+ 1` outside with `Nat.add_succ`, then apply the induction hypothesis `ih`!",
+          "explanation": "You just proved `0 + n = n` from scratch by induction—the classic Natural Number Game boss proof!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "0 + n = n"
+                  }
+                ],
+                "goal": "0 + (n + 1) = n + 1"
+              },
+              "prompt": "Expose `0 + n` using `Nat.add_succ`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_succ]"
+                },
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "0 + n = n"
+                  }
+                ],
+                "goal": "(0 + n) + 1 = n + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "0 + n = n"
+                  }
+                ],
+                "goal": "(0 + n) + 1 = n + 1"
+              },
+              "prompt": "Rewrite `0 + n` to `n` using `ih`:",
+              "options": [
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "intro ih"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "0 + n = n"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l3-e3",
+          "kind": "order_lines",
+          "prompt": "Assemble the full induction proof of `0 + n = n`",
+          "theoremSignature": "theorem my_zero_add (n : Nat) : 0 + n = n := by",
+          "hint": "Start with `induction n with`, solve `| zero => rfl`, then solve `| succ n ih =>`.",
+          "explanation": "Clean, 3-line structural induction is the heartbeat of formal verification in Lean 4.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction n with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| succ n ih => rw [Nat.add_succ, ih]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| inl hp => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u5-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Patch this induction proof for `0 * n = 0`",
+          "hint": "Start with `induction`, and rewrite `0 * n` with `ih` in the successor case.",
+          "explanation": "In the `succ` branch, `Nat.mul_succ` gives `0 * n + 0 = 0`, and `rw [ih]` finishes `0 + 0 = 0`!",
+          "codeTemplate": "theorem my_zero_mul (n : Nat) : 0 * n = 0 := by\n  ___0___ n with\n  | zero => rfl\n  | succ n ih => rw [Nat.mul_succ, ___1___]",
+          "answers": [
+            "induction",
+            "ih"
+          ],
+          "choices": [
+            "induction",
+            "ih",
+            "cases",
+            "rfl",
+            "n"
+          ]
+        },
+        {
+          "id": "u5-l3-e5",
+          "kind": "assemble",
+          "prompt": "Write the opening tactic for induction on `n`",
+          "prefix": "theorem add_assoc_start (a b n : Nat) : (a + b) + n = a + (b + n) := by",
+          "hint": "Use `induction`, the variable `n`, and `with`.",
+          "explanation": "Inducting on the last variable `n` lets `Nat.add_succ` unfold both sides cleanly!",
+          "answerTokens": [
+            "induction",
+            "n",
+            "with"
+          ],
+          "distractors": [
+            "cases",
+            "intro",
+            "a",
+            "rfl"
+          ]
+        }
+      ]
+    }
+  ]
+}

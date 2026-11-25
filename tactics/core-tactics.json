@@ -1,0 +1,432 @@
+{
+  "$schema": "../schemas/tactics.schema.json",
+  "tactics": [
+    {
+      "id": "rfl",
+      "name": "rfl",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Close reflexive equalities",
+      "description": "Proves any goal of the form `a = b` where both sides reduce by definition to the same expression (e.g., `2 + 2 = 4` or `n + 0 = n`).",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "n + 0 = n"
+      },
+      "code": "rfl",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "intro",
+      "name": "intro h",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Assume a premise or ∀ variable",
+      "description": "Turns an implication goal `⊢ P → Q` into a hypothesis `h : P` and remaining goal `⊢ Q`. Also works on `∀ x, ...` and `¬ P`.",
+      "before": {
+        "hypotheses": [],
+        "goal": "P → Q"
+      },
+      "code": "intro hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P",
+            "highlight": true
+          }
+        ],
+        "goal": "Q"
+      }
+    },
+    {
+      "id": "exact",
+      "name": "exact t",
+      "category": "Core",
+      "unitNumber": 2,
+      "tagline": "Close goal with an exact term",
+      "description": "Closes the current goal immediately when term `t` has the exact type requested after `⊢`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "P"
+      },
+      "code": "exact hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "apply",
+      "name": "apply h",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Reason backward from the goal",
+      "description": "Given `h : P → Q` and goal `⊢ Q`, matches the conclusion `Q` and replaces the goal with its premise `⊢ P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "Q"
+      },
+      "code": "apply hpq",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "P"
+      }
+    },
+    {
+      "id": "have",
+      "name": "have h : T := p",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Add a forward intermediate fact",
+      "description": "Introduces a new derived hypothesis `h : T` into your local context without changing the goal.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "R"
+      },
+      "code": "have hq : Q := hpq hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          },
+          {
+            "name": "hq",
+            "type": "Q",
+            "highlight": true
+          }
+        ],
+        "goal": "R"
+      }
+    },
+    {
+      "id": "constructor",
+      "name": "constructor",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Split ∧ or ↔ goals into parts",
+      "description": "Splits `⊢ P ∧ Q` into subgoals `⊢ P` and `⊢ Q`, or splits `⊢ P ↔ Q` into `⊢ P → Q` and `⊢ Q → P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P ∧ Q"
+      },
+      "code": "constructor",
+      "after": {
+        "caseLabel": "2 subgoals",
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P   (then ⊢ Q)"
+      }
+    },
+    {
+      "id": "left-right",
+      "name": "left / right",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Choose a side of ⊢ P ∨ Q",
+      "description": "`left` turns `⊢ P ∨ Q` into `⊢ P`; `right` turns it into `⊢ Q`. Equivalent to `apply Or.inl` / `apply Or.inr`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P ∨ Q"
+      },
+      "code": "right",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "Q"
+      }
+    },
+    {
+      "id": "cases",
+      "name": "cases h with",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Case-split a hypothesis",
+      "description": "Splits an inductive hypothesis like `P ∨ Q`, `P ∧ Q`, `∃ x, P x`, or `Bool` into one branch per constructor.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "h",
+            "type": "P ∨ Q"
+          }
+        ],
+        "goal": "Q ∨ P"
+      },
+      "code": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "h",
+            "type": "P ∨ Q"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "contradiction",
+      "name": "contradiction",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Close goal from clashing hypotheses",
+      "description": "Closes any goal immediately if the context contains `False`, or both `hp : P` and `hnp : ¬ P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hnp",
+            "type": "¬ P"
+          }
+        ],
+        "goal": "Q"
+      },
+      "code": "contradiction",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hnp",
+            "type": "¬ P"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "rw",
+      "name": "rw [h] / rw [← h]",
+      "category": "Equality",
+      "unitNumber": 4,
+      "tagline": "Substitute equalities or ↔ in the goal",
+      "description": "`rw [h]` replaces the left side of `h : a = b` with `b`. Prefix with `←` to rewrite right-to-left (`b` → `a`). Automatically closes reflexive goals.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "a = c"
+      },
+      "code": "rw [h1]",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "b = c"
+      }
+    },
+    {
+      "id": "simp",
+      "name": "simp / simp [h]",
+      "category": "Automation",
+      "unitNumber": 4,
+      "tagline": "Simplify using @[simp] lemmas",
+      "description": "Runs Lean 4’s confluent rewrite engine using standard simplification lemmas plus any extra hypotheses listed in brackets.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "0 + n + 0 = n"
+      },
+      "code": "simp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "omega",
+      "name": "omega",
+      "category": "Automation",
+      "unitNumber": 4,
+      "tagline": "Solve linear Nat/Int arithmetic",
+      "description": "Built-in decision procedure for linear equalities, inequalities, and divisibility over `Nat` and `Int`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "a < b"
+          }
+        ],
+        "goal": "a + 1 ≤ b"
+      },
+      "code": "omega",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "a < b"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "exists-angle",
+      "name": "⟨w, proof⟩",
+      "category": "Quantifiers",
+      "unitNumber": 5,
+      "tagline": "Anonymous constructor for ∧, ↔, ∃",
+      "description": "Constructs pairs (`P ∧ Q`), bi-implications (`P ↔ Q`), and existentials (`∃ x, P x`) concisely.",
+      "before": {
+        "hypotheses": [],
+        "goal": "∃ n : Nat, n + 3 = 7"
+      },
+      "code": "exact ⟨4, rfl⟩",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "induction",
+      "name": "induction n with",
+      "category": "Quantifiers",
+      "unitNumber": 5,
+      "tagline": "Prove properties for all Nat",
+      "description": "Splits a goal on `n : Nat` into `| zero =>` (base case) and `| succ n ih =>` (inductive step with hypothesis `ih`).",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "0 + n = n"
+      },
+      "code": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "unicode-symbols",
+      "name": "→  ∧  ∨  ¬  ↔  ∀  ∃  ⊢",
+      "category": "Symbols",
+      "unitNumber": 1,
+      "tagline": "Quick Lean 4 Unicode cheat sheet",
+      "description": "In desktop editors, type `\\to` (→), `\\and` (∧), `\\or` (∨), `\\not` (¬), `\\iff` (↔), `\\forall` (∀), `\\exists` (∃), and `\\<` `\\>` (⟨⟩). In LeanGo, just tap!",
+      "code": "-- \\to  \\and  \\or  \\not  \\iff  \\forall  \\exists  \\<-"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "$schema": "../schemas/tactics.schema.json",
+  "tactics": [
+    {
+      "id": "ring",
+      "name": "ring",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Prove commutative ring & polynomial identities",
+      "description": "Normalizes polynomial expressions in any commutative ring or semiring (`ℕ`, `ℤ`, `ℚ`, `ℝ`, `ℂ`) without using local hypotheses.",
+      "before": {
+        "hypotheses": [{ "name": "a b", "type": "ℝ" }],
+        "goal": "(a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2"
+      },
+      "code": "ring",
+      "after": {
+        "hypotheses": [{ "name": "a b", "type": "ℝ" }],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "norm_num",
+      "name": "norm_num",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Evaluate concrete numeric expressions & primes",
+      "description": "Proves concrete equalities, inequalities, fractions, powers, and `Nat.Prime` facts over `ℕ`, `ℤ`, `ℚ`, and `ℝ`.",
+      "before": {
+        "hypotheses": [],
+        "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+      },
+      "code": "norm_num",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "linarith",
+      "name": "linarith",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Solve linear inequalities over ℝ, ℚ, ℤ",
+      "description": "Searches for a linear combination of local hypotheses that proves an inequality goal or derives a contradiction.",
+      "before": {
+        "hypotheses": [
+          { "name": "h1", "type": "x ≤ y" },
+          { "name": "h2", "type": "y < z" }
+        ],
+        "goal": "2 * x < 2 * z"
+      },
+      "code": "linarith",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "nlinarith",
+      "name": "nlinarith [hints]",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Non-linear inequality solver with witnesses",
+      "description": "Extends `linarith` with products of hypotheses and explicit non-negativity witnesses such as `sq_nonneg (x - y)`.",
+      "before": {
+        "hypotheses": [{ "name": "x y", "type": "ℝ" }],
+        "goal": "2 * x * y ≤ x ^ 2 + y ^ 2"
+      },
+      "code": "nlinarith [sq_nonneg (x - y)]",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "positivity",
+      "name": "positivity",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Prove 0 ≤ e, 0 < e, or e ≠ 0 structurally",
+      "description": "Recursively inspects sums, products, even powers, `abs`, and `Real.exp` to certify positivity or non-negativity.",
+      "before": {
+        "hypotheses": [{ "name": "x", "type": "ℝ" }],
+        "goal": "0 < x ^ 2 + 1"
+      },
+      "code": "positivity",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "field_simp",
+      "name": "field_simp",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Clear nonzero denominators in a field",
+      "description": "Eliminates division in fields (`ℚ`, `ℝ`, `ℂ`) using nonzero hypotheses in context; commonly paired with `ring`.",
+      "before": {
+        "hypotheses": [
+          { "name": "x", "type": "ℝ" },
+          { "name": "hx", "type": "x ≠ 0" }
+        ],
+        "goal": "(x + 1) / x = 1 + 1 / x"
+      },
+      "code": "field_simp; ring",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "ext",
+      "name": "ext x",
+      "category": "Mathlib",
+      "unitNumber": 7,
+      "tagline": "Prove sets, functions, or structures equal pointwise",
+      "description": "Applies `@[ext]` extensionality lemmas (e.g., `Set.ext`, `funext`) to break equality into pointwise components.",
+      "before": {
+        "hypotheses": [{ "name": "A B", "type": "Set α" }],
+        "goal": "A ∩ B = B ∩ A"
+      },
+      "code": "ext x",
+      "after": {
+        "hypotheses": [
+          { "name": "A B", "type": "Set α" },
+          { "name": "x", "type": "α", "highlight": true }
+        ],
+        "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+      }
+    },
+    {
+      "id": "aesop",
+      "name": "aesop",
+      "category": "Mathlib",
+      "unitNumber": 7,
+      "tagline": "Extensible automated proof search",
+      "description": "Mathlib's general-purpose best-first proof search tactic for logic, sets, and structural subgoals.",
+      "before": {
+        "hypotheses": [{ "name": "A B", "type": "Set α" }],
+        "goal": "A ∩ B ⊆ B"
+      },
+      "code": "aesop",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-1",
+  "number": 1,
+  "title": "Types, Terms & rfl",
+  "description": "Every value has a type, every proof is a term, and identical sides vanish with rfl.",
+  "accentColor": "#7624f4",
+  "guidebook": [
+    {
+      "tactic": "def name : Type := value",
+      "summary": "Defines a typed constant or function in Lean 4.",
+      "example": "def answer : Nat := 42"
+    },
+    {
+      "tactic": "fun x => expr",
+      "summary": "Creates an anonymous function (lambda) mapping x to expr.",
+      "example": "def addOne : Nat → Nat := fun n => n + 1"
+    },
+    {
+      "tactic": ":= by rfl",
+      "summary": "Enters tactic mode and closes any equality whose sides compute to the same value.",
+      "example": "theorem four : 2 + 2 = 4 := by rfl"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u1-l1",
+      "unitId": "unit-1",
+      "order": 1,
+      "title": "Values & Types",
+      "subtitle": "Nat, Bool, String & def",
+      "icon": "cube-outline",
+      "xpReward": 20,
+      "tacticsIntroduced": [
+        "def",
+        "Nat",
+        "Bool",
+        "#check"
+      ],
+      "exercises": [
+        {
+          "id": "u1-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean 4 value with its type",
+          "subtitle": "Tap a left tile, then its matching right tile.",
+          "hint": "Numbers without negatives are Nat; true/false are Bool.",
+          "explanation": "Lean 4 is statically typed: 42 has type Nat, true has type Bool, and arrows (→) denote functions.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "42",
+              "right": "Nat"
+            },
+            {
+              "id": "p2",
+              "left": "true",
+              "right": "Bool"
+            },
+            {
+              "id": "p3",
+              "left": "\"Lean\"",
+              "right": "String"
+            },
+            {
+              "id": "p4",
+              "left": "Nat → Nat",
+              "right": "Function type"
+            }
+          ]
+        },
+        {
+          "id": "u1-l1-e2",
+          "kind": "assemble",
+          "prompt": "Define a natural number x equal to 7",
+          "subtitle": "Tap tokens in order to build the definition.",
+          "hint": "Start with def, then the name, colon, type, :=, and value.",
+          "explanation": "In Lean 4, `def x : Nat := 7` binds the name `x` with type `Nat` to the value `7`.",
+          "answerTokens": [
+            "def",
+            "x",
+            ":",
+            "Nat",
+            ":=",
+            "7"
+          ],
+          "distractors": [
+            "Bool",
+            "by",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u1-l1-e3",
+          "kind": "fill_sorry",
+          "prompt": "Patch the missing keyword and type",
+          "subtitle": "Tap chips to replace each highlighted slot.",
+          "hint": "Use `def` for definitions and `Nat` for natural numbers.",
+          "explanation": "Function parameters and return types are both annotated with `: Type`.",
+          "codeTemplate": "___0___ double (n : ___1___) : Nat :=\n  n + n",
+          "answers": [
+            "def",
+            "Nat"
+          ],
+          "choices": [
+            "def",
+            "Nat",
+            "Prop",
+            "by",
+            "Bool"
+          ]
+        },
+        {
+          "id": "u1-l1-e4",
+          "kind": "assemble",
+          "prompt": "Inspect the type of `true` using #check",
+          "hint": "Lean commands that query the compiler begin with #.",
+          "explanation": "`#check true` asks Lean to display `true : Bool` in the Infoview.",
+          "answerTokens": [
+            "#check",
+            "true"
+          ],
+          "distractors": [
+            "#eval",
+            "Bool",
+            ":=",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u1-l1-e5",
+          "kind": "fill_sorry",
+          "prompt": "Complete this Boolean definition",
+          "hint": "The value is `false`, so the type is `Bool`.",
+          "explanation": "`Bool` has exactly two values: `true` and `false`.",
+          "codeTemplate": "def isReady : ___0___ := ___1___",
+          "answers": [
+            "Bool",
+            "false"
+          ],
+          "choices": [
+            "Bool",
+            "false",
+            "Nat",
+            "String",
+            "Prop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u1-l2",
+      "unitId": "unit-1",
+      "order": 2,
+      "title": "Functions & Lambdas",
+      "subtitle": "Arrows → and fun x =>",
+      "icon": "git-branch-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "→",
+        "fun"
+      ],
+      "exercises": [
+        {
+          "id": "u1-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean 4 function construct",
+          "hint": "Lean uses `fun x => ...` for lambdas and spaces (not parentheses) for application.",
+          "explanation": "Functions in Lean 4 are curried by default and applied with whitespace: `f x`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "A → B",
+              "right": "Function from A to B"
+            },
+            {
+              "id": "p2",
+              "left": "fun x => x",
+              "right": "Identity lambda"
+            },
+            {
+              "id": "p3",
+              "left": "f x",
+              "right": "Apply f to x"
+            },
+            {
+              "id": "p4",
+              "left": "Nat → Nat → Nat",
+              "right": "Curried 2-arg function"
+            }
+          ]
+        },
+        {
+          "id": "u1-l2-e2",
+          "kind": "assemble",
+          "prompt": "Build the identity function on Nat",
+          "prefix": "def idNat : Nat → Nat :=",
+          "hint": "A lambda starts with `fun`, names its input, uses `=>`, and returns the output.",
+          "explanation": "`fun x => x` takes any `x` and returns `x` unchanged.",
+          "answerTokens": [
+            "fun",
+            "x",
+            "=>",
+            "x"
+          ],
+          "distractors": [
+            "→",
+            "by",
+            "Nat",
+            "exact"
+          ]
+        },
+        {
+          "id": "u1-l2-e3",
+          "kind": "fill_sorry",
+          "prompt": "Complete the `addOne` function",
+          "hint": "Use `→` for the function type and `fun` for the lambda.",
+          "explanation": "Notice `→` lives in types (`Nat → Nat`), while `=>` lives in lambdas (`fun n => n + 1`).",
+          "codeTemplate": "def addOne : Nat ___0___ Nat :=\n  ___1___ n => n + 1",
+          "answers": [
+            "→",
+            "fun"
+          ],
+          "choices": [
+            "→",
+            "fun",
+            "=>",
+            "↔",
+            "by"
+          ]
+        },
+        {
+          "id": "u1-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Wire up function composition",
+          "hint": "Apply `g` to `x` first to get a `B`, then apply `f` to get a `C`.",
+          "explanation": "Since `g : A → B` and `f : B → C`, `f (g x)` produces a value of type `C`.",
+          "codeTemplate": "def comp (f : B → C) (g : A → B) (x : A) : C :=\n  ___0___ (___1___ x)",
+          "answers": [
+            "f",
+            "g"
+          ],
+          "choices": [
+            "f",
+            "g",
+            "x",
+            "B",
+            "C"
+          ]
+        },
+        {
+          "id": "u1-l2-e5",
+          "kind": "assemble",
+          "prompt": "Write a lambda that ignores its second input",
+          "prefix": "def first (A B : Type) : A → B → A :=",
+          "hint": "Take `a` and `b`, then return `a`.",
+          "explanation": "`fun a b => a` accepts two arguments in sequence and returns the first.",
+          "answerTokens": [
+            "fun",
+            "a",
+            "b",
+            "=>",
+            "a"
+          ],
+          "distractors": [
+            "b",
+            "→",
+            "by",
+            "exact"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u1-l3",
+      "unitId": "unit-1",
+      "order": 3,
+      "title": "Reflexivity & rfl",
+      "subtitle": "Your first Lean 4 proofs",
+      "icon": "sparkles-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "theorem",
+        "by",
+        "rfl"
+      ],
+      "exercises": [
+        {
+          "id": "u1-l3-e1",
+          "kind": "tactic_step",
+          "prompt": "Prove that 2 + 2 = 4 in tactic mode",
+          "theoremSignature": "theorem two_add_two : 2 + 2 = 4 := by",
+          "hint": "Both sides reduce to 4, so reflexivity closes the goal immediately.",
+          "explanation": "`rfl` proves any goal of the form `a = b` where both sides compute to the same term.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "2 + 2 = 4"
+              },
+              "prompt": "Pick the tactic to close this equality:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Close reflexive equality"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Introduce an implication premise"
+                },
+                {
+                  "code": "constructor",
+                  "note": "Split a conjunction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l3-e2",
+          "kind": "assemble",
+          "prompt": "Complete the proof that every n equals itself",
+          "prefix": "theorem eq_self (n : Nat) :",
+          "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
+          "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
+          "answerTokens": [
+            "n",
+            "=",
+            "n",
+            ":=",
+            "by",
+            "rfl"
+          ],
+          "distractors": [
+            "→",
+            "sorry",
+            "Nat"
+          ]
+        },
+        {
+          "id": "u1-l3-e3",
+          "kind": "predict_goal",
+          "prompt": "What happens after running `rfl` here?",
+          "subtitle": "In Lean 4, `n + 0` reduces directly to `n` by definition.",
+          "hint": "Because `Nat.add` recurses on its second argument, `n + 0` is definitionally `n`.",
+          "explanation": "Because `n + 0` reduces by definition to `n`, `rfl` solves `n + 0 = n` completely!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "n + 0 = n"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "0 = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n + 0 = n"
+                }
+              ],
+              "goal": "n = n"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u1-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Replace `sorry` with a real Lean 4 proof",
+          "hint": "Enter tactic mode with `by` and close `3 * 0 = 0` with `rfl`.",
+          "explanation": "Replacing `sorry` with `by rfl` turns a stubbed claim into a machine-checked theorem.",
+          "codeTemplate": "theorem mul_zero_ex : 3 * 0 = 0 :=\n  ___0___ ___1___",
+          "answers": [
+            "by",
+            "rfl"
+          ],
+          "choices": [
+            "by",
+            "rfl",
+            "fun",
+            "intro",
+            "sorry"
+          ]
+        },
+        {
+          "id": "u1-l3-e5",
+          "kind": "match_pairs",
+          "prompt": "Review Unit 1 proof keywords",
+          "hint": "`Prop` is the universe of true/false mathematical statements.",
+          "explanation": "You now know the core building blocks of Lean 4 declarations and reflexivity proofs.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": ":= by",
+              "right": "Enter tactic mode"
+            },
+            {
+              "id": "p2",
+              "left": "rfl",
+              "right": "Close a = a by computation"
+            },
+            {
+              "id": "p3",
+              "left": "sorry",
+              "right": "Unfinished proof placeholder"
+            },
+            {
+              "id": "p4",
+              "left": "Prop",
+              "right": "Type of logical statements"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

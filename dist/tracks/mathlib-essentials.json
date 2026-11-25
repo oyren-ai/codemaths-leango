@@ -1,0 +1,1189 @@
+{
+  "track": {
+    "id": "mathlib-essentials",
+    "title": "Mathlib 4 Tutorial",
+    "field": "Algebra, Number Theory & Analysis",
+    "badge": "Mathlib 4",
+    "accentColor": "#0ea5e9",
+    "description": "Step into real mathematics with Mathlib 4: polynomial algebra (ring), linear inequalities (linarith, positivity), primes, and ε-δ limits (Filter.Tendsto).",
+    "requiresTracks": [
+      "lean-foundations"
+    ],
+    "entryUnitIds": [
+      "unit-6"
+    ]
+  },
+  "units": [
+    {
+      "id": "unit-6",
+      "number": 6,
+      "title": "Mathlib Algebra & Solvers",
+      "description": "Import Mathlib.Tactic and unleash industrial-strength decision procedures: ring, norm_num, linarith, nlinarith, positivity, and field_simp.",
+      "accentColor": "#0ea5e9",
+      "guidebook": [
+        {
+          "tactic": "ring",
+          "summary": "Proves polynomial and commutative-ring identities automatically (in ℤ, ℚ, ℝ, ℂ).",
+          "example": "example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring"
+        },
+        {
+          "tactic": "norm_num",
+          "summary": "Normalizes and proves concrete numerical equalities, inequalities, and primality facts.",
+          "example": "example : (3 : ℚ) / 4 + 1 / 4 = 1 := by norm_num"
+        },
+        {
+          "tactic": "linarith / nlinarith",
+          "summary": "Closes linear inequalities from hypotheses; nlinarith adds quadratic witnesses like sq_nonneg.",
+          "example": "example (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by nlinarith [sq_nonneg (x - y)]"
+        },
+        {
+          "tactic": "positivity / field_simp",
+          "summary": "positivity proves 0 ≤ e or 0 < e structurally; field_simp clears nonzero denominators.",
+          "example": "example (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by field_simp; ring"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u6-l1",
+          "unitId": "unit-6",
+          "order": 16,
+          "title": "16. ring & norm_num",
+          "subtitle": "Polynomial identities & numeric evaluation in Mathlib",
+          "icon": "calculator-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "import Mathlib",
+            "ring",
+            "norm_num"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l1-e1",
+              "kind": "assemble",
+              "prompt": "Import Mathlib tactics and prove the binomial square identity over ℝ",
+              "hint": "Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.",
+              "explanation": "Mathlib's `ring` normalizes both sides of any commutative ring (or semiring) identity without using hypotheses.",
+              "prefix": "theorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := ",
+              "answerTokens": [
+                "by",
+                "ring"
+              ],
+              "distractors": [
+                "rfl",
+                "omega",
+                "intro",
+                "exact"
+              ]
+            },
+            {
+              "id": "u6-l1-e2",
+              "kind": "tactic_step",
+              "prompt": "Close a concrete fraction equality over ℚ using Mathlib's numeric evaluator",
+              "hint": "`rfl` fails on `ℚ` arithmetic with casts; `norm_num` evaluates concrete numerical expressions.",
+              "explanation": "`norm_num` proves concrete equalities and inequalities on `ℕ`, `ℤ`, `ℚ`, and `ℝ`.",
+              "theoremSignature": "theorem quarter_sum : (3 : ℚ) / 4 + 1 / 4 = 1 := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+                  },
+                  "prompt": "Pick the Mathlib tactic that evaluates rational numbers",
+                  "options": [
+                    {
+                      "code": "norm_num",
+                      "note": "Evaluates numeric expressions on ℕ, ℤ, ℚ, ℝ"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Introduces an implication hypothesis"
+                    },
+                    {
+                      "code": "constructor",
+                      "note": "Splits a conjunction or iff"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Patch both holes: first rewrite with hypothesis `h`, then finish the algebra with `ring`",
+              "hint": "`ring` alone ignores local hypotheses — substitute `h` first with `rw [h]`.",
+              "explanation": "`ring` only inspects the goal itself. Rewriting `h : y = x + 1` first turns the goal into a pure polynomial identity for `ring`.",
+              "codeTemplate": "theorem expand_sub (x y : ℝ) (h : y = x + 1) :\n    y ^ 2 - 1 = x ^ 2 + 2 * x := by\n  ___0___\n  ___1___",
+              "answers": [
+                "rw [h]",
+                "ring"
+              ],
+              "choices": [
+                "rw [h]",
+                "ring",
+                "rfl",
+                "omega",
+                "intro h"
+              ]
+            },
+            {
+              "id": "u6-l1-e4",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib tactic to the exact problem class it solves",
+              "hint": "Pair algebraic identities with `ring`, concrete numbers with `norm_num`, and integer linear arithmetic with `omega`.",
+              "explanation": "Choosing the right Mathlib solver turns 20 lines of manual algebra into a 1-line proof.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "ring",
+                  "right": "(a - b) * (a + b) = a ^ 2 - b ^ 2"
+                },
+                {
+                  "id": "p2",
+                  "left": "norm_num",
+                  "right": "(2 : ℝ) ^ 10 = 1024"
+                },
+                {
+                  "id": "p3",
+                  "left": "omega",
+                  "right": "n < 5 → n + 1 ≤ 5 (on Nat/Int)"
+                },
+                {
+                  "id": "p4",
+                  "left": "rfl",
+                  "right": "Definitional equality with no rewriting"
+                }
+              ]
+            },
+            {
+              "id": "u6-l1-e5",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview show after `rw [h]` before calling `ring`?",
+              "hint": "`rw [h]` replaces every `a` with `b + 2` in the goal.",
+              "explanation": "Once `a` is replaced by `b + 2`, the goal becomes `(b + 2) ^ 2 = b ^ 2 + 4 * b + 4`, ready for `ring`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 2"
+                  }
+                ],
+                "goal": "a ^ 2 = b ^ 2 + 4 * b + 4"
+              },
+              "appliedTactic": "rw [h]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b + 2"
+                    }
+                  ],
+                  "goal": "(b + 2) ^ 2 = b ^ 2 + 4 * b + 4"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b + 2"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "b + 2 = a"
+                    }
+                  ],
+                  "goal": "a ^ 2 = a ^ 2"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u6-l2",
+          "unitId": "unit-6",
+          "order": 17,
+          "title": "17. linarith, nlinarith & positivity",
+          "subtitle": "Inequalities over ℝ and non-negativity proofs",
+          "icon": "trending-up-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "linarith",
+            "nlinarith",
+            "positivity"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l2-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove a strict inequality over ℝ from two linear hypotheses",
+              "hint": "`omega` only works on `Nat`/`Int`; over `ℝ` and `ℚ`, use Mathlib's `linarith`!",
+              "explanation": "`linarith` proves linear inequalities and contradictions over any linearly ordered commutative ring such as `ℝ` or `ℚ`.",
+              "theoremSignature": "theorem real_trans (x y z : ℝ) (h1 : x ≤ y) (h2 : y < z) : 2 * x < 2 * z := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x y z",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "h1",
+                        "type": "x ≤ y"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "y < z"
+                      }
+                    ],
+                    "goal": "2 * x < 2 * z"
+                  },
+                  "prompt": "Choose the linear inequality solver for ℝ",
+                  "options": [
+                    {
+                      "code": "linarith",
+                      "note": "Linear arithmetic over ℝ, ℚ, ℤ"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Only handles equalities"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Only handles definitional equalities"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l2-e2",
+              "kind": "assemble",
+              "prompt": "Prove the classic AM-GM inequality `2 * x * y ≤ x ^ 2 + y ^ 2` with `nlinarith`",
+              "hint": "Give `nlinarith` the hint `[sq_nonneg (x - y)]` so it knows `(x - y)^2 ≥ 0`.",
+              "explanation": "Passing `sq_nonneg (x - y)` lets `nlinarith` expand `0 ≤ x^2 - 2xy + y^2` and close the inequality in one line.",
+              "prefix": "theorem two_mul_le_sq (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by ",
+              "answerTokens": [
+                "nlinarith",
+                "[sq_nonneg (x - y)]"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "[h]"
+              ]
+            },
+            {
+              "id": "u6-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Prove `0 < x ^ 2 + 1` in one tactic using structural positivity",
+              "hint": "Mathlib's `positivity` inspects sums, products, powers, and squares automatically.",
+              "explanation": "`positivity` sees `0 ≤ x ^ 2` and `0 < 1`, concluding `0 < x ^ 2 + 1` immediately.",
+              "codeTemplate": "theorem sq_add_one_pos (x : ℝ) : 0 < x ^ 2 + 1 := by\n  ___0___",
+              "answers": [
+                "positivity"
+              ],
+              "choices": [
+                "positivity",
+                "ring",
+                "rfl",
+                "omega"
+              ]
+            },
+            {
+              "id": "u6-l2-e4",
+              "kind": "order_lines",
+              "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step",
+              "hint": "First introduce the variables and hypotheses, then conclude with `linarith`.",
+              "explanation": "Combining `intro` with `linarith` scales cleanly to multi-premise real inequalities.",
+              "theoremSignature": "theorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro a b ha hb"
+                },
+                {
+                  "id": "l2",
+                  "code": "linarith"
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "ring"
+                }
+              ]
+            },
+            {
+              "id": "u6-l2-e5",
+              "kind": "match_pairs",
+              "prompt": "Match each inequality goal to its cleanest Mathlib tactic",
+              "hint": "Use `positivity` for `0 < ...`, `linarith` for linear combinations, and `nlinarith` for quadratic terms.",
+              "explanation": "Knowing when to reach for `positivity` vs `linarith` vs `nlinarith` is the core fluency of Mathlib analysis.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "0 < Real.exp x + x ^ 2",
+                  "right": "positivity"
+                },
+                {
+                  "id": "p2",
+                  "left": "x ≤ y → y ≤ z → x ≤ z",
+                  "right": "linarith"
+                },
+                {
+                  "id": "p3",
+                  "left": "0 ≤ a → 0 ≤ b → 0 ≤ a * b",
+                  "right": "positivity"
+                },
+                {
+                  "id": "p4",
+                  "left": "2 * x * y ≤ x ^ 2 + y ^ 2",
+                  "right": "nlinarith [sq_nonneg (x - y)]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u6-l3",
+          "unitId": "unit-6",
+          "order": 18,
+          "title": "18. field_simp & calc Proofs",
+          "subtitle": "Clearing denominators & readable chained proofs",
+          "icon": "git-commit-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "field_simp",
+            "calc"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l3-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove a rational fraction identity over ℝ by clearing the nonzero denominator",
+              "hint": "First clear `/ x` with `field_simp` (which uses `hx : x ≠ 0`), then finish the polynomial equality with `ring`.",
+              "explanation": "`field_simp` eliminates divisions whenever the denominator is known nonzero, leaving a clean ring goal.",
+              "theoremSignature": "theorem split_frac (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "(x + 1) / x = 1 + 1 / x"
+                  },
+                  "prompt": "Step 1: Clear the division by x",
+                  "options": [
+                    {
+                      "code": "field_simp",
+                      "note": "Clears denominators using hx : x ≠ 0"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Cannot clear divisions by variables"
+                    },
+                    {
+                      "code": "omega",
+                      "note": "Only for Nat/Int"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "x + 1 = x + 1"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "x + 1 = x + 1"
+                  },
+                  "prompt": "Step 2: Close the remaining ring equality",
+                  "options": [
+                    {
+                      "code": "ring",
+                      "note": "Closes any commutative ring identity"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Goal is not an implication"
+                    },
+                    {
+                      "code": "left",
+                      "note": "Goal is not a disjunction"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l3-e2",
+              "kind": "order_lines",
+              "prompt": "Assemble a readable `calc` proof for `(a + 1)^2 - a^2 = 2 * a + 1`",
+              "hint": "Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.",
+              "explanation": "`calc` blocks mirror textbook multi-line derivations while Lean verifies every single step.",
+              "theoremSignature": "theorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by",
+              "correctLines": [
+                {
+                  "id": "c1",
+                  "code": "calc (a + 1) ^ 2 - a ^ 2"
+                },
+                {
+                  "id": "c2",
+                  "code": "= (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring",
+                  "indent": 1
+                },
+                {
+                  "id": "c3",
+                  "code": "_ = 2 * a + 1 := by ring",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u6-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Fill the two tactics to prove `1 / a + 1 / b = (a + b) / (a * b)` for nonzero `a, b : ℝ`",
+              "hint": "First clear denominators with `field_simp`, then tidy up `b + a = a + b` with `ring`.",
+              "explanation": "`field_simp` followed by `ring` is one of the most common two-tactic idioms in Mathlib.",
+              "codeTemplate": "theorem add_recip (a b : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :\n    1 / a + 1 / b = (a + b) / (a * b) := by\n  ___0___\n  ___1___",
+              "answers": [
+                "field_simp",
+                "ring"
+              ],
+              "choices": [
+                "field_simp",
+                "ring",
+                "omega",
+                "positivity",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u6-l3-e4",
+              "kind": "assemble",
+              "prompt": "Combine `field_simp` and `ring` on one line using the `;` sequencing combinator",
+              "hint": "In Lean 4 tactic mode, `t1; t2` runs `t1` then `t2`.",
+              "explanation": "Chaining `field_simp; ring` clears all nonzero denominators and immediately closes the resulting polynomial identity.",
+              "prefix": "example (x : ℝ) (hx : x ≠ 0) : x / x = 1 := by ",
+              "answerTokens": [
+                "field_simp",
+                ";",
+                "ring"
+              ],
+              "altAnswers": [
+                [
+                  "field_simp"
+                ]
+              ],
+              "distractors": [
+                "omega",
+                "intro",
+                "cases"
+              ]
+            },
+            {
+              "id": "u6-l3-e5",
+              "kind": "predict_goal",
+              "prompt": "Why does `field_simp` require `hx : x ≠ 0` in context?",
+              "hint": "Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.",
+              "explanation": "If `x ≠ 0` is already in context, `field_simp` discharges the nonzero side condition automatically instead of leaving an extra `x ≠ 0` subgoal.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ≠ 0"
+                  }
+                ],
+                "goal": "x * (1 / x) = 1"
+              },
+              "appliedTactic": "field_simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    }
+                  ],
+                  "goal": "x = 0"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    }
+                  ],
+                  "goal": "1 / x = x"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        }
+      ],
+      "trackId": "mathlib-essentials",
+      "requires": [
+        "unit-4"
+      ]
+    },
+    {
+      "id": "unit-7",
+      "number": 7,
+      "title": "Number Theory & Analysis in Mathlib",
+      "description": "Use real Mathlib libraries for divisibility, primes, extensionality on sets & functions, aesop proof search, and ε-N limits with Filter.Tendsto.",
+      "accentColor": "#10b981",
+      "guidebook": [
+        {
+          "tactic": "rcases h with ⟨k, rfl⟩",
+          "summary": "Unpacks a divisibility witness `a ∣ b` (`∃ k, b = a * k`) and immediately substitutes `b`.",
+          "example": "rcases hab with ⟨k, rfl⟩; exact ⟨k * m, by ring⟩"
+        },
+        {
+          "tactic": "ext x",
+          "summary": "Applies extensionality to prove two sets, functions, or structures are equal pointwise.",
+          "example": "example (A B : Set α) : A ∩ B = B ∩ A := by ext x; simp [and_comm]"
+        },
+        {
+          "tactic": "aesop",
+          "summary": "Mathlib's extensible best-first proof search for logic, sets, and structural glue.",
+          "example": "example (A B : Set α) : A ∩ B ⊆ B := by aesop"
+        },
+        {
+          "tactic": "Filter.Tendsto",
+          "summary": "Mathlib's unified filter formulation of limits (`Tendsto u atTop (𝓝 L)`).",
+          "example": "exact h1.add h2  -- sum of two convergent sequences"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u7-l1",
+          "unitId": "unit-7",
+          "order": 19,
+          "title": "19. Divisibility & Primes",
+          "subtitle": "Unpacking `a ∣ b` and proving `Nat.Prime` facts",
+          "icon": "grid-outline",
+          "xpReward": 45,
+          "tacticsIntroduced": [
+            "rcases",
+            "dvd",
+            "Nat.Prime"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l1-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove `17` is prime using Mathlib's `Nat.Prime` and `norm_num`",
+              "hint": "Mathlib registers a `norm_num` extension specifically for `Nat.Prime`!",
+              "explanation": "Mathlib's `norm_num` automatically produces a primality certificate for concrete natural numbers.",
+              "theoremSignature": "theorem prime_seventeen : Nat.Prime 17 := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "Nat.Prime 17"
+                  },
+                  "prompt": "Choose the Mathlib tactic that proves concrete primality",
+                  "options": [
+                    {
+                      "code": "norm_num",
+                      "note": "Has a built-in Nat.Prime evaluator in Mathlib"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Only solves ring equalities"
+                    },
+                    {
+                      "code": "linarith",
+                      "note": "Only solves linear inequalities"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l1-e2",
+              "kind": "order_lines",
+              "prompt": "Order the proof that divisibility is transitive (`a ∣ b → b ∣ c → a ∣ c`)",
+              "hint": "Unpack `hab` and `hbc` into witnesses `k` and `m`, provide the product witness `k * m`, and close with `ring`.",
+              "explanation": "`a ∣ b` is defined as `∃ k, b = a * k`. Substituting both with `rcases ... with ⟨_, rfl⟩` leaves `a * k * m = a * (k * m)` for `ring`.",
+              "theoremSignature": "theorem my_dvd_trans (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by",
+              "correctLines": [
+                {
+                  "id": "d1",
+                  "code": "rcases hab with ⟨k, rfl⟩"
+                },
+                {
+                  "id": "d2",
+                  "code": "rcases hbc with ⟨m, rfl⟩"
+                },
+                {
+                  "id": "d3",
+                  "code": "use k * m"
+                },
+                {
+                  "id": "d4",
+                  "code": "ring"
+                }
+              ]
+            },
+            {
+              "id": "u7-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete the proof that if `a ∣ b` and `a ∣ c` then `a ∣ b + c`",
+              "hint": "Provide witness `k + m` with `use` and finish the distributive law with `ring`.",
+              "explanation": "Once `b = a * k` and `c = a * m`, `a * k + a * m = a * (k + m)` holds by `ring`.",
+              "codeTemplate": "theorem my_dvd_add (a b c : ℕ) (hb : a ∣ b) (hc : a ∣ c) : a ∣ b + c := by\n  rcases hb with ⟨k, rfl⟩\n  rcases hc with ⟨m, rfl⟩\n  ___0___\n  ___1___",
+              "answers": [
+                "use k + m",
+                "ring"
+              ],
+              "choices": [
+                "use k + m",
+                "ring",
+                "rfl",
+                "linarith",
+                "use k * m"
+              ]
+            },
+            {
+              "id": "u7-l1-e4",
+              "kind": "assemble",
+              "prompt": "Invoke Mathlib's Euclid theorem (`Nat.exists_infinite_primes`) to find a prime `≥ n`",
+              "hint": "Use `exact Nat.exists_infinite_primes n`!",
+              "explanation": "Mathlib already proves Euclid's infinitude of primes as `Nat.exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p`.",
+              "prefix": "theorem prime_ge (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p := by ",
+              "answerTokens": [
+                "exact",
+                "Nat.exists_infinite_primes",
+                "n"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "induction"
+              ]
+            },
+            {
+              "id": "u7-l1-e5",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview show after `rcases h with ⟨k, rfl⟩` on `h : a ∣ b`?",
+              "hint": "`rfl` in an `rcases` pattern substitutes `b` with `a * k` throughout the goal!",
+              "explanation": "Using `rfl` inside `rcases` eliminates `b` everywhere in one move so the goal immediately displays `a * k`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a ∣ b"
+                  }
+                ],
+                "goal": "a ∣ b * c"
+              },
+              "appliedTactic": "rcases h with ⟨k, rfl⟩",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a c k",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "a ∣ a * k * c"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b c",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b c k",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "k ∣ b * c"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u7-l2",
+          "unitId": "unit-7",
+          "order": 20,
+          "title": "20. Sets, ext & aesop",
+          "subtitle": "Extensionality and Mathlib proof search",
+          "icon": "layers-outline",
+          "xpReward": 45,
+          "tacticsIntroduced": [
+            "ext",
+            "funext",
+            "aesop"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l2-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`",
+              "hint": "Two sets are equal iff they have the same elements — start with `ext x`!",
+              "explanation": "`ext x` reduces `A ∩ B = B ∩ A` to `x ∈ A ∩ B ↔ x ∈ B ∩ A`, which `simp [and_comm]` closes immediately.",
+              "theoremSignature": "theorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      }
+                    ],
+                    "goal": "A ∩ B = B ∩ A"
+                  },
+                  "prompt": "Step 1: Reduce set equality to element membership",
+                  "options": [
+                    {
+                      "code": "ext x",
+                      "note": "Applies Set.ext pointwise"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Sets are not a ring"
+                    },
+                    {
+                      "code": "linarith",
+                      "note": "Not a numeric inequality"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      },
+                      {
+                        "name": "x",
+                        "type": "α",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      },
+                      {
+                        "name": "x",
+                        "type": "α"
+                      }
+                    ],
+                    "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+                  },
+                  "prompt": "Step 2: Close the membership equivalence",
+                  "options": [
+                    {
+                      "code": "simp [and_comm]",
+                      "note": "Unfolds ∩ and swaps ∧"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "P ∧ Q is not definitionally Q ∧ P"
+                    },
+                    {
+                      "code": "omega",
+                      "note": "Not integer arithmetic"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l2-e2",
+              "kind": "fill_sorry",
+              "prompt": "Prove two functions are equal by checking them on an arbitrary input `x`",
+              "hint": "Use `funext x` (or `ext x`) to introduce `x`, then `ring`!",
+              "explanation": "Function extensionality reduces `f = g` to `∀ x, f x = g x`.",
+              "codeTemplate": "theorem fn_eq : (fun x : ℝ => (x + 1) ^ 2) = (fun x : ℝ => x ^ 2 + 2 * x + 1) := by\n  ___0___\n  ___1___",
+              "answers": [
+                "funext x",
+                "ring"
+              ],
+              "choices": [
+                "funext x",
+                "ring",
+                "rfl",
+                "omega",
+                "constructor"
+              ]
+            },
+            {
+              "id": "u7-l2-e3",
+              "kind": "assemble",
+              "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
+              "hint": "Just invoke `by aesop`!",
+              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
+              "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
+              "answerTokens": [
+                "by",
+                "aesop"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "field_simp"
+              ]
+            },
+            {
+              "id": "u7-l2-e4",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib structural tactic to what it reduces",
+              "hint": "`ext` works on sets/functions/structures, `funext` on functions, `aesop` runs automated search.",
+              "explanation": "Structural tactics eliminate boilerplate when working with Mathlib's algebraic and topological objects.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "ext x",
+                  "right": "A = B (sets) → x ∈ A ↔ x ∈ B"
+                },
+                {
+                  "id": "p2",
+                  "left": "funext x",
+                  "right": "f = g (functions) → f x = g x"
+                },
+                {
+                  "id": "p3",
+                  "left": "aesop",
+                  "right": "Automated tree search for set/logic goals"
+                },
+                {
+                  "id": "p4",
+                  "left": "rcases h with ⟨a, b⟩",
+                  "right": "Destructure ∧ or ∃ hypotheses inline"
+                }
+              ]
+            },
+            {
+              "id": "u7-l2-e5",
+              "kind": "predict_goal",
+              "prompt": "What goal remains after `ext x` on `A ∪ ∅ = A`?",
+              "hint": "`ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.",
+              "explanation": "Pointwise extensionality transforms set equality into propositional membership equivalence `x ∈ A ∪ ∅ ↔ x ∈ A`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "A",
+                    "type": "Set α"
+                  }
+                ],
+                "goal": "A ∪ ∅ = A"
+              },
+              "appliedTactic": "ext x",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    },
+                    {
+                      "name": "x",
+                      "type": "α",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "x ∈ A ∪ ∅ ↔ x ∈ A"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    }
+                  ],
+                  "goal": "A = ∅"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u7-l3",
+          "unitId": "unit-7",
+          "order": 21,
+          "title": "21. Limits & Filter.Tendsto",
+          "subtitle": "Real analysis the Mathlib way",
+          "icon": "pulse-outline",
+          "xpReward": 50,
+          "tacticsIntroduced": [
+            "Filter.Tendsto",
+            "tendsto_const_nhds",
+            "Tendsto.add"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l3-e1",
+              "kind": "assemble",
+              "prompt": "Prove that the sum of two convergent sequences converges to the sum of their limits",
+              "hint": "Mathlib gives dot-notation `hu.add hv` directly on `Filter.Tendsto` proofs!",
+              "explanation": "Because Mathlib defines limits via `Filter.Tendsto`, algebraic limit laws compose cleanly via `hu.add hv`, `hu.mul hv`, and `hu.const_mul c`.",
+              "prefix": "theorem lim_add (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := by ",
+              "answerTokens": [
+                "exact",
+                "hu.add",
+                "hv"
+              ],
+              "distractors": [
+                "ring",
+                "linarith",
+                "rfl",
+                "omega"
+              ]
+            },
+            {
+              "id": "u7-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove that a constant sequence `fun _ => c` converges to `c`",
+              "hint": "Mathlib provides `tendsto_const_nhds` for any constant function into a neighborhood filter `𝓝 c`.",
+              "explanation": "`tendsto_const_nhds` works in ANY topological space — not just `ℝ` — thanks to filters.",
+              "theoremSignature": "theorem lim_const (c : ℝ) : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "c",
+                        "type": "ℝ"
+                      }
+                    ],
+                    "goal": "Tendsto (fun _ : ℕ => c) atTop (𝓝 c)"
+                  },
+                  "prompt": "Close the constant-sequence limit goal",
+                  "options": [
+                    {
+                      "code": "exact tendsto_const_nhds",
+                      "note": "Constant map tends to 𝓝 c"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Goal is a Tendsto proposition, not an equation"
+                    },
+                    {
+                      "code": "positivity",
+                      "note": "Not an inequality"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l3-e3",
+              "kind": "order_lines",
+              "prompt": "Order the Mathlib proof that `fun n => 2 * u n + 3` tends to `2 * a + 3`",
+              "hint": "Scale `hu` by `2` with `const_mul`, then add the constant sequence `3` using `tendsto_const_nhds`.",
+              "explanation": "Filter limit combinators let you prove limit laws without writing a single `ε` or `N` by hand.",
+              "theoremSignature": "theorem lim_affine (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
+              "correctLines": [
+                {
+                  "id": "a1",
+                  "code": "have h1 := hu.const_mul 2"
+                },
+                {
+                  "id": "a2",
+                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds"
+                },
+                {
+                  "id": "a3",
+                  "code": "exact h1.add h2"
+                }
+              ]
+            },
+            {
+              "id": "u7-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Translate a `Filter.Tendsto` goal into classical ε-N form using `Metric.tendsto_atTop`",
+              "hint": "Rewrite with `Metric.tendsto_atTop`, then introduce `ε` and `hε : 0 < ε`.",
+              "explanation": "Whenever you DO want a classical ε-N proof, `rw [Metric.tendsto_atTop]` converts `Tendsto u atTop (𝓝 L)` into `∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε`.",
+              "codeTemplate": "theorem eps_n_start (u : ℕ → ℝ) (L : ℝ) :\n    Tendsto u atTop (𝓝 L) ↔ ∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε := by\n  ___0___",
+              "answers": [
+                "exact Metric.tendsto_atTop"
+              ],
+              "choices": [
+                "exact Metric.tendsto_atTop",
+                "ring",
+                "linarith",
+                "positivity"
+              ]
+            },
+            {
+              "id": "u7-l3-e5",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib Analysis symbol/lemma to its meaning",
+              "hint": "`𝓝 L` is the neighborhood filter of `L`, and `atTop` means as `n → ∞`.",
+              "explanation": "Filters unify sequences, functions, one-sided limits, and limits at infinity under one API (`Filter.Tendsto`).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "𝓝 L",
+                  "right": "Neighborhood filter around limit L"
+                },
+                {
+                  "id": "p2",
+                  "left": "atTop",
+                  "right": "Filter representing n → ∞"
+                },
+                {
+                  "id": "p3",
+                  "left": "hu.add hv",
+                  "right": "Limit of sum equals sum of limits"
+                },
+                {
+                  "id": "p4",
+                  "left": "Metric.tendsto_atTop",
+                  "right": "Classical ε-N characterization"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "mathlib-essentials",
+      "requires": [
+        "unit-5",
+        "unit-6"
+      ]
+    }
+  ]
+}

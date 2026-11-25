@@ -1,0 +1,702 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-4",
+  "number": 4,
+  "title": "Equality & Automation",
+  "description": "Substitute equalities with rw, flip directions with ←, and unleash simp & omega.",
+  "accentColor": "#d97706",
+  "guidebook": [
+    {
+      "tactic": "rw [h]",
+      "summary": "Replaces the left side of `h : a = b` with `b` in the goal (and auto-closes trivial `x = x`).",
+      "example": "rw [h1, h2]"
+    },
+    {
+      "tactic": "rw [← h]",
+      "summary": "Rewrites in the reverse direction: replaces `b` with `a` using `h : a = b`.",
+      "example": "rw [← h]"
+    },
+    {
+      "tactic": "h.mp / h.mpr",
+      "summary": "For `h : P ↔ Q`, `h.mp : P → Q` and `h.mpr : Q → P`.",
+      "example": "exact ⟨h.mpr, h.mp⟩"
+    },
+    {
+      "tactic": "simp / omega",
+      "summary": "`simp` applies simplification lemmas; `omega` decides linear arithmetic over `Nat` and `Int`.",
+      "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by omega"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u4-l1",
+      "unitId": "unit-4",
+      "order": 10,
+      "title": "Rewriting with rw",
+      "subtitle": "rw [h] and reverse rw [← h]",
+      "icon": "swap-horizontal-outline",
+      "xpReward": 35,
+      "tacticsIntroduced": [
+        "rw",
+        "←"
+      ],
+      "exercises": [
+        {
+          "id": "u4-l1-e1",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [h1]` leave when proving `a = c`?",
+          "hint": "`rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.",
+          "explanation": "Substituting `h1 : a = b` into `⊢ a = c` rewrites the left side to `b`, leaving `⊢ b = c`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "h1",
+                "type": "a = b"
+              },
+              {
+                "name": "h2",
+                "type": "b = c"
+              }
+            ],
+            "goal": "a = c"
+          },
+          "appliedTactic": "rw [h1]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "b = c"
+                }
+              ],
+              "goal": "b = c"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "b = c"
+                }
+              ],
+              "goal": "a = b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "b = c"
+                }
+              ],
+              "goal": "c = c"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u4-l1-e2",
+          "kind": "tactic_step",
+          "prompt": "Chain two rewrites to prove equality transitivity",
+          "theoremSignature": "theorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by",
+          "hint": "First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.",
+          "explanation": "In Lean 4, `rw` automatically tries `rfl` after rewriting—so `rw [h2]` finishes `c = c`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  }
+                ],
+                "goal": "a = c"
+              },
+              "prompt": "Replace `a` with `b`:",
+              "options": [
+                {
+                  "code": "rw [h1]"
+                },
+                {
+                  "code": "rw [h2]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  }
+                ],
+                "goal": "b = c"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  }
+                ],
+                "goal": "b = c"
+              },
+              "prompt": "Now replace `b` with `c` (and auto-close with `rfl`):",
+              "options": [
+                {
+                  "code": "rw [h1]"
+                },
+                {
+                  "code": "rw [h2]"
+                },
+                {
+                  "code": "intro h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u4-l1-e3",
+          "kind": "assemble",
+          "prompt": "Rewrite backwards using `←` to prove `b = a` from `h : a = b`",
+          "prefix": "theorem eq_flip (h : a = b) : b = a := by",
+          "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left.",
+          "explanation": "`rw [← h]` replaces `b` with `a`, turning `⊢ b = a` into `a = a`, which `rw` closes!",
+          "answerTokens": [
+            "rw",
+            "[",
+            "←",
+            "h",
+            "]"
+          ],
+          "distractors": [
+            "→",
+            "exact",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u4-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Combine two rewrites in a single `rw [...]` call",
+          "hint": "List `h1` and `h2` separated by a comma inside `rw [...]`.",
+          "explanation": "`rw [h1, h2]` applies `h1` and then `h2` in sequence, turning `a + x = c + x` into `c + x = c + x`.",
+          "codeTemplate": "theorem add_chain (h1 : a = b) (h2 : b = c) : a + x = c + x := by\n  ___0___ [___1___, h2]",
+          "answers": [
+            "rw",
+            "h1"
+          ],
+          "choices": [
+            "rw",
+            "h1",
+            "←",
+            "exact",
+            "intro"
+          ]
+        },
+        {
+          "id": "u4-l1-e5",
+          "kind": "predict_goal",
+          "prompt": "What happens after `rw [← h]` on `⊢ f b = f a`?",
+          "hint": "`h : a = b` backwards turns `b` into `a`, making both sides `f a`!",
+          "explanation": "`rw [← h]` rewrites `f b = f a` to `f a = f a`, and Lean 4 `rw` closes reflexive goals automatically.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "f",
+                "type": "Nat → Nat"
+              },
+              {
+                "name": "h",
+                "type": "a = b"
+              }
+            ],
+            "goal": "f b = f a"
+          },
+          "appliedTactic": "rw [← h]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "b = a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "f b = f b → f a = f a"
+            }
+          ],
+          "correctIndex": 0
+        }
+      ]
+    },
+    {
+      "id": "u4-l2",
+      "unitId": "unit-4",
+      "order": 11,
+      "title": "Bi-implication ↔",
+      "subtitle": "constructor, .mp & .mpr",
+      "icon": "git-compare-outline",
+      "xpReward": 35,
+      "tacticsIntroduced": [
+        "↔",
+        ".mp",
+        ".mpr",
+        ".symm"
+      ],
+      "exercises": [
+        {
+          "id": "u4-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each ↔ and equality projection",
+          "hint": "`.mp` is modus ponens (forward →); `.mpr` is reverse (←).",
+          "explanation": "Lean 4 dot notation lets you extract directions cleanly from `↔` and flip equalities with `.symm`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "P ↔ Q",
+              "right": "P if and only if Q"
+            },
+            {
+              "id": "p2",
+              "left": "h.mp",
+              "right": "Forward direction P → Q"
+            },
+            {
+              "id": "p3",
+              "left": "h.mpr",
+              "right": "Reverse direction Q → P"
+            },
+            {
+              "id": "p4",
+              "left": "h.symm",
+              "right": "Flip a = b into b = a"
+            }
+          ]
+        },
+        {
+          "id": "u4-l2-e2",
+          "kind": "assemble",
+          "prompt": "Flip `h : P ↔ Q` into `Q ↔ P` in one line",
+          "prefix": "theorem iff_flip (h : P ↔ Q) : Q ↔ P := by",
+          "hint": "Put the reverse direction `h.mpr` first and `h.mp` second inside `⟨...⟩`.",
+          "explanation": "`⟨h.mpr, h.mp⟩` constructs `Q ↔ P` directly from the two directions of `h`.",
+          "answerTokens": [
+            "exact",
+            "⟨",
+            "h.mpr,",
+            "h.mp",
+            "⟩"
+          ],
+          "distractors": [
+            "h.1",
+            "rfl",
+            "intro"
+          ]
+        },
+        {
+          "id": "u4-l2-e3",
+          "kind": "tactic_step",
+          "prompt": "Use `h : P ↔ Q` with `rw` on a proposition!",
+          "theoremSignature": "theorem iff_rw (h : P ↔ Q) (hq : Q) : P := by",
+          "hint": "`rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!",
+          "explanation": "In Lean 4, `rw` can rewrite propositions using `↔` hypotheses as well as equalities.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Rewrite the goal `⊢ P` into `⊢ Q`:",
+              "options": [
+                {
+                  "code": "rw [h]"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Finish the goal `⊢ Q`:",
+              "options": [
+                {
+                  "code": "exact hq"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u4-l2-e4",
+          "kind": "order_lines",
+          "prompt": "Prove `P ∧ Q ↔ Q ∧ P` using `constructor`",
+          "theoremSignature": "theorem and_comm_iff (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by",
+          "hint": "Split the `↔` with `constructor`, then handle each direction with `intro h; exact ⟨h.2, h.1⟩`.",
+          "explanation": "Every `↔` goal can be split into two implication subgoals using `constructor`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h; exact ⟨h.2, h.1⟩",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· intro h; exact ⟨h.2, h.1⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u4-l2-e5",
+          "kind": "fill_sorry",
+          "prompt": "Extract `Q` from `P ↔ Q` and `hp : P`",
+          "hint": "Which projection turns `P ↔ Q` into `P → Q`?",
+          "explanation": "`h.mp : P → Q`, so `h.mp hp` directly proves `Q`.",
+          "codeTemplate": "theorem apply_iff (h : P ↔ Q) (hp : P) : Q := by\n  exact ___0___ hp",
+          "answers": [
+            "h.mp"
+          ],
+          "choices": [
+            "h.mp",
+            "h.mpr",
+            "h.symm",
+            "h.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u4-l3",
+      "unitId": "unit-4",
+      "order": 12,
+      "title": "simp & omega",
+      "subtitle": "Built-in Lean 4 automation",
+      "icon": "flash-outline",
+      "xpReward": 40,
+      "tacticsIntroduced": [
+        "simp",
+        "omega"
+      ],
+      "exercises": [
+        {
+          "id": "u4-l3-e1",
+          "kind": "tactic_step",
+          "prompt": "Let `simp` simplify standard `Nat` and `Bool` identities",
+          "theoremSignature": "theorem zero_add_simp (n : Nat) : 0 + n + 0 = n := by",
+          "hint": "`rfl` cannot prove `0 + n = n` for unknown `n`, but `simp` knows `Nat.zero_add`!",
+          "explanation": "`simp` applies hundreds of built-in `@[simp]` simplification lemmas automatically.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "0 + n + 0 = n"
+              },
+              "prompt": "Pick the tactic that knows `0 + n = n`:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Only definitional equality"
+                },
+                {
+                  "code": "simp",
+                  "note": "Run the simplifier"
+                },
+                {
+                  "code": "constructor",
+                  "note": "Split ∧ / ↔"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u4-l3-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove a linear inequality over `Nat` with `omega`",
+          "theoremSignature": "theorem strict_step (a b c : Nat) (h1 : a < b) (h2 : b ≤ c) : a + 1 ≤ c := by",
+          "hint": "`omega` is Lean 4’s built-in decision procedure for linear `Nat`/`Int` arithmetic.",
+          "explanation": "`omega` solves linear equalities and inequalities over `Nat` and `Int` in one shot.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a < b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b ≤ c"
+                  }
+                ],
+                "goal": "a + 1 ≤ c"
+              },
+              "prompt": "Close this linear arithmetic goal:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "trivial"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a < b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b ≤ c"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u4-l3-e3",
+          "kind": "assemble",
+          "prompt": "Tell `simp` to also use a local hypothesis `h`",
+          "prefix": "theorem simp_with_h (n : Nat) (h : n = 5) : n + 0 = 5 := by",
+          "hint": "Pass local hypotheses inside brackets after `simp`.",
+          "explanation": "`simp [h]` includes `h` in the simplifier’s rewrite set alongside built-in lemmas.",
+          "answerTokens": [
+            "simp",
+            "[",
+            "h",
+            "]"
+          ],
+          "distractors": [
+            "omega",
+            "rfl",
+            "intro"
+          ]
+        },
+        {
+          "id": "u4-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Choose the right automation for each theorem",
+          "hint": "List append with `[]` is a `@[simp]` identity; `2 * n + 1 ≠ 2 * m` is linear arithmetic.",
+          "explanation": "Use `simp` for algebraic/data-structure cleanup, and `omega` for linear integer/Nat inequalities and parity.",
+          "codeTemplate": "theorem list_nil (xs : List Nat) : xs ++ [] = xs := by ___0___\ntheorem odd_ne_even (n m : Nat) : 2 * n + 1 ≠ 2 * m := by ___1___",
+          "answers": [
+            "simp",
+            "omega"
+          ],
+          "choices": [
+            "simp",
+            "omega",
+            "rfl",
+            "trivial"
+          ]
+        },
+        {
+          "id": "u4-l3-e5",
+          "kind": "match_pairs",
+          "prompt": "Pick the best tool for each job",
+          "hint": "`rfl` = definitional, `rw` = targeted substitution, `simp` = rewrite engine, `omega` = linear arithmetic.",
+          "explanation": "Knowing when to use `rfl`, `rw`, `simp`, or `omega` makes writing Lean 4 effortless.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "rfl",
+              "right": "2 + 2 = 4"
+            },
+            {
+              "id": "p2",
+              "left": "rw [← h]",
+              "right": "Substitute b → a using h : a = b"
+            },
+            {
+              "id": "p3",
+              "left": "simp",
+              "right": "xs ++ [] = xs"
+            },
+            {
+              "id": "p4",
+              "left": "omega",
+              "right": "a < b → a + 1 ≤ b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

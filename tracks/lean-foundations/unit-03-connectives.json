@@ -1,0 +1,761 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-3",
+  "number": 3,
+  "title": "Connectives: ∧, ∨, ¬",
+  "description": "Split and build pairs, branch on disjunctions, and tame negation and False.",
+  "accentColor": "#16a34a",
+  "guidebook": [
+    {
+      "tactic": "constructor / ⟨hp, hq⟩",
+      "summary": "Proves `P ∧ Q` by proving `P` and `Q` separately, or in one shot with angle brackets.",
+      "example": "exact ⟨hp, hq⟩"
+    },
+    {
+      "tactic": "h.1 / h.2",
+      "summary": "Extracts the left (`P`) or right (`Q`) proof from `h : P ∧ Q`.",
+      "example": "exact ⟨h.2, h.1⟩"
+    },
+    {
+      "tactic": "left / right / cases h",
+      "summary": "`left`/`right` picks a side of `⊢ P ∨ Q`. `cases h` splits `h : P ∨ Q` into `inl` and `inr`.",
+      "example": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq"
+    },
+    {
+      "tactic": "¬ P  ≡  P → False",
+      "summary": "Negation is an implication to `False`. Use `intro hp` on `⊢ ¬ P`, or `contradiction` when hypotheses clash.",
+      "example": "intro hp\nexact hnp hp"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u3-l1",
+      "unitId": "unit-3",
+      "order": 7,
+      "title": "Conjunction ∧",
+      "subtitle": "constructor, ⟨a, b⟩ & h.1",
+      "icon": "link-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "∧",
+        "constructor",
+        "⟨ , ⟩"
+      ],
+      "exercises": [
+        {
+          "id": "u3-l1-e1",
+          "kind": "predict_goal",
+          "prompt": "What does `constructor` do to `⊢ P ∧ Q`?",
+          "hint": "To prove both `P` and `Q`, Lean splits your goal into two subgoals.",
+          "explanation": "`constructor` applies `And.intro`, turning `⊢ P ∧ Q` into subgoal 1 (`⊢ P`) and subgoal 2 (`⊢ Q`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hq",
+                "type": "Q"
+              }
+            ],
+            "goal": "P ∧ Q"
+          },
+          "appliedTactic": "constructor",
+          "options": [
+            {
+              "caseLabel": "case left (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "P   -- followed by ⊢ Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "h",
+                  "type": "P ∧ Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "P"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u3-l1-e2",
+          "kind": "assemble",
+          "prompt": "Close `⊢ P ∧ Q` in one line using angle brackets",
+          "prefix": "theorem pair_up (hp : P) (hq : Q) : P ∧ Q := by",
+          "hint": "Lean 4 lets you write `exact ⟨hp, hq⟩` as shorthand for `And.intro hp hq`.",
+          "explanation": "Anonymous constructor syntax `⟨hp, hq⟩` packs two proofs into a conjunction cleanly.",
+          "answerTokens": [
+            "exact",
+            "⟨",
+            "hp,",
+            "hq",
+            "⟩"
+          ],
+          "distractors": [
+            "intro",
+            "rfl",
+            "∨"
+          ]
+        },
+        {
+          "id": "u3-l1-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove that conjunction is commutative: `P ∧ Q → Q ∧ P`",
+          "theoremSignature": "theorem and_comm (P Q : Prop) : P ∧ Q → Q ∧ P := by",
+          "hint": "Introduce `h : P ∧ Q`, then construct `Q ∧ P` using `h.2` and `h.1`.",
+          "explanation": "Dot projections `h.1` and `h.2` grab the left and right components of `h : P ∧ Q`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∧ Q → Q ∧ P"
+              },
+              "prompt": "Assume `h : P ∧ Q`:",
+              "options": [
+                {
+                  "code": "intro h"
+                },
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q ∧ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q"
+                  }
+                ],
+                "goal": "Q ∧ P"
+              },
+              "prompt": "Swap the two components with `⟨..., ...⟩`:",
+              "options": [
+                {
+                  "code": "exact ⟨h.1, h.2⟩"
+                },
+                {
+                  "code": "exact ⟨h.2, h.1⟩"
+                },
+                {
+                  "code": "exact h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Extract the second half of `h : P ∧ Q`",
+          "hint": "`h.1` has type `P`; `h.2` has type `Q`.",
+          "explanation": "Projections `.1` and `.2` (or `.left` and `.right`) avoid extra `cases` boilerplate.",
+          "codeTemplate": "theorem and_right (h : P ∧ Q) : Q := by\n  ___0___ ___1___",
+          "answers": [
+            "exact",
+            "h.2"
+          ],
+          "choices": [
+            "exact",
+            "h.2",
+            "h.1",
+            "intro",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u3-l1-e5",
+          "kind": "order_lines",
+          "prompt": "Prove `P ∧ Q` using `constructor`",
+          "theoremSignature": "theorem both (hp : P) (hq : Q) : P ∧ Q := by",
+          "hint": "Split the goal first with `constructor`, prove `P`, then prove `Q`.",
+          "explanation": "`constructor` handles the first subgoal (`⊢ P`) before moving to the second (`⊢ Q`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· exact hp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· rfl",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u3-l2",
+      "unitId": "unit-3",
+      "order": 8,
+      "title": "Disjunction ∨",
+      "subtitle": "left, right & cases",
+      "icon": "git-merge-outline",
+      "xpReward": 35,
+      "tacticsIntroduced": [
+        "∨",
+        "left",
+        "right",
+        "cases"
+      ],
+      "exercises": [
+        {
+          "id": "u3-l2-e1",
+          "kind": "tactic_step",
+          "prompt": "Prove `P ∨ Q` when you have `hq : Q`",
+          "theoremSignature": "theorem or_right (hq : Q) : P ∨ Q := by",
+          "hint": "We have `Q`, which is the RIGHT side of `P ∨ Q`.",
+          "explanation": "`right` commits to proving the right disjunct `Q`, changing `⊢ P ∨ Q` to `⊢ Q`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∨ Q"
+              },
+              "prompt": "Pick which branch of `P ∨ Q` to prove:",
+              "options": [
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "right"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Close the goal `⊢ Q`:",
+              "options": [
+                {
+                  "code": "exact hq"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e2",
+          "kind": "match_pairs",
+          "prompt": "Match each disjunction tool with its role",
+          "hint": "`Or.inl` wraps a left proof; `Or.inr` wraps a right proof.",
+          "explanation": "In Lean 4, `left`/`right` are tactic shortcuts for applying `Or.inl`/`Or.inr`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "left",
+              "right": "Turn ⊢ P ∨ Q into ⊢ P"
+            },
+            {
+              "id": "p2",
+              "left": "right",
+              "right": "Turn ⊢ P ∨ Q into ⊢ Q"
+            },
+            {
+              "id": "p3",
+              "left": "Or.inl hp",
+              "right": "Term proving P ∨ Q from P"
+            },
+            {
+              "id": "p4",
+              "left": "cases h with",
+              "right": "Split h : P ∨ Q into two cases"
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e3",
+          "kind": "order_lines",
+          "prompt": "Assemble the proof of `P ∨ Q → Q ∨ P`",
+          "theoremSignature": "theorem or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
+          "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
+          "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "cases h with",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| inl hp => exact Or.inr hp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "| inr hq => exact Or.inl hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "constructor",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Eliminate `h : P ∨ Q` when both imply `R`",
+          "hint": "In the `inl` branch you have `hp : P`; in `inr` you have `hq : Q`.",
+          "explanation": "Each branch applies the matching implication (`hpr` or `hqr`) to prove `R`.",
+          "codeTemplate": "theorem or_elim (h : P ∨ Q) (hpr : P → R) (hqr : Q → R) : R := by\n  cases h with\n  | inl hp => exact ___0___ hp\n  | inr hq => exact ___1___ hq",
+          "answers": [
+            "hpr",
+            "hqr"
+          ],
+          "choices": [
+            "hpr",
+            "hqr",
+            "hp",
+            "hq",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u3-l2-e5",
+          "kind": "assemble",
+          "prompt": "Prove `P ∨ Q` directly from `hp : P` using `Or.inl`",
+          "prefix": "theorem from_left (hp : P) : P ∨ Q := by",
+          "hint": "Pass `Or.inl hp` to `exact`.",
+          "explanation": "`exact Or.inl hp` closes `⊢ P ∨ Q` in a single crisp tactic.",
+          "answerTokens": [
+            "exact",
+            "Or.inl",
+            "hp"
+          ],
+          "distractors": [
+            "Or.inr",
+            "left",
+            "intro"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u3-l3",
+      "unitId": "unit-3",
+      "order": 9,
+      "title": "True, False & ¬",
+      "subtitle": "trivial, exfalso & contradiction",
+      "icon": "ban-outline",
+      "xpReward": 35,
+      "tacticsIntroduced": [
+        "¬",
+        "trivial",
+        "exfalso",
+        "contradiction"
+      ],
+      "exercises": [
+        {
+          "id": "u3-l3-e1",
+          "kind": "predict_goal",
+          "prompt": "Since `¬ P` means `P → False`, what does `intro hp` leave?",
+          "hint": "Treat `⊢ ¬ P` exactly like `⊢ P → False`.",
+          "explanation": "In Lean 4, `¬ P` is definitionally `P → False`, so `intro hp` gives `hp : P` and goal `⊢ False`!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P",
+                "type": "Prop"
+              }
+            ],
+            "goal": "¬ P"
+          },
+          "appliedTactic": "intro hp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "False"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "¬ P",
+                  "highlight": true
+                }
+              ],
+              "goal": "True"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "P"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u3-l3-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`",
+          "theoremSignature": "theorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
+          "hint": "Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.",
+          "explanation": "Because `hnq : Q → False`, applying `hnq` turns `⊢ False` into `⊢ Q`, solved by `hpq hp`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  }
+                ],
+                "goal": "¬ P"
+              },
+              "prompt": "Unfold `⊢ ¬ P` by assuming `P`:",
+              "options": [
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "trivial"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Reduce `⊢ False` using `hnq : Q → False`:",
+              "options": [
+                {
+                  "code": "apply hnq"
+                },
+                {
+                  "code": "apply hpq"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Prove `⊢ Q` from `hpq` and `hp`:",
+              "options": [
+                {
+                  "code": "exact hpq hp"
+                },
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "exact hnq"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬ Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e3",
+          "kind": "fill_sorry",
+          "prompt": "Close a goal from conflicting hypotheses",
+          "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
+          "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
+          "codeTemplate": "theorem boom (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+          "answers": [
+            "contradiction"
+          ],
+          "choices": [
+            "contradiction",
+            "trivial",
+            "rfl",
+            "constructor"
+          ]
+        },
+        {
+          "id": "u3-l3-e4",
+          "kind": "order_lines",
+          "prompt": "Prove anything from `P` and `¬ P` using `exfalso`",
+          "theoremSignature": "theorem ex_falso_demo (hp : P) (hnp : ¬ P) : Q := by",
+          "hint": "Turn `⊢ Q` into `⊢ False` with `exfalso`, then feed `hp` to `hnp`.",
+          "explanation": "`exfalso` implements the principle of explosion: proving `False` suffices to prove any `Q`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "exfalso",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "exact hnp hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "trivial",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e5",
+          "kind": "match_pairs",
+          "prompt": "Match True, False, and negation tactics",
+          "hint": "`trivial` solves `⊢ True`; `exfalso` changes any goal to `⊢ False`.",
+          "explanation": "Negation, `True`, and `False` are just ordinary propositions in Lean 4.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "trivial",
+              "right": "Close ⊢ True immediately"
+            },
+            {
+              "id": "p2",
+              "left": "exfalso",
+              "right": "Change any goal into ⊢ False"
+            },
+            {
+              "id": "p3",
+              "left": "contradiction",
+              "right": "Close goal from clashing facts"
+            },
+            {
+              "id": "p4",
+              "left": "¬ P",
+              "right": "Defined as P → False"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

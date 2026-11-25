@@ -1,0 +1,5302 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "1.1.0",
+  "tracks": [
+    {
+      "id": "lean-foundations",
+      "title": "Lean 4 Foundations",
+      "field": "Logic & Type Theory",
+      "badge": "Core Lean 4",
+      "accentColor": "#7624f4",
+      "description": "Zero-typing journey from basic types and rfl through propositional logic, rewriting, quantifiers, and induction.",
+      "entryUnitIds": [
+        "unit-1"
+      ]
+    },
+    {
+      "id": "mathlib-essentials",
+      "title": "Mathlib 4 Tutorial",
+      "field": "Algebra, Number Theory & Analysis",
+      "badge": "Mathlib 4",
+      "accentColor": "#0ea5e9",
+      "description": "Step into real mathematics with Mathlib 4: polynomial algebra (ring), linear inequalities (linarith, positivity), primes, and ε-δ limits (Filter.Tendsto).",
+      "requiresTracks": [
+        "lean-foundations"
+      ],
+      "entryUnitIds": [
+        "unit-6"
+      ]
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "unit-1",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-01-types-rfl.json",
+        "requires": []
+      },
+      {
+        "id": "unit-2",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-02-propositional-logic.json",
+        "requires": [
+          "unit-1"
+        ]
+      },
+      {
+        "id": "unit-3",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-03-connectives.json",
+        "requires": [
+          "unit-2"
+        ]
+      },
+      {
+        "id": "unit-4",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-04-equality-automation.json",
+        "requires": [
+          "unit-3"
+        ]
+      },
+      {
+        "id": "unit-5",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-05-quantifiers-induction.json",
+        "requires": [
+          "unit-4"
+        ]
+      },
+      {
+        "id": "unit-6",
+        "trackId": "mathlib-essentials",
+        "file": "tracks/mathlib-essentials/unit-06-mathlib-algebra.json",
+        "requires": [
+          "unit-4"
+        ]
+      },
+      {
+        "id": "unit-7",
+        "trackId": "mathlib-essentials",
+        "file": "tracks/mathlib-essentials/unit-07-mathlib-analysis-nt.json",
+        "requires": [
+          "unit-5",
+          "unit-6"
+        ]
+      }
+    ],
+    "topologicalOrder": [
+      "unit-1",
+      "unit-2",
+      "unit-3",
+      "unit-4",
+      "unit-5",
+      "unit-6",
+      "unit-7"
+    ]
+  },
+  "units": [
+    {
+      "id": "unit-1",
+      "number": 1,
+      "title": "Types, Terms & rfl",
+      "description": "Every value has a type, every proof is a term, and identical sides vanish with rfl.",
+      "accentColor": "#7624f4",
+      "guidebook": [
+        {
+          "tactic": "def name : Type := value",
+          "summary": "Defines a typed constant or function in Lean 4.",
+          "example": "def answer : Nat := 42"
+        },
+        {
+          "tactic": "fun x => expr",
+          "summary": "Creates an anonymous function (lambda) mapping x to expr.",
+          "example": "def addOne : Nat → Nat := fun n => n + 1"
+        },
+        {
+          "tactic": ":= by rfl",
+          "summary": "Enters tactic mode and closes any equality whose sides compute to the same value.",
+          "example": "theorem four : 2 + 2 = 4 := by rfl"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u1-l1",
+          "unitId": "unit-1",
+          "order": 1,
+          "title": "Values & Types",
+          "subtitle": "Nat, Bool, String & def",
+          "icon": "cube-outline",
+          "xpReward": 20,
+          "tacticsIntroduced": [
+            "def",
+            "Nat",
+            "Bool",
+            "#check"
+          ],
+          "exercises": [
+            {
+              "id": "u1-l1-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 value with its type",
+              "subtitle": "Tap a left tile, then its matching right tile.",
+              "hint": "Numbers without negatives are Nat; true/false are Bool.",
+              "explanation": "Lean 4 is statically typed: 42 has type Nat, true has type Bool, and arrows (→) denote functions.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "42",
+                  "right": "Nat"
+                },
+                {
+                  "id": "p2",
+                  "left": "true",
+                  "right": "Bool"
+                },
+                {
+                  "id": "p3",
+                  "left": "\"Lean\"",
+                  "right": "String"
+                },
+                {
+                  "id": "p4",
+                  "left": "Nat → Nat",
+                  "right": "Function type"
+                }
+              ]
+            },
+            {
+              "id": "u1-l1-e2",
+              "kind": "assemble",
+              "prompt": "Define a natural number x equal to 7",
+              "subtitle": "Tap tokens in order to build the definition.",
+              "hint": "Start with def, then the name, colon, type, :=, and value.",
+              "explanation": "In Lean 4, `def x : Nat := 7` binds the name `x` with type `Nat` to the value `7`.",
+              "answerTokens": [
+                "def",
+                "x",
+                ":",
+                "Nat",
+                ":=",
+                "7"
+              ],
+              "distractors": [
+                "Bool",
+                "by",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u1-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Patch the missing keyword and type",
+              "subtitle": "Tap chips to replace each highlighted slot.",
+              "hint": "Use `def` for definitions and `Nat` for natural numbers.",
+              "explanation": "Function parameters and return types are both annotated with `: Type`.",
+              "codeTemplate": "___0___ double (n : ___1___) : Nat :=\n  n + n",
+              "answers": [
+                "def",
+                "Nat"
+              ],
+              "choices": [
+                "def",
+                "Nat",
+                "Prop",
+                "by",
+                "Bool"
+              ]
+            },
+            {
+              "id": "u1-l1-e4",
+              "kind": "assemble",
+              "prompt": "Inspect the type of `true` using #check",
+              "hint": "Lean commands that query the compiler begin with #.",
+              "explanation": "`#check true` asks Lean to display `true : Bool` in the Infoview.",
+              "answerTokens": [
+                "#check",
+                "true"
+              ],
+              "distractors": [
+                "#eval",
+                "Bool",
+                ":=",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u1-l1-e5",
+              "kind": "fill_sorry",
+              "prompt": "Complete this Boolean definition",
+              "hint": "The value is `false`, so the type is `Bool`.",
+              "explanation": "`Bool` has exactly two values: `true` and `false`.",
+              "codeTemplate": "def isReady : ___0___ := ___1___",
+              "answers": [
+                "Bool",
+                "false"
+              ],
+              "choices": [
+                "Bool",
+                "false",
+                "Nat",
+                "String",
+                "Prop"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u1-l2",
+          "unitId": "unit-1",
+          "order": 2,
+          "title": "Functions & Lambdas",
+          "subtitle": "Arrows → and fun x =>",
+          "icon": "git-branch-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "→",
+            "fun"
+          ],
+          "exercises": [
+            {
+              "id": "u1-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 function construct",
+              "hint": "Lean uses `fun x => ...` for lambdas and spaces (not parentheses) for application.",
+              "explanation": "Functions in Lean 4 are curried by default and applied with whitespace: `f x`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "A → B",
+                  "right": "Function from A to B"
+                },
+                {
+                  "id": "p2",
+                  "left": "fun x => x",
+                  "right": "Identity lambda"
+                },
+                {
+                  "id": "p3",
+                  "left": "f x",
+                  "right": "Apply f to x"
+                },
+                {
+                  "id": "p4",
+                  "left": "Nat → Nat → Nat",
+                  "right": "Curried 2-arg function"
+                }
+              ]
+            },
+            {
+              "id": "u1-l2-e2",
+              "kind": "assemble",
+              "prompt": "Build the identity function on Nat",
+              "prefix": "def idNat : Nat → Nat :=",
+              "hint": "A lambda starts with `fun`, names its input, uses `=>`, and returns the output.",
+              "explanation": "`fun x => x` takes any `x` and returns `x` unchanged.",
+              "answerTokens": [
+                "fun",
+                "x",
+                "=>",
+                "x"
+              ],
+              "distractors": [
+                "→",
+                "by",
+                "Nat",
+                "exact"
+              ]
+            },
+            {
+              "id": "u1-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete the `addOne` function",
+              "hint": "Use `→` for the function type and `fun` for the lambda.",
+              "explanation": "Notice `→` lives in types (`Nat → Nat`), while `=>` lives in lambdas (`fun n => n + 1`).",
+              "codeTemplate": "def addOne : Nat ___0___ Nat :=\n  ___1___ n => n + 1",
+              "answers": [
+                "→",
+                "fun"
+              ],
+              "choices": [
+                "→",
+                "fun",
+                "=>",
+                "↔",
+                "by"
+              ]
+            },
+            {
+              "id": "u1-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Wire up function composition",
+              "hint": "Apply `g` to `x` first to get a `B`, then apply `f` to get a `C`.",
+              "explanation": "Since `g : A → B` and `f : B → C`, `f (g x)` produces a value of type `C`.",
+              "codeTemplate": "def comp (f : B → C) (g : A → B) (x : A) : C :=\n  ___0___ (___1___ x)",
+              "answers": [
+                "f",
+                "g"
+              ],
+              "choices": [
+                "f",
+                "g",
+                "x",
+                "B",
+                "C"
+              ]
+            },
+            {
+              "id": "u1-l2-e5",
+              "kind": "assemble",
+              "prompt": "Write a lambda that ignores its second input",
+              "prefix": "def first (A B : Type) : A → B → A :=",
+              "hint": "Take `a` and `b`, then return `a`.",
+              "explanation": "`fun a b => a` accepts two arguments in sequence and returns the first.",
+              "answerTokens": [
+                "fun",
+                "a",
+                "b",
+                "=>",
+                "a"
+              ],
+              "distractors": [
+                "b",
+                "→",
+                "by",
+                "exact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u1-l3",
+          "unitId": "unit-1",
+          "order": 3,
+          "title": "Reflexivity & rfl",
+          "subtitle": "Your first Lean 4 proofs",
+          "icon": "sparkles-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "theorem",
+            "by",
+            "rfl"
+          ],
+          "exercises": [
+            {
+              "id": "u1-l3-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove that 2 + 2 = 4 in tactic mode",
+              "theoremSignature": "theorem two_add_two : 2 + 2 = 4 := by",
+              "hint": "Both sides reduce to 4, so reflexivity closes the goal immediately.",
+              "explanation": "`rfl` proves any goal of the form `a = b` where both sides compute to the same term.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "2 + 2 = 4"
+                  },
+                  "prompt": "Pick the tactic to close this equality:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Close reflexive equality"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Introduce an implication premise"
+                    },
+                    {
+                      "code": "constructor",
+                      "note": "Split a conjunction"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u1-l3-e2",
+              "kind": "assemble",
+              "prompt": "Complete the proof that every n equals itself",
+              "prefix": "theorem eq_self (n : Nat) :",
+              "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
+              "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
+              "answerTokens": [
+                "n",
+                "=",
+                "n",
+                ":=",
+                "by",
+                "rfl"
+              ],
+              "distractors": [
+                "→",
+                "sorry",
+                "Nat"
+              ]
+            },
+            {
+              "id": "u1-l3-e3",
+              "kind": "predict_goal",
+              "prompt": "What happens after running `rfl` here?",
+              "subtitle": "In Lean 4, `n + 0` reduces directly to `n` by definition.",
+              "hint": "Because `Nat.add` recurses on its second argument, `n + 0` is definitionally `n`.",
+              "explanation": "Because `n + 0` reduces by definition to `n`, `rfl` solves `n + 0 = n` completely!",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n + 0 = n"
+              },
+              "appliedTactic": "rfl",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "0 = 0"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n + 0 = n"
+                    }
+                  ],
+                  "goal": "n = n"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u1-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Replace `sorry` with a real Lean 4 proof",
+              "hint": "Enter tactic mode with `by` and close `3 * 0 = 0` with `rfl`.",
+              "explanation": "Replacing `sorry` with `by rfl` turns a stubbed claim into a machine-checked theorem.",
+              "codeTemplate": "theorem mul_zero_ex : 3 * 0 = 0 :=\n  ___0___ ___1___",
+              "answers": [
+                "by",
+                "rfl"
+              ],
+              "choices": [
+                "by",
+                "rfl",
+                "fun",
+                "intro",
+                "sorry"
+              ]
+            },
+            {
+              "id": "u1-l3-e5",
+              "kind": "match_pairs",
+              "prompt": "Review Unit 1 proof keywords",
+              "hint": "`Prop` is the universe of true/false mathematical statements.",
+              "explanation": "You now know the core building blocks of Lean 4 declarations and reflexivity proofs.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": ":= by",
+                  "right": "Enter tactic mode"
+                },
+                {
+                  "id": "p2",
+                  "left": "rfl",
+                  "right": "Close a = a by computation"
+                },
+                {
+                  "id": "p3",
+                  "left": "sorry",
+                  "right": "Unfinished proof placeholder"
+                },
+                {
+                  "id": "p4",
+                  "left": "Prop",
+                  "right": "Type of logical statements"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": []
+    },
+    {
+      "id": "unit-2",
+      "number": 2,
+      "title": "Propositional Logic",
+      "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications.",
+      "accentColor": "#0284c7",
+      "guidebook": [
+        {
+          "tactic": "intro h",
+          "summary": "Turns a goal `⊢ P → Q` into hypothesis `h : P` and new goal `⊢ Q`.",
+          "example": "theorem id (P : Prop) : P → P := by\n  intro hp\n  exact hp"
+        },
+        {
+          "tactic": "exact h",
+          "summary": "Closes the current goal when term `h` has the exact type of the goal.",
+          "example": "exact hp"
+        },
+        {
+          "tactic": "apply hpq",
+          "summary": "If `hpq : P → Q` and the goal is `⊢ Q`, reduces the goal backward to `⊢ P`.",
+          "example": "apply hpq\nexact hp"
+        },
+        {
+          "tactic": "have hq : Q := ...",
+          "summary": "Adds a new intermediate fact `hq : Q` to the local context (forward reasoning).",
+          "example": "have hq : Q := hpq hp"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u2-l1",
+          "unitId": "unit-2",
+          "order": 4,
+          "title": "intro & exact",
+          "subtitle": "Reading the ⊢ Infoview",
+          "icon": "arrow-forward-circle-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "intro",
+            "exact",
+            "⊢"
+          ],
+          "exercises": [
+            {
+              "id": "u2-l1-e1",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview look like after `intro hp`?",
+              "hint": "`intro hp` moves the left side of `→` into your hypotheses above `⊢`.",
+              "explanation": "`intro hp` assumes `hp : P` so your remaining goal shrinks from `P → Q` to `Q`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P → Q"
+              },
+              "appliedTactic": "intro hp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
+                    {
+                      "name": "hp",
+                      "type": "P",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "Q"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
+                    {
+                      "name": "hp",
+                      "type": "Q",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "P"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P Q",
+                      "type": "Prop"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u2-l1-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove `P → P` step by step",
+              "theoremSignature": "theorem imp_self (P : Prop) : P → P := by",
+              "hint": "First assume `P` with `intro hp`, then hand `hp` directly to `exact`.",
+              "explanation": "Every implication proof starts by introducing its assumption into context.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      }
+                    ],
+                    "goal": "P → P"
+                  },
+                  "prompt": "Assume the premise of the implication:",
+                  "options": [
+                    {
+                      "code": "intro hp"
+                    },
+                    {
+                      "code": "rfl"
+                    },
+                    {
+                      "code": "exact P"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "P"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "P"
+                  },
+                  "prompt": "We now have `hp : P` and need `⊢ P`. Close the goal:",
+                  "options": [
+                    {
+                      "code": "intro hp"
+                    },
+                    {
+                      "code": "exact hp"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u2-l1-e3",
+              "kind": "order_lines",
+              "prompt": "Order the tactics to prove `P → Q → P`",
+              "subtitle": "Tap each proof line in order. Leave out the wrong line!",
+              "theoremSignature": "theorem imp_const (P Q : Prop) : P → Q → P := by",
+              "hint": "Introduce `hp` first, then `hq`, then return `hp` (not `hq`).",
+              "explanation": "`P → Q → P` associates right as `P → (Q → P)`, so two `intro`s give `hp : P` and `hq : Q`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro hp",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "intro hq",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "exact hp",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact hq",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u2-l1-e4",
+              "kind": "fill_sorry",
+              "prompt": "Introduce both premises on one line",
+              "hint": "`intro` accepts multiple names separated by spaces.",
+              "explanation": "`intro hp hq` is shorthand for `intro hp` followed by `intro hq`.",
+              "codeTemplate": "theorem second (P Q : Prop) : P → Q → Q := by\n  ___0___ hp hq\n  ___1___ hq",
+              "answers": [
+                "intro",
+                "exact"
+              ],
+              "choices": [
+                "intro",
+                "exact",
+                "rfl",
+                "apply",
+                "def"
+              ]
+            },
+            {
+              "id": "u2-l1-e5",
+              "kind": "assemble",
+              "prompt": "Prove `P → Q → Q` in term mode (no `by`)",
+              "prefix": "theorem second_term (P Q : Prop) : P → Q → Q :=",
+              "hint": "Under Curry–Howard, a proof of `P → Q → Q` is just a function `fun hp hq => hq`.",
+              "explanation": "A proof of an implication IS a function from proofs of the premise to proofs of the conclusion!",
+              "answerTokens": [
+                "fun",
+                "hp",
+                "hq",
+                "=>",
+                "hq"
+              ],
+              "distractors": [
+                "hp",
+                "by",
+                "intro",
+                "exact"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u2-l2",
+          "unitId": "unit-2",
+          "order": 5,
+          "title": "Backward Reasoning",
+          "subtitle": "Working backward with apply",
+          "icon": "return-up-back-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "apply"
+          ],
+          "exercises": [
+            {
+              "id": "u2-l2-e1",
+              "kind": "predict_goal",
+              "prompt": "What is the new goal after `apply hpq`?",
+              "hint": "Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.",
+              "explanation": "`apply hpq` matches the conclusion `Q` with the current goal and leaves its premise `P` as the new goal.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "appliedTactic": "apply hpq",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    },
+                    {
+                      "name": "hpq",
+                      "type": "P → Q"
+                    }
+                  ],
+                  "goal": "P"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    },
+                    {
+                      "name": "hpq",
+                      "type": "P → Q"
+                    }
+                  ],
+                  "goal": "P → Q"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u2-l2-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove modus ponens using `apply`",
+              "theoremSignature": "theorem mp (hp : P) (hpq : P → Q) : Q := by",
+              "hint": "Apply `hpq` to reduce the goal from `Q` to `P`, then close with `exact hp`.",
+              "explanation": "Chaining `apply` backward from the goal is one of the most idiomatic Lean 4 workflows.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      }
+                    ],
+                    "goal": "Q"
+                  },
+                  "prompt": "Reduce the goal `⊢ Q` using `hpq`:",
+                  "options": [
+                    {
+                      "code": "apply hpq"
+                    },
+                    {
+                      "code": "intro hpq"
+                    },
+                    {
+                      "code": "exact hp"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      }
+                    ],
+                    "goal": "P"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      }
+                    ],
+                    "goal": "P"
+                  },
+                  "prompt": "Now finish the remaining goal `⊢ P`:",
+                  "options": [
+                    {
+                      "code": "apply hpq"
+                    },
+                    {
+                      "code": "exact hp"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u2-l2-e3",
+              "kind": "order_lines",
+              "prompt": "Order the proof of implication transitivity",
+              "theoremSignature": "theorem imp_trans (hpq : P → Q) (hqr : Q → R) : P → R := by",
+              "hint": "Assume `hp : P`, work backward from `R` via `hqr`, then via `hpq`, then close with `hp`.",
+              "explanation": "Working backward: `R` ← `Q` (via `hqr`) ← `P` (via `hpq`) ← `hp`!",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro hp",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "apply hqr",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "apply hpq",
+                  "indent": 1
+                },
+                {
+                  "id": "l4",
+                  "code": "exact hp",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact hqr",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u2-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Pick the right order of `apply` steps",
+              "hint": "Start from the final goal `C`: which hypothesis ends in `C`?",
+              "explanation": "`h2 : B → C` matches goal `C` first, leaving `B`; then `h1 : A → B` leaves `A`.",
+              "codeTemplate": "theorem chain (h1 : A → B) (h2 : B → C) (ha : A) : C := by\n  apply ___0___\n  apply ___1___\n  exact ha",
+              "answers": [
+                "h2",
+                "h1"
+              ],
+              "choices": [
+                "h2",
+                "h1",
+                "ha",
+                "C",
+                "A"
+              ]
+            },
+            {
+              "id": "u2-l2-e5",
+              "kind": "match_pairs",
+              "prompt": "Match each tactic with what it does",
+              "hint": "`intro` peels off `→` on the goal; `apply` uses an existing `→` hypothesis backward.",
+              "explanation": "Knowing `intro`, `exact`, and `apply` unlocks a huge slice of Lean 4 proofs.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "intro h",
+                  "right": "Move premise of → into context"
+                },
+                {
+                  "id": "p2",
+                  "left": "exact h",
+                  "right": "Close goal matching h"
+                },
+                {
+                  "id": "p3",
+                  "left": "apply h",
+                  "right": "Reduce goal backward via h"
+                },
+                {
+                  "id": "p4",
+                  "left": "⊢ Q",
+                  "right": "Current goal to prove"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u2-l3",
+          "unitId": "unit-2",
+          "order": 6,
+          "title": "Forward Steps with have",
+          "subtitle": "Building intermediate facts",
+          "icon": "layers-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "have"
+          ],
+          "exercises": [
+            {
+              "id": "u2-l3-e1",
+              "kind": "predict_goal",
+              "prompt": "How does `have` update the Infoview?",
+              "hint": "`have` proves a new local hypothesis without changing the target goal `⊢ R`.",
+              "explanation": "`have hq : Q := hpq hp` applies `hpq` to `hp` forward and adds `hq : Q` to your context.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "R"
+              },
+              "appliedTactic": "have hq : Q := hpq hp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    },
+                    {
+                      "name": "hpq",
+                      "type": "P → Q"
+                    },
+                    {
+                      "name": "hq",
+                      "type": "Q",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "R"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    },
+                    {
+                      "name": "hpq",
+                      "type": "P → Q"
+                    }
+                  ],
+                  "goal": "Q"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "hq",
+                      "type": "R",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "Q"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u2-l3-e2",
+              "kind": "assemble",
+              "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
+              "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
+              "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`.",
+              "answerTokens": [
+                "have",
+                "hq",
+                ":",
+                "Q",
+                ":=",
+                "hpq",
+                "hp"
+              ],
+              "distractors": [
+                "apply",
+                "by",
+                "→"
+              ]
+            },
+            {
+              "id": "u2-l3-e3",
+              "kind": "tactic_step",
+              "prompt": "Solve a 2-step chain using forward reasoning",
+              "theoremSignature": "theorem fwd (hp : P) (hpq : P → Q) (hqr : Q → R) : R := by",
+              "hint": "First build `hq : Q`, then pass `hq` to `hqr`.",
+              "explanation": "`have` reads just like a human math proof: establish an intermediate fact, then use it.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hqr",
+                        "type": "Q → R"
+                      }
+                    ],
+                    "goal": "R"
+                  },
+                  "prompt": "Establish `Q` in the context first:",
+                  "options": [
+                    {
+                      "code": "have hq : Q := hpq hp"
+                    },
+                    {
+                      "code": "intro hq"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hqr",
+                        "type": "Q → R"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "R"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hqr",
+                        "type": "Q → R"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "R"
+                  },
+                  "prompt": "Close `⊢ R` using `hqr` and `hq`:",
+                  "options": [
+                    {
+                      "code": "exact hqr hq"
+                    },
+                    {
+                      "code": "exact hpq hp"
+                    },
+                    {
+                      "code": "exact hq"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      },
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hqr",
+                        "type": "Q → R"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u2-l3-e4",
+              "kind": "order_lines",
+              "prompt": "Order the forward proof from A to C",
+              "theoremSignature": "theorem two_steps (ha : A) (hab : A → B) (hbc : B → C) : C := by",
+              "hint": "First build `hb : B`, next `hc : C`, finally `exact hc`.",
+              "explanation": "Forward proofs grow the context one derived hypothesis at a time.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "have hb : B := hab ha",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "have hc : C := hbc hb",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "exact hc",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "intro hc",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u2-l3-e5",
+              "kind": "fill_sorry",
+              "prompt": "Patch the forward proof",
+              "hint": "Use `have` to name `hq`, then `exact` to finish.",
+              "explanation": "Combining `have` with direct term application makes proofs crystal clear.",
+              "codeTemplate": "theorem use_have (hp : P) (hpq : P → Q) : Q := by\n  ___0___ hq : Q := hpq hp\n  ___1___ hq",
+              "answers": [
+                "have",
+                "exact"
+              ],
+              "choices": [
+                "have",
+                "exact",
+                "def",
+                "rfl",
+                "intro"
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": [
+        "unit-1"
+      ]
+    },
+    {
+      "id": "unit-3",
+      "number": 3,
+      "title": "Connectives: ∧, ∨, ¬",
+      "description": "Split and build pairs, branch on disjunctions, and tame negation and False.",
+      "accentColor": "#16a34a",
+      "guidebook": [
+        {
+          "tactic": "constructor / ⟨hp, hq⟩",
+          "summary": "Proves `P ∧ Q` by proving `P` and `Q` separately, or in one shot with angle brackets.",
+          "example": "exact ⟨hp, hq⟩"
+        },
+        {
+          "tactic": "h.1 / h.2",
+          "summary": "Extracts the left (`P`) or right (`Q`) proof from `h : P ∧ Q`.",
+          "example": "exact ⟨h.2, h.1⟩"
+        },
+        {
+          "tactic": "left / right / cases h",
+          "summary": "`left`/`right` picks a side of `⊢ P ∨ Q`. `cases h` splits `h : P ∨ Q` into `inl` and `inr`.",
+          "example": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq"
+        },
+        {
+          "tactic": "¬ P  ≡  P → False",
+          "summary": "Negation is an implication to `False`. Use `intro hp` on `⊢ ¬ P`, or `contradiction` when hypotheses clash.",
+          "example": "intro hp\nexact hnp hp"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u3-l1",
+          "unitId": "unit-3",
+          "order": 7,
+          "title": "Conjunction ∧",
+          "subtitle": "constructor, ⟨a, b⟩ & h.1",
+          "icon": "link-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "∧",
+            "constructor",
+            "⟨ , ⟩"
+          ],
+          "exercises": [
+            {
+              "id": "u3-l1-e1",
+              "kind": "predict_goal",
+              "prompt": "What does `constructor` do to `⊢ P ∧ Q`?",
+              "hint": "To prove both `P` and `Q`, Lean splits your goal into two subgoals.",
+              "explanation": "`constructor` applies `And.intro`, turning `⊢ P ∧ Q` into subgoal 1 (`⊢ P`) and subgoal 2 (`⊢ Q`).",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∧ Q"
+              },
+              "appliedTactic": "constructor",
+              "options": [
+                {
+                  "caseLabel": "case left (1 of 2)",
+                  "hypotheses": [
+                    {
+                      "name": "hp",
+                      "type": "P"
+                    },
+                    {
+                      "name": "hq",
+                      "type": "Q"
+                    }
+                  ],
+                  "goal": "P   -- followed by ⊢ Q"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h",
+                      "type": "P ∧ Q",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "P"
+                },
+                {
+                  "hypotheses": [],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u3-l1-e2",
+              "kind": "assemble",
+              "prompt": "Close `⊢ P ∧ Q` in one line using angle brackets",
+              "prefix": "theorem pair_up (hp : P) (hq : Q) : P ∧ Q := by",
+              "hint": "Lean 4 lets you write `exact ⟨hp, hq⟩` as shorthand for `And.intro hp hq`.",
+              "explanation": "Anonymous constructor syntax `⟨hp, hq⟩` packs two proofs into a conjunction cleanly.",
+              "answerTokens": [
+                "exact",
+                "⟨",
+                "hp,",
+                "hq",
+                "⟩"
+              ],
+              "distractors": [
+                "intro",
+                "rfl",
+                "∨"
+              ]
+            },
+            {
+              "id": "u3-l1-e3",
+              "kind": "tactic_step",
+              "prompt": "Prove that conjunction is commutative: `P ∧ Q → Q ∧ P`",
+              "theoremSignature": "theorem and_comm (P Q : Prop) : P ∧ Q → Q ∧ P := by",
+              "hint": "Introduce `h : P ∧ Q`, then construct `Q ∧ P` using `h.2` and `h.1`.",
+              "explanation": "Dot projections `h.1` and `h.2` grab the left and right components of `h : P ∧ Q`!",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      }
+                    ],
+                    "goal": "P ∧ Q → Q ∧ P"
+                  },
+                  "prompt": "Assume `h : P ∧ Q`:",
+                  "options": [
+                    {
+                      "code": "intro h"
+                    },
+                    {
+                      "code": "constructor"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "h",
+                        "type": "P ∧ Q",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "Q ∧ P"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "h",
+                        "type": "P ∧ Q"
+                      }
+                    ],
+                    "goal": "Q ∧ P"
+                  },
+                  "prompt": "Swap the two components with `⟨..., ...⟩`:",
+                  "options": [
+                    {
+                      "code": "exact ⟨h.1, h.2⟩"
+                    },
+                    {
+                      "code": "exact ⟨h.2, h.1⟩"
+                    },
+                    {
+                      "code": "exact h"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "h",
+                        "type": "P ∧ Q"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u3-l1-e4",
+              "kind": "fill_sorry",
+              "prompt": "Extract the second half of `h : P ∧ Q`",
+              "hint": "`h.1` has type `P`; `h.2` has type `Q`.",
+              "explanation": "Projections `.1` and `.2` (or `.left` and `.right`) avoid extra `cases` boilerplate.",
+              "codeTemplate": "theorem and_right (h : P ∧ Q) : Q := by\n  ___0___ ___1___",
+              "answers": [
+                "exact",
+                "h.2"
+              ],
+              "choices": [
+                "exact",
+                "h.2",
+                "h.1",
+                "intro",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u3-l1-e5",
+              "kind": "order_lines",
+              "prompt": "Prove `P ∧ Q` using `constructor`",
+              "theoremSignature": "theorem both (hp : P) (hq : Q) : P ∧ Q := by",
+              "hint": "Split the goal first with `constructor`, prove `P`, then prove `Q`.",
+              "explanation": "`constructor` handles the first subgoal (`⊢ P`) before moving to the second (`⊢ Q`).",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "constructor",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "· exact hp",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "· exact hq",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "· rfl",
+                  "indent": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u3-l2",
+          "unitId": "unit-3",
+          "order": 8,
+          "title": "Disjunction ∨",
+          "subtitle": "left, right & cases",
+          "icon": "git-merge-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "∨",
+            "left",
+            "right",
+            "cases"
+          ],
+          "exercises": [
+            {
+              "id": "u3-l2-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove `P ∨ Q` when you have `hq : Q`",
+              "theoremSignature": "theorem or_right (hq : Q) : P ∨ Q := by",
+              "hint": "We have `Q`, which is the RIGHT side of `P ∨ Q`.",
+              "explanation": "`right` commits to proving the right disjunct `Q`, changing `⊢ P ∨ Q` to `⊢ Q`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "P ∨ Q"
+                  },
+                  "prompt": "Pick which branch of `P ∨ Q` to prove:",
+                  "options": [
+                    {
+                      "code": "left"
+                    },
+                    {
+                      "code": "right"
+                    },
+                    {
+                      "code": "constructor"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "Q"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "Q"
+                  },
+                  "prompt": "Close the goal `⊢ Q`:",
+                  "options": [
+                    {
+                      "code": "exact hq"
+                    },
+                    {
+                      "code": "left"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u3-l2-e2",
+              "kind": "match_pairs",
+              "prompt": "Match each disjunction tool with its role",
+              "hint": "`Or.inl` wraps a left proof; `Or.inr` wraps a right proof.",
+              "explanation": "In Lean 4, `left`/`right` are tactic shortcuts for applying `Or.inl`/`Or.inr`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "left",
+                  "right": "Turn ⊢ P ∨ Q into ⊢ P"
+                },
+                {
+                  "id": "p2",
+                  "left": "right",
+                  "right": "Turn ⊢ P ∨ Q into ⊢ Q"
+                },
+                {
+                  "id": "p3",
+                  "left": "Or.inl hp",
+                  "right": "Term proving P ∨ Q from P"
+                },
+                {
+                  "id": "p4",
+                  "left": "cases h with",
+                  "right": "Split h : P ∨ Q into two cases"
+                }
+              ]
+            },
+            {
+              "id": "u3-l2-e3",
+              "kind": "order_lines",
+              "prompt": "Assemble the proof of `P ∨ Q → Q ∨ P`",
+              "theoremSignature": "theorem or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
+              "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
+              "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro h",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "cases h with",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| inl hp => exact Or.inr hp",
+                  "indent": 1
+                },
+                {
+                  "id": "l4",
+                  "code": "| inr hq => exact Or.inl hq",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "constructor",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u3-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Eliminate `h : P ∨ Q` when both imply `R`",
+              "hint": "In the `inl` branch you have `hp : P`; in `inr` you have `hq : Q`.",
+              "explanation": "Each branch applies the matching implication (`hpr` or `hqr`) to prove `R`.",
+              "codeTemplate": "theorem or_elim (h : P ∨ Q) (hpr : P → R) (hqr : Q → R) : R := by\n  cases h with\n  | inl hp => exact ___0___ hp\n  | inr hq => exact ___1___ hq",
+              "answers": [
+                "hpr",
+                "hqr"
+              ],
+              "choices": [
+                "hpr",
+                "hqr",
+                "hp",
+                "hq",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u3-l2-e5",
+              "kind": "assemble",
+              "prompt": "Prove `P ∨ Q` directly from `hp : P` using `Or.inl`",
+              "prefix": "theorem from_left (hp : P) : P ∨ Q := by",
+              "hint": "Pass `Or.inl hp` to `exact`.",
+              "explanation": "`exact Or.inl hp` closes `⊢ P ∨ Q` in a single crisp tactic.",
+              "answerTokens": [
+                "exact",
+                "Or.inl",
+                "hp"
+              ],
+              "distractors": [
+                "Or.inr",
+                "left",
+                "intro"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u3-l3",
+          "unitId": "unit-3",
+          "order": 9,
+          "title": "True, False & ¬",
+          "subtitle": "trivial, exfalso & contradiction",
+          "icon": "ban-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "¬",
+            "trivial",
+            "exfalso",
+            "contradiction"
+          ],
+          "exercises": [
+            {
+              "id": "u3-l3-e1",
+              "kind": "predict_goal",
+              "prompt": "Since `¬ P` means `P → False`, what does `intro hp` leave?",
+              "hint": "Treat `⊢ ¬ P` exactly like `⊢ P → False`.",
+              "explanation": "In Lean 4, `¬ P` is definitionally `P → False`, so `intro hp` gives `hp : P` and goal `⊢ False`!",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "¬ P"
+              },
+              "appliedTactic": "intro hp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P",
+                      "type": "Prop"
+                    },
+                    {
+                      "name": "hp",
+                      "type": "P",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "False"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P",
+                      "type": "Prop"
+                    },
+                    {
+                      "name": "hp",
+                      "type": "¬ P",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "True"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "P",
+                      "type": "Prop"
+                    }
+                  ],
+                  "goal": "P"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u3-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`",
+              "theoremSignature": "theorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
+              "hint": "Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.",
+              "explanation": "Because `hnq : Q → False`, applying `hnq` turns `⊢ False` into `⊢ Q`, solved by `hpq hp`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      }
+                    ],
+                    "goal": "¬ P"
+                  },
+                  "prompt": "Unfold `⊢ ¬ P` by assuming `P`:",
+                  "options": [
+                    {
+                      "code": "intro hp"
+                    },
+                    {
+                      "code": "trivial"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "False"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "False"
+                  },
+                  "prompt": "Reduce `⊢ False` using `hnq : Q → False`:",
+                  "options": [
+                    {
+                      "code": "apply hnq"
+                    },
+                    {
+                      "code": "apply hpq"
+                    },
+                    {
+                      "code": "left"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "Q"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "Q"
+                  },
+                  "prompt": "Prove `⊢ Q` from `hpq` and `hp`:",
+                  "options": [
+                    {
+                      "code": "exact hpq hp"
+                    },
+                    {
+                      "code": "exact hp"
+                    },
+                    {
+                      "code": "exact hnq"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "hpq",
+                        "type": "P → Q"
+                      },
+                      {
+                        "name": "hnq",
+                        "type": "¬ Q"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u3-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Close a goal from conflicting hypotheses",
+              "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
+              "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
+              "codeTemplate": "theorem boom (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+              "answers": [
+                "contradiction"
+              ],
+              "choices": [
+                "contradiction",
+                "trivial",
+                "rfl",
+                "constructor"
+              ]
+            },
+            {
+              "id": "u3-l3-e4",
+              "kind": "order_lines",
+              "prompt": "Prove anything from `P` and `¬ P` using `exfalso`",
+              "theoremSignature": "theorem ex_falso_demo (hp : P) (hnp : ¬ P) : Q := by",
+              "hint": "Turn `⊢ Q` into `⊢ False` with `exfalso`, then feed `hp` to `hnp`.",
+              "explanation": "`exfalso` implements the principle of explosion: proving `False` suffices to prove any `Q`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "exfalso",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "exact hnp hp",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "trivial",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u3-l3-e5",
+              "kind": "match_pairs",
+              "prompt": "Match True, False, and negation tactics",
+              "hint": "`trivial` solves `⊢ True`; `exfalso` changes any goal to `⊢ False`.",
+              "explanation": "Negation, `True`, and `False` are just ordinary propositions in Lean 4.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "trivial",
+                  "right": "Close ⊢ True immediately"
+                },
+                {
+                  "id": "p2",
+                  "left": "exfalso",
+                  "right": "Change any goal into ⊢ False"
+                },
+                {
+                  "id": "p3",
+                  "left": "contradiction",
+                  "right": "Close goal from clashing facts"
+                },
+                {
+                  "id": "p4",
+                  "left": "¬ P",
+                  "right": "Defined as P → False"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": [
+        "unit-2"
+      ]
+    },
+    {
+      "id": "unit-4",
+      "number": 4,
+      "title": "Equality & Automation",
+      "description": "Substitute equalities with rw, flip directions with ←, and unleash simp & omega.",
+      "accentColor": "#d97706",
+      "guidebook": [
+        {
+          "tactic": "rw [h]",
+          "summary": "Replaces the left side of `h : a = b` with `b` in the goal (and auto-closes trivial `x = x`).",
+          "example": "rw [h1, h2]"
+        },
+        {
+          "tactic": "rw [← h]",
+          "summary": "Rewrites in the reverse direction: replaces `b` with `a` using `h : a = b`.",
+          "example": "rw [← h]"
+        },
+        {
+          "tactic": "h.mp / h.mpr",
+          "summary": "For `h : P ↔ Q`, `h.mp : P → Q` and `h.mpr : Q → P`.",
+          "example": "exact ⟨h.mpr, h.mp⟩"
+        },
+        {
+          "tactic": "simp / omega",
+          "summary": "`simp` applies simplification lemmas; `omega` decides linear arithmetic over `Nat` and `Int`.",
+          "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by omega"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u4-l1",
+          "unitId": "unit-4",
+          "order": 10,
+          "title": "Rewriting with rw",
+          "subtitle": "rw [h] and reverse rw [← h]",
+          "icon": "swap-horizontal-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "rw",
+            "←"
+          ],
+          "exercises": [
+            {
+              "id": "u4-l1-e1",
+              "kind": "predict_goal",
+              "prompt": "What does `rw [h1]` leave when proving `a = c`?",
+              "hint": "`rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.",
+              "explanation": "Substituting `h1 : a = b` into `⊢ a = c` rewrites the left side to `b`, leaving `⊢ b = c`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  }
+                ],
+                "goal": "a = c"
+              },
+              "appliedTactic": "rw [h1]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h1",
+                      "type": "a = b"
+                    },
+                    {
+                      "name": "h2",
+                      "type": "b = c"
+                    }
+                  ],
+                  "goal": "b = c"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h1",
+                      "type": "a = b"
+                    },
+                    {
+                      "name": "h2",
+                      "type": "b = c"
+                    }
+                  ],
+                  "goal": "a = b"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h1",
+                      "type": "a = b"
+                    },
+                    {
+                      "name": "h2",
+                      "type": "b = c"
+                    }
+                  ],
+                  "goal": "c = c"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u4-l1-e2",
+              "kind": "tactic_step",
+              "prompt": "Chain two rewrites to prove equality transitivity",
+              "theoremSignature": "theorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by",
+              "hint": "First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.",
+              "explanation": "In Lean 4, `rw` automatically tries `rfl` after rewriting—so `rw [h2]` finishes `c = c`!",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "h1",
+                        "type": "a = b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b = c"
+                      }
+                    ],
+                    "goal": "a = c"
+                  },
+                  "prompt": "Replace `a` with `b`:",
+                  "options": [
+                    {
+                      "code": "rw [h1]"
+                    },
+                    {
+                      "code": "rw [h2]"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "h1",
+                        "type": "a = b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b = c"
+                      }
+                    ],
+                    "goal": "b = c"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "h1",
+                        "type": "a = b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b = c"
+                      }
+                    ],
+                    "goal": "b = c"
+                  },
+                  "prompt": "Now replace `b` with `c` (and auto-close with `rfl`):",
+                  "options": [
+                    {
+                      "code": "rw [h1]"
+                    },
+                    {
+                      "code": "rw [h2]"
+                    },
+                    {
+                      "code": "intro h"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "h1",
+                        "type": "a = b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b = c"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u4-l1-e3",
+              "kind": "assemble",
+              "prompt": "Rewrite backwards using `←` to prove `b = a` from `h : a = b`",
+              "prefix": "theorem eq_flip (h : a = b) : b = a := by",
+              "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left.",
+              "explanation": "`rw [← h]` replaces `b` with `a`, turning `⊢ b = a` into `a = a`, which `rw` closes!",
+              "answerTokens": [
+                "rw",
+                "[",
+                "←",
+                "h",
+                "]"
+              ],
+              "distractors": [
+                "→",
+                "exact",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u4-l1-e4",
+              "kind": "fill_sorry",
+              "prompt": "Combine two rewrites in a single `rw [...]` call",
+              "hint": "List `h1` and `h2` separated by a comma inside `rw [...]`.",
+              "explanation": "`rw [h1, h2]` applies `h1` and then `h2` in sequence, turning `a + x = c + x` into `c + x = c + x`.",
+              "codeTemplate": "theorem add_chain (h1 : a = b) (h2 : b = c) : a + x = c + x := by\n  ___0___ [___1___, h2]",
+              "answers": [
+                "rw",
+                "h1"
+              ],
+              "choices": [
+                "rw",
+                "h1",
+                "←",
+                "exact",
+                "intro"
+              ]
+            },
+            {
+              "id": "u4-l1-e5",
+              "kind": "predict_goal",
+              "prompt": "What happens after `rw [← h]` on `⊢ f b = f a`?",
+              "hint": "`h : a = b` backwards turns `b` into `a`, making both sides `f a`!",
+              "explanation": "`rw [← h]` rewrites `f b = f a` to `f a = f a`, and Lean 4 `rw` closes reflexive goals automatically.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b"
+                  }
+                ],
+                "goal": "f b = f a"
+              },
+              "appliedTactic": "rw [← h]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "f",
+                      "type": "Nat → Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "f",
+                      "type": "Nat → Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "b = a"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "f",
+                      "type": "Nat → Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "f b = f b → f a = f a"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u4-l2",
+          "unitId": "unit-4",
+          "order": 11,
+          "title": "Bi-implication ↔",
+          "subtitle": "constructor, .mp & .mpr",
+          "icon": "git-compare-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "↔",
+            ".mp",
+            ".mpr",
+            ".symm"
+          ],
+          "exercises": [
+            {
+              "id": "u4-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each ↔ and equality projection",
+              "hint": "`.mp` is modus ponens (forward →); `.mpr` is reverse (←).",
+              "explanation": "Lean 4 dot notation lets you extract directions cleanly from `↔` and flip equalities with `.symm`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "P ↔ Q",
+                  "right": "P if and only if Q"
+                },
+                {
+                  "id": "p2",
+                  "left": "h.mp",
+                  "right": "Forward direction P → Q"
+                },
+                {
+                  "id": "p3",
+                  "left": "h.mpr",
+                  "right": "Reverse direction Q → P"
+                },
+                {
+                  "id": "p4",
+                  "left": "h.symm",
+                  "right": "Flip a = b into b = a"
+                }
+              ]
+            },
+            {
+              "id": "u4-l2-e2",
+              "kind": "assemble",
+              "prompt": "Flip `h : P ↔ Q` into `Q ↔ P` in one line",
+              "prefix": "theorem iff_flip (h : P ↔ Q) : Q ↔ P := by",
+              "hint": "Put the reverse direction `h.mpr` first and `h.mp` second inside `⟨...⟩`.",
+              "explanation": "`⟨h.mpr, h.mp⟩` constructs `Q ↔ P` directly from the two directions of `h`.",
+              "answerTokens": [
+                "exact",
+                "⟨",
+                "h.mpr,",
+                "h.mp",
+                "⟩"
+              ],
+              "distractors": [
+                "h.1",
+                "rfl",
+                "intro"
+              ]
+            },
+            {
+              "id": "u4-l2-e3",
+              "kind": "tactic_step",
+              "prompt": "Use `h : P ↔ Q` with `rw` on a proposition!",
+              "theoremSignature": "theorem iff_rw (h : P ↔ Q) (hq : Q) : P := by",
+              "hint": "`rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!",
+              "explanation": "In Lean 4, `rw` can rewrite propositions using `↔` hypotheses as well as equalities.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "h",
+                        "type": "P ↔ Q"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "P"
+                  },
+                  "prompt": "Rewrite the goal `⊢ P` into `⊢ Q`:",
+                  "options": [
+                    {
+                      "code": "rw [h]"
+                    },
+                    {
+                      "code": "rfl"
+                    },
+                    {
+                      "code": "left"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "h",
+                        "type": "P ↔ Q"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "Q"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "h",
+                        "type": "P ↔ Q"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "Q"
+                  },
+                  "prompt": "Finish the goal `⊢ Q`:",
+                  "options": [
+                    {
+                      "code": "exact hq"
+                    },
+                    {
+                      "code": "exact h"
+                    },
+                    {
+                      "code": "constructor"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "h",
+                        "type": "P ↔ Q"
+                      },
+                      {
+                        "name": "hq",
+                        "type": "Q"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u4-l2-e4",
+              "kind": "order_lines",
+              "prompt": "Prove `P ∧ Q ↔ Q ∧ P` using `constructor`",
+              "theoremSignature": "theorem and_comm_iff (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by",
+              "hint": "Split the `↔` with `constructor`, then handle each direction with `intro h; exact ⟨h.2, h.1⟩`.",
+              "explanation": "Every `↔` goal can be split into two implication subgoals using `constructor`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "constructor",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "· intro h; exact ⟨h.2, h.1⟩",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "· intro h; exact ⟨h.2, h.1⟩",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "· rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u4-l2-e5",
+              "kind": "fill_sorry",
+              "prompt": "Extract `Q` from `P ↔ Q` and `hp : P`",
+              "hint": "Which projection turns `P ↔ Q` into `P → Q`?",
+              "explanation": "`h.mp : P → Q`, so `h.mp hp` directly proves `Q`.",
+              "codeTemplate": "theorem apply_iff (h : P ↔ Q) (hp : P) : Q := by\n  exact ___0___ hp",
+              "answers": [
+                "h.mp"
+              ],
+              "choices": [
+                "h.mp",
+                "h.mpr",
+                "h.symm",
+                "h.1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u4-l3",
+          "unitId": "unit-4",
+          "order": 12,
+          "title": "simp & omega",
+          "subtitle": "Built-in Lean 4 automation",
+          "icon": "flash-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "simp",
+            "omega"
+          ],
+          "exercises": [
+            {
+              "id": "u4-l3-e1",
+              "kind": "tactic_step",
+              "prompt": "Let `simp` simplify standard `Nat` and `Bool` identities",
+              "theoremSignature": "theorem zero_add_simp (n : Nat) : 0 + n + 0 = n := by",
+              "hint": "`rfl` cannot prove `0 + n = n` for unknown `n`, but `simp` knows `Nat.zero_add`!",
+              "explanation": "`simp` applies hundreds of built-in `@[simp]` simplification lemmas automatically.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "0 + n + 0 = n"
+                  },
+                  "prompt": "Pick the tactic that knows `0 + n = n`:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Only definitional equality"
+                    },
+                    {
+                      "code": "simp",
+                      "note": "Run the simplifier"
+                    },
+                    {
+                      "code": "constructor",
+                      "note": "Split ∧ / ↔"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u4-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove a linear inequality over `Nat` with `omega`",
+              "theoremSignature": "theorem strict_step (a b c : Nat) (h1 : a < b) (h2 : b ≤ c) : a + 1 ≤ c := by",
+              "hint": "`omega` is Lean 4’s built-in decision procedure for linear `Nat`/`Int` arithmetic.",
+              "explanation": "`omega` solves linear equalities and inequalities over `Nat` and `Int` in one shot.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h1",
+                        "type": "a < b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b ≤ c"
+                      }
+                    ],
+                    "goal": "a + 1 ≤ c"
+                  },
+                  "prompt": "Close this linear arithmetic goal:",
+                  "options": [
+                    {
+                      "code": "rfl"
+                    },
+                    {
+                      "code": "omega"
+                    },
+                    {
+                      "code": "trivial"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h1",
+                        "type": "a < b"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "b ≤ c"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u4-l3-e3",
+              "kind": "assemble",
+              "prompt": "Tell `simp` to also use a local hypothesis `h`",
+              "prefix": "theorem simp_with_h (n : Nat) (h : n = 5) : n + 0 = 5 := by",
+              "hint": "Pass local hypotheses inside brackets after `simp`.",
+              "explanation": "`simp [h]` includes `h` in the simplifier’s rewrite set alongside built-in lemmas.",
+              "answerTokens": [
+                "simp",
+                "[",
+                "h",
+                "]"
+              ],
+              "distractors": [
+                "omega",
+                "rfl",
+                "intro"
+              ]
+            },
+            {
+              "id": "u4-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Choose the right automation for each theorem",
+              "hint": "List append with `[]` is a `@[simp]` identity; `2 * n + 1 ≠ 2 * m` is linear arithmetic.",
+              "explanation": "Use `simp` for algebraic/data-structure cleanup, and `omega` for linear integer/Nat inequalities and parity.",
+              "codeTemplate": "theorem list_nil (xs : List Nat) : xs ++ [] = xs := by ___0___\ntheorem odd_ne_even (n m : Nat) : 2 * n + 1 ≠ 2 * m := by ___1___",
+              "answers": [
+                "simp",
+                "omega"
+              ],
+              "choices": [
+                "simp",
+                "omega",
+                "rfl",
+                "trivial"
+              ]
+            },
+            {
+              "id": "u4-l3-e5",
+              "kind": "match_pairs",
+              "prompt": "Pick the best tool for each job",
+              "hint": "`rfl` = definitional, `rw` = targeted substitution, `simp` = rewrite engine, `omega` = linear arithmetic.",
+              "explanation": "Knowing when to use `rfl`, `rw`, `simp`, or `omega` makes writing Lean 4 effortless.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "rfl",
+                  "right": "2 + 2 = 4"
+                },
+                {
+                  "id": "p2",
+                  "left": "rw [← h]",
+                  "right": "Substitute b → a using h : a = b"
+                },
+                {
+                  "id": "p3",
+                  "left": "simp",
+                  "right": "xs ++ [] = xs"
+                },
+                {
+                  "id": "p4",
+                  "left": "omega",
+                  "right": "a < b → a + 1 ≤ b"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": [
+        "unit-3"
+      ]
+    },
+    {
+      "id": "unit-5",
+      "number": 5,
+      "title": "Quantifiers & Induction",
+      "description": "Prove universal and existential theorems, and master mathematical induction on Nat.",
+      "accentColor": "#e11d48",
+      "guidebook": [
+        {
+          "tactic": "∀ x : Nat, P x",
+          "summary": "Use `intro x` to pick an arbitrary `x : Nat` and prove `P x`.",
+          "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n\n  rfl"
+        },
+        {
+          "tactic": "∃ x : Nat, P x",
+          "summary": "Prove an existential by providing a witness and its proof: `exact ⟨witness, proof⟩`.",
+          "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
+        },
+        {
+          "tactic": "induction n with",
+          "summary": "Proves a claim for all `n : Nat` via a base case `| zero =>` and step `| succ n ih =>`.",
+          "example": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u5-l1",
+          "unitId": "unit-5",
+          "order": 13,
+          "title": "For All ∀ & Exists ∃",
+          "subtitle": "intro x & witness ⟨w, proof⟩",
+          "icon": "infinite-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "∀",
+            "∃",
+            "⟨w, h⟩"
+          ],
+          "exercises": [
+            {
+              "id": "u5-l1-e1",
+              "kind": "predict_goal",
+              "prompt": "What does `intro n` do to a `∀` goal?",
+              "hint": "Just like `→`, `intro n` moves the bound variable `n : Nat` into context.",
+              "explanation": "In dependent type theory, `∀` is a generalized arrow—so `intro n` works identically!",
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ n : Nat, n + 0 = n"
+              },
+              "appliedTactic": "intro n",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "n + 0 = n"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "n + 0 = n",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "Nat"
+                },
+                {
+                  "hypotheses": [],
+                  "goal": "0 + 0 = 0"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u5-l1-e2",
+              "kind": "assemble",
+              "prompt": "Provide a witness proving `∃ n : Nat, n + 3 = 7`",
+              "prefix": "theorem ex_four : ∃ n : Nat, n + 3 = 7 := by",
+              "hint": "What value of `n` satisfies `n + 3 = 7`? Pair it with `rfl` inside `⟨...⟩`.",
+              "explanation": "`exact ⟨4, rfl⟩` gives witness `4` and proves `4 + 3 = 7` by reflexivity!",
+              "answerTokens": [
+                "exact",
+                "⟨",
+                "4,",
+                "rfl",
+                "⟩"
+              ],
+              "distractors": [
+                "3,",
+                "7,",
+                "intro",
+                "simp"
+              ]
+            },
+            {
+              "id": "u5-l1-e3",
+              "kind": "tactic_step",
+              "prompt": "Prove `∀ x : Nat, ∃ y : Nat, y = x + 1`",
+              "theoremSignature": "theorem has_succ : ∀ x : Nat, ∃ y : Nat, y = x + 1 := by",
+              "hint": "First introduce `x : Nat`, then supply witness `x + 1` with `rfl`.",
+              "explanation": "A `∀ ... ∃ ...` proof introduces the universal variable first, then constructs a witness depending on it.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "∀ x : Nat, ∃ y : Nat, y = x + 1"
+                  },
+                  "prompt": "Pick an arbitrary `x : Nat`:",
+                  "options": [
+                    {
+                      "code": "intro x"
+                    },
+                    {
+                      "code": "rfl"
+                    },
+                    {
+                      "code": "exact ⟨0, rfl⟩"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "∃ y : Nat, y = x + 1"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "∃ y : Nat, y = x + 1"
+                  },
+                  "prompt": "Provide the witness for `y`:",
+                  "options": [
+                    {
+                      "code": "exact ⟨x, rfl⟩"
+                    },
+                    {
+                      "code": "exact ⟨x + 1, rfl⟩"
+                    },
+                    {
+                      "code": "intro y"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u5-l1-e4",
+              "kind": "fill_sorry",
+              "prompt": "Unpack an existential hypothesis with `cases`",
+              "hint": "`cases h with | intro x hx =>` unpacks both the witness `x` and proof `hx`.",
+              "explanation": "Unpacking `h : ∃ x, x > 5` yields a witness `x : Nat` and a proof `hx : x > 5`, which `omega` uses to show `x > 0`.",
+              "codeTemplate": "theorem unpack_ex (h : ∃ x : Nat, x > 5) : ∃ x : Nat, x > 0 := by\n  ___0___ h with\n  | intro x hx => exact ⟨___1___, by omega⟩",
+              "answers": [
+                "cases",
+                "x"
+              ],
+              "choices": [
+                "cases",
+                "x",
+                "hx",
+                "intro",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u5-l1-e5",
+              "kind": "match_pairs",
+              "prompt": "Match quantifier syntax & tactics",
+              "hint": "`∀` is proved by `intro`; `∃` is proved by `⟨witness, proof⟩`.",
+              "explanation": "Quantifiers in Lean 4 follow the same introduction/elimination rhythm as `→` and `∧`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "∀ x, P x",
+                  "right": "For every x, P x holds"
+                },
+                {
+                  "id": "p2",
+                  "left": "∃ x, P x",
+                  "right": "There exists an x with P x"
+                },
+                {
+                  "id": "p3",
+                  "left": "intro x",
+                  "right": "Start proving ⊢ ∀ x, P x"
+                },
+                {
+                  "id": "p4",
+                  "left": "exact ⟨w, hw⟩",
+                  "right": "Prove ⊢ ∃ x, P x with witness w"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u5-l2",
+          "unitId": "unit-5",
+          "order": 14,
+          "title": "Nat & Arithmetic Lemmas",
+          "subtitle": "Nat.add_zero, Nat.add_succ & comm",
+          "icon": "calculator-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "Nat.add_succ",
+            "Nat.add_comm",
+            "Nat.zero_add"
+          ],
+          "exercises": [
+            {
+              "id": "u5-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 `Nat` library lemma",
+              "hint": "Names read left-to-right: `zero_add` is `0 + n = n`, `add_zero` is `n + 0 = n`.",
+              "explanation": "Lean 4’s standard library uses systematic naming so you can predict lemma names on sight.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "Nat.add_zero",
+                  "right": "n + 0 = n"
+                },
+                {
+                  "id": "p2",
+                  "left": "Nat.zero_add",
+                  "right": "0 + n = n"
+                },
+                {
+                  "id": "p3",
+                  "left": "Nat.add_succ",
+                  "right": "m + (n + 1) = (m + n) + 1"
+                },
+                {
+                  "id": "p4",
+                  "left": "Nat.add_comm",
+                  "right": "m + n = n + m"
+                }
+              ]
+            },
+            {
+              "id": "u5-l2-e2",
+              "kind": "predict_goal",
+              "prompt": "What does `rw [Nat.add_succ]` turn `⊢ 0 + (n + 1) = n + 1` into?",
+              "hint": "`Nat.add_succ` pulls `+ 1` outside the addition: `a + (b + 1) = (a + b) + 1`.",
+              "explanation": "`Nat.add_succ 0 n` rewrites `0 + (n + 1)` into `(0 + n) + 1`, exposing `0 + n` for an induction hypothesis!",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "0 + n = n"
+                  }
+                ],
+                "goal": "0 + (n + 1) = n + 1"
+              },
+              "appliedTactic": "rw [Nat.add_succ]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "ih",
+                      "type": "0 + n = n"
+                    }
+                  ],
+                  "goal": "(0 + n) + 1 = n + 1"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "ih",
+                      "type": "0 + n = n"
+                    }
+                  ],
+                  "goal": "n + 1 = 0 + (n + 1)"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "0 = 0"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u5-l2-e3",
+              "kind": "assemble",
+              "prompt": "Swap `a + b` into `b + a` with `rw`",
+              "prefix": "theorem swap_add (a b : Nat) : a + b = b + a := by",
+              "hint": "Use `Nat.add_comm` inside `rw [...]`.",
+              "explanation": "`rw [Nat.add_comm]` rewrites `a + b` into `b + a` and automatically finishes by `rfl`.",
+              "answerTokens": [
+                "rw",
+                "[",
+                "Nat.add_comm",
+                "]"
+              ],
+              "distractors": [
+                "Nat.add_zero",
+                "intro",
+                "cases"
+              ]
+            },
+            {
+              "id": "u5-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Rewrite `a + (b + c)` using associativity & commutativity",
+              "hint": "First rewrite `b + c` to `c + b` using `Nat.add_comm b c`.",
+              "explanation": "Passing arguments like `Nat.add_comm b c` targets the exact subexpression you want to rewrite.",
+              "codeTemplate": "theorem swap_inner (a b c : Nat) : a + (b + c) = a + (c + b) := by\n  ___0___ [___1___ b c]",
+              "answers": [
+                "rw",
+                "Nat.add_comm"
+              ],
+              "choices": [
+                "rw",
+                "Nat.add_comm",
+                "Nat.zero_add",
+                "exact",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u5-l2-e5",
+              "kind": "tactic_step",
+              "prompt": "Clean up `0 + (n + 0) = n` using exact Nat lemmas",
+              "theoremSignature": "theorem clean_zeros (n : Nat) : 0 + (n + 0) = n := by",
+              "hint": "Peel off the outer `0 + ...` with `Nat.zero_add`, then `n + 0` with `Nat.add_zero`.",
+              "explanation": "Explicit `rw` chains show exactly which algebraic axioms power a proof.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "0 + (n + 0) = n"
+                  },
+                  "prompt": "Remove the leading `0 +`:",
+                  "options": [
+                    {
+                      "code": "rw [Nat.zero_add]"
+                    },
+                    {
+                      "code": "rfl"
+                    },
+                    {
+                      "code": "intro n"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "n + 0 = n"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "n + 0 = n"
+                  },
+                  "prompt": "Close the remaining `n + 0 = n`:",
+                  "options": [
+                    {
+                      "code": "rw [Nat.add_zero]"
+                    },
+                    {
+                      "code": "rw [Nat.add_succ]"
+                    },
+                    {
+                      "code": "constructor"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u5-l3",
+          "unitId": "unit-5",
+          "order": 15,
+          "title": "Proof by induction",
+          "subtitle": "Your milestone Lean 4 proof!",
+          "icon": "trophy-outline",
+          "xpReward": 50,
+          "tacticsIntroduced": [
+            "induction",
+            "zero",
+            "succ"
+          ],
+          "exercises": [
+            {
+              "id": "u5-l3-e1",
+              "kind": "predict_goal",
+              "prompt": "What cases does `induction n with` create for `n : Nat`?",
+              "hint": "`Nat` has two constructors: `zero` (base case) and `succ n` (inductive step with hypothesis `ih`).",
+              "explanation": "Mathematical induction in Lean 4 mirrors the inductive definition of `Nat`: `zero` and `succ n ih`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "0 + n = n"
+              },
+              "appliedTactic": "induction n with",
+              "options": [
+                {
+                  "caseLabel": "case zero  &  case succ n ih",
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "ih",
+                      "type": "0 + n = n",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "0 + 0 = 0   and   0 + (n + 1) = n + 1"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h",
+                      "type": "n = 0",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "0 + n = 0"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u5-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Complete the inductive step of `0 + n = n`!",
+              "theoremSignature": "theorem zero_add_proof (n : Nat) : 0 + n = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>",
+              "hint": "First pull `+ 1` outside with `Nat.add_succ`, then apply the induction hypothesis `ih`!",
+              "explanation": "You just proved `0 + n = n` from scratch by induction—the classic Natural Number Game boss proof!",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "caseLabel": "case succ",
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "ih",
+                        "type": "0 + n = n"
+                      }
+                    ],
+                    "goal": "0 + (n + 1) = n + 1"
+                  },
+                  "prompt": "Expose `0 + n` using `Nat.add_succ`:",
+                  "options": [
+                    {
+                      "code": "rw [Nat.add_succ]"
+                    },
+                    {
+                      "code": "rw [ih]"
+                    },
+                    {
+                      "code": "rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case succ",
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "ih",
+                        "type": "0 + n = n"
+                      }
+                    ],
+                    "goal": "(0 + n) + 1 = n + 1"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case succ",
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "ih",
+                        "type": "0 + n = n"
+                      }
+                    ],
+                    "goal": "(0 + n) + 1 = n + 1"
+                  },
+                  "prompt": "Rewrite `0 + n` to `n` using `ih`:",
+                  "options": [
+                    {
+                      "code": "rw [ih]"
+                    },
+                    {
+                      "code": "intro ih"
+                    },
+                    {
+                      "code": "constructor"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case succ",
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "ih",
+                        "type": "0 + n = n"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u5-l3-e3",
+              "kind": "order_lines",
+              "prompt": "Assemble the full induction proof of `0 + n = n`",
+              "theoremSignature": "theorem my_zero_add (n : Nat) : 0 + n = n := by",
+              "hint": "Start with `induction n with`, solve `| zero => rfl`, then solve `| succ n ih =>`.",
+              "explanation": "Clean, 3-line structural induction is the heartbeat of formal verification in Lean 4.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "induction n with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| zero => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| succ n ih => rw [Nat.add_succ, ih]",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "| inl hp => rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u5-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Patch this induction proof for `0 * n = 0`",
+              "hint": "Start with `induction`, and rewrite `0 * n` with `ih` in the successor case.",
+              "explanation": "In the `succ` branch, `Nat.mul_succ` gives `0 * n + 0 = 0`, and `rw [ih]` finishes `0 + 0 = 0`!",
+              "codeTemplate": "theorem my_zero_mul (n : Nat) : 0 * n = 0 := by\n  ___0___ n with\n  | zero => rfl\n  | succ n ih => rw [Nat.mul_succ, ___1___]",
+              "answers": [
+                "induction",
+                "ih"
+              ],
+              "choices": [
+                "induction",
+                "ih",
+                "cases",
+                "rfl",
+                "n"
+              ]
+            },
+            {
+              "id": "u5-l3-e5",
+              "kind": "assemble",
+              "prompt": "Write the opening tactic for induction on `n`",
+              "prefix": "theorem add_assoc_start (a b n : Nat) : (a + b) + n = a + (b + n) := by",
+              "hint": "Use `induction`, the variable `n`, and `with`.",
+              "explanation": "Inducting on the last variable `n` lets `Nat.add_succ` unfold both sides cleanly!",
+              "answerTokens": [
+                "induction",
+                "n",
+                "with"
+              ],
+              "distractors": [
+                "cases",
+                "intro",
+                "a",
+                "rfl"
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": [
+        "unit-4"
+      ]
+    },
+    {
+      "id": "unit-6",
+      "number": 6,
+      "title": "Mathlib Algebra & Solvers",
+      "description": "Import Mathlib.Tactic and unleash industrial-strength decision procedures: ring, norm_num, linarith, nlinarith, positivity, and field_simp.",
+      "accentColor": "#0ea5e9",
+      "guidebook": [
+        {
+          "tactic": "ring",
+          "summary": "Proves polynomial and commutative-ring identities automatically (in ℤ, ℚ, ℝ, ℂ).",
+          "example": "example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring"
+        },
+        {
+          "tactic": "norm_num",
+          "summary": "Normalizes and proves concrete numerical equalities, inequalities, and primality facts.",
+          "example": "example : (3 : ℚ) / 4 + 1 / 4 = 1 := by norm_num"
+        },
+        {
+          "tactic": "linarith / nlinarith",
+          "summary": "Closes linear inequalities from hypotheses; nlinarith adds quadratic witnesses like sq_nonneg.",
+          "example": "example (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by nlinarith [sq_nonneg (x - y)]"
+        },
+        {
+          "tactic": "positivity / field_simp",
+          "summary": "positivity proves 0 ≤ e or 0 < e structurally; field_simp clears nonzero denominators.",
+          "example": "example (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by field_simp; ring"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u6-l1",
+          "unitId": "unit-6",
+          "order": 16,
+          "title": "16. ring & norm_num",
+          "subtitle": "Polynomial identities & numeric evaluation in Mathlib",
+          "icon": "calculator-outline",
+          "xpReward": 35,
+          "tacticsIntroduced": [
+            "import Mathlib",
+            "ring",
+            "norm_num"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l1-e1",
+              "kind": "assemble",
+              "prompt": "Import Mathlib tactics and prove the binomial square identity over ℝ",
+              "hint": "Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.",
+              "explanation": "Mathlib's `ring` normalizes both sides of any commutative ring (or semiring) identity without using hypotheses.",
+              "prefix": "theorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := ",
+              "answerTokens": [
+                "by",
+                "ring"
+              ],
+              "distractors": [
+                "rfl",
+                "omega",
+                "intro",
+                "exact"
+              ]
+            },
+            {
+              "id": "u6-l1-e2",
+              "kind": "tactic_step",
+              "prompt": "Close a concrete fraction equality over ℚ using Mathlib's numeric evaluator",
+              "hint": "`rfl` fails on `ℚ` arithmetic with casts; `norm_num` evaluates concrete numerical expressions.",
+              "explanation": "`norm_num` proves concrete equalities and inequalities on `ℕ`, `ℤ`, `ℚ`, and `ℝ`.",
+              "theoremSignature": "theorem quarter_sum : (3 : ℚ) / 4 + 1 / 4 = 1 := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+                  },
+                  "prompt": "Pick the Mathlib tactic that evaluates rational numbers",
+                  "options": [
+                    {
+                      "code": "norm_num",
+                      "note": "Evaluates numeric expressions on ℕ, ℤ, ℚ, ℝ"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Introduces an implication hypothesis"
+                    },
+                    {
+                      "code": "constructor",
+                      "note": "Splits a conjunction or iff"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Patch both holes: first rewrite with hypothesis `h`, then finish the algebra with `ring`",
+              "hint": "`ring` alone ignores local hypotheses — substitute `h` first with `rw [h]`.",
+              "explanation": "`ring` only inspects the goal itself. Rewriting `h : y = x + 1` first turns the goal into a pure polynomial identity for `ring`.",
+              "codeTemplate": "theorem expand_sub (x y : ℝ) (h : y = x + 1) :\n    y ^ 2 - 1 = x ^ 2 + 2 * x := by\n  ___0___\n  ___1___",
+              "answers": [
+                "rw [h]",
+                "ring"
+              ],
+              "choices": [
+                "rw [h]",
+                "ring",
+                "rfl",
+                "omega",
+                "intro h"
+              ]
+            },
+            {
+              "id": "u6-l1-e4",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib tactic to the exact problem class it solves",
+              "hint": "Pair algebraic identities with `ring`, concrete numbers with `norm_num`, and integer linear arithmetic with `omega`.",
+              "explanation": "Choosing the right Mathlib solver turns 20 lines of manual algebra into a 1-line proof.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "ring",
+                  "right": "(a - b) * (a + b) = a ^ 2 - b ^ 2"
+                },
+                {
+                  "id": "p2",
+                  "left": "norm_num",
+                  "right": "(2 : ℝ) ^ 10 = 1024"
+                },
+                {
+                  "id": "p3",
+                  "left": "omega",
+                  "right": "n < 5 → n + 1 ≤ 5 (on Nat/Int)"
+                },
+                {
+                  "id": "p4",
+                  "left": "rfl",
+                  "right": "Definitional equality with no rewriting"
+                }
+              ]
+            },
+            {
+              "id": "u6-l1-e5",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview show after `rw [h]` before calling `ring`?",
+              "hint": "`rw [h]` replaces every `a` with `b + 2` in the goal.",
+              "explanation": "Once `a` is replaced by `b + 2`, the goal becomes `(b + 2) ^ 2 = b ^ 2 + 4 * b + 4`, ready for `ring`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 2"
+                  }
+                ],
+                "goal": "a ^ 2 = b ^ 2 + 4 * b + 4"
+              },
+              "appliedTactic": "rw [h]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b + 2"
+                    }
+                  ],
+                  "goal": "(b + 2) ^ 2 = b ^ 2 + 4 * b + 4"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b + 2"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "h",
+                      "type": "b + 2 = a"
+                    }
+                  ],
+                  "goal": "a ^ 2 = a ^ 2"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u6-l2",
+          "unitId": "unit-6",
+          "order": 17,
+          "title": "17. linarith, nlinarith & positivity",
+          "subtitle": "Inequalities over ℝ and non-negativity proofs",
+          "icon": "trending-up-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "linarith",
+            "nlinarith",
+            "positivity"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l2-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove a strict inequality over ℝ from two linear hypotheses",
+              "hint": "`omega` only works on `Nat`/`Int`; over `ℝ` and `ℚ`, use Mathlib's `linarith`!",
+              "explanation": "`linarith` proves linear inequalities and contradictions over any linearly ordered commutative ring such as `ℝ` or `ℚ`.",
+              "theoremSignature": "theorem real_trans (x y z : ℝ) (h1 : x ≤ y) (h2 : y < z) : 2 * x < 2 * z := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x y z",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "h1",
+                        "type": "x ≤ y"
+                      },
+                      {
+                        "name": "h2",
+                        "type": "y < z"
+                      }
+                    ],
+                    "goal": "2 * x < 2 * z"
+                  },
+                  "prompt": "Choose the linear inequality solver for ℝ",
+                  "options": [
+                    {
+                      "code": "linarith",
+                      "note": "Linear arithmetic over ℝ, ℚ, ℤ"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Only handles equalities"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Only handles definitional equalities"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l2-e2",
+              "kind": "assemble",
+              "prompt": "Prove the classic AM-GM inequality `2 * x * y ≤ x ^ 2 + y ^ 2` with `nlinarith`",
+              "hint": "Give `nlinarith` the hint `[sq_nonneg (x - y)]` so it knows `(x - y)^2 ≥ 0`.",
+              "explanation": "Passing `sq_nonneg (x - y)` lets `nlinarith` expand `0 ≤ x^2 - 2xy + y^2` and close the inequality in one line.",
+              "prefix": "theorem two_mul_le_sq (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by ",
+              "answerTokens": [
+                "nlinarith",
+                "[sq_nonneg (x - y)]"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "[h]"
+              ]
+            },
+            {
+              "id": "u6-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Prove `0 < x ^ 2 + 1` in one tactic using structural positivity",
+              "hint": "Mathlib's `positivity` inspects sums, products, powers, and squares automatically.",
+              "explanation": "`positivity` sees `0 ≤ x ^ 2` and `0 < 1`, concluding `0 < x ^ 2 + 1` immediately.",
+              "codeTemplate": "theorem sq_add_one_pos (x : ℝ) : 0 < x ^ 2 + 1 := by\n  ___0___",
+              "answers": [
+                "positivity"
+              ],
+              "choices": [
+                "positivity",
+                "ring",
+                "rfl",
+                "omega"
+              ]
+            },
+            {
+              "id": "u6-l2-e4",
+              "kind": "order_lines",
+              "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step",
+              "hint": "First introduce the variables and hypotheses, then conclude with `linarith`.",
+              "explanation": "Combining `intro` with `linarith` scales cleanly to multi-premise real inequalities.",
+              "theoremSignature": "theorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro a b ha hb"
+                },
+                {
+                  "id": "l2",
+                  "code": "linarith"
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "ring"
+                }
+              ]
+            },
+            {
+              "id": "u6-l2-e5",
+              "kind": "match_pairs",
+              "prompt": "Match each inequality goal to its cleanest Mathlib tactic",
+              "hint": "Use `positivity` for `0 < ...`, `linarith` for linear combinations, and `nlinarith` for quadratic terms.",
+              "explanation": "Knowing when to reach for `positivity` vs `linarith` vs `nlinarith` is the core fluency of Mathlib analysis.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "0 < Real.exp x + x ^ 2",
+                  "right": "positivity"
+                },
+                {
+                  "id": "p2",
+                  "left": "x ≤ y → y ≤ z → x ≤ z",
+                  "right": "linarith"
+                },
+                {
+                  "id": "p3",
+                  "left": "0 ≤ a → 0 ≤ b → 0 ≤ a * b",
+                  "right": "positivity"
+                },
+                {
+                  "id": "p4",
+                  "left": "2 * x * y ≤ x ^ 2 + y ^ 2",
+                  "right": "nlinarith [sq_nonneg (x - y)]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u6-l3",
+          "unitId": "unit-6",
+          "order": 18,
+          "title": "18. field_simp & calc Proofs",
+          "subtitle": "Clearing denominators & readable chained proofs",
+          "icon": "git-commit-outline",
+          "xpReward": 40,
+          "tacticsIntroduced": [
+            "field_simp",
+            "calc"
+          ],
+          "exercises": [
+            {
+              "id": "u6-l3-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove a rational fraction identity over ℝ by clearing the nonzero denominator",
+              "hint": "First clear `/ x` with `field_simp` (which uses `hx : x ≠ 0`), then finish the polynomial equality with `ring`.",
+              "explanation": "`field_simp` eliminates divisions whenever the denominator is known nonzero, leaving a clean ring goal.",
+              "theoremSignature": "theorem split_frac (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "(x + 1) / x = 1 + 1 / x"
+                  },
+                  "prompt": "Step 1: Clear the division by x",
+                  "options": [
+                    {
+                      "code": "field_simp",
+                      "note": "Clears denominators using hx : x ≠ 0"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Cannot clear divisions by variables"
+                    },
+                    {
+                      "code": "omega",
+                      "note": "Only for Nat/Int"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "x + 1 = x + 1"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "ℝ"
+                      },
+                      {
+                        "name": "hx",
+                        "type": "x ≠ 0"
+                      }
+                    ],
+                    "goal": "x + 1 = x + 1"
+                  },
+                  "prompt": "Step 2: Close the remaining ring equality",
+                  "options": [
+                    {
+                      "code": "ring",
+                      "note": "Closes any commutative ring identity"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Goal is not an implication"
+                    },
+                    {
+                      "code": "left",
+                      "note": "Goal is not a disjunction"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u6-l3-e2",
+              "kind": "order_lines",
+              "prompt": "Assemble a readable `calc` proof for `(a + 1)^2 - a^2 = 2 * a + 1`",
+              "hint": "Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.",
+              "explanation": "`calc` blocks mirror textbook multi-line derivations while Lean verifies every single step.",
+              "theoremSignature": "theorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by",
+              "correctLines": [
+                {
+                  "id": "c1",
+                  "code": "calc (a + 1) ^ 2 - a ^ 2"
+                },
+                {
+                  "id": "c2",
+                  "code": "= (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring",
+                  "indent": 1
+                },
+                {
+                  "id": "c3",
+                  "code": "_ = 2 * a + 1 := by ring",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u6-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Fill the two tactics to prove `1 / a + 1 / b = (a + b) / (a * b)` for nonzero `a, b : ℝ`",
+              "hint": "First clear denominators with `field_simp`, then tidy up `b + a = a + b` with `ring`.",
+              "explanation": "`field_simp` followed by `ring` is one of the most common two-tactic idioms in Mathlib.",
+              "codeTemplate": "theorem add_recip (a b : ℝ) (ha : a ≠ 0) (hb : b ≠ 0) :\n    1 / a + 1 / b = (a + b) / (a * b) := by\n  ___0___\n  ___1___",
+              "answers": [
+                "field_simp",
+                "ring"
+              ],
+              "choices": [
+                "field_simp",
+                "ring",
+                "omega",
+                "positivity",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u6-l3-e4",
+              "kind": "assemble",
+              "prompt": "Combine `field_simp` and `ring` on one line using the `;` sequencing combinator",
+              "hint": "In Lean 4 tactic mode, `t1; t2` runs `t1` then `t2`.",
+              "explanation": "Chaining `field_simp; ring` clears all nonzero denominators and immediately closes the resulting polynomial identity.",
+              "prefix": "example (x : ℝ) (hx : x ≠ 0) : x / x = 1 := by ",
+              "answerTokens": [
+                "field_simp",
+                ";",
+                "ring"
+              ],
+              "altAnswers": [
+                [
+                  "field_simp"
+                ]
+              ],
+              "distractors": [
+                "omega",
+                "intro",
+                "cases"
+              ]
+            },
+            {
+              "id": "u6-l3-e5",
+              "kind": "predict_goal",
+              "prompt": "Why does `field_simp` require `hx : x ≠ 0` in context?",
+              "hint": "Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.",
+              "explanation": "If `x ≠ 0` is already in context, `field_simp` discharges the nonzero side condition automatically instead of leaving an extra `x ≠ 0` subgoal.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ≠ 0"
+                  }
+                ],
+                "goal": "x * (1 / x) = 1"
+              },
+              "appliedTactic": "field_simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    }
+                  ],
+                  "goal": "x = 0"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "ℝ"
+                    }
+                  ],
+                  "goal": "1 / x = x"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        }
+      ],
+      "trackId": "mathlib-essentials",
+      "requires": [
+        "unit-4"
+      ]
+    },
+    {
+      "id": "unit-7",
+      "number": 7,
+      "title": "Number Theory & Analysis in Mathlib",
+      "description": "Use real Mathlib libraries for divisibility, primes, extensionality on sets & functions, aesop proof search, and ε-N limits with Filter.Tendsto.",
+      "accentColor": "#10b981",
+      "guidebook": [
+        {
+          "tactic": "rcases h with ⟨k, rfl⟩",
+          "summary": "Unpacks a divisibility witness `a ∣ b` (`∃ k, b = a * k`) and immediately substitutes `b`.",
+          "example": "rcases hab with ⟨k, rfl⟩; exact ⟨k * m, by ring⟩"
+        },
+        {
+          "tactic": "ext x",
+          "summary": "Applies extensionality to prove two sets, functions, or structures are equal pointwise.",
+          "example": "example (A B : Set α) : A ∩ B = B ∩ A := by ext x; simp [and_comm]"
+        },
+        {
+          "tactic": "aesop",
+          "summary": "Mathlib's extensible best-first proof search for logic, sets, and structural glue.",
+          "example": "example (A B : Set α) : A ∩ B ⊆ B := by aesop"
+        },
+        {
+          "tactic": "Filter.Tendsto",
+          "summary": "Mathlib's unified filter formulation of limits (`Tendsto u atTop (𝓝 L)`).",
+          "example": "exact h1.add h2  -- sum of two convergent sequences"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u7-l1",
+          "unitId": "unit-7",
+          "order": 19,
+          "title": "19. Divisibility & Primes",
+          "subtitle": "Unpacking `a ∣ b` and proving `Nat.Prime` facts",
+          "icon": "grid-outline",
+          "xpReward": 45,
+          "tacticsIntroduced": [
+            "rcases",
+            "dvd",
+            "Nat.Prime"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l1-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove `17` is prime using Mathlib's `Nat.Prime` and `norm_num`",
+              "hint": "Mathlib registers a `norm_num` extension specifically for `Nat.Prime`!",
+              "explanation": "Mathlib's `norm_num` automatically produces a primality certificate for concrete natural numbers.",
+              "theoremSignature": "theorem prime_seventeen : Nat.Prime 17 := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "Nat.Prime 17"
+                  },
+                  "prompt": "Choose the Mathlib tactic that proves concrete primality",
+                  "options": [
+                    {
+                      "code": "norm_num",
+                      "note": "Has a built-in Nat.Prime evaluator in Mathlib"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Only solves ring equalities"
+                    },
+                    {
+                      "code": "linarith",
+                      "note": "Only solves linear inequalities"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l1-e2",
+              "kind": "order_lines",
+              "prompt": "Order the proof that divisibility is transitive (`a ∣ b → b ∣ c → a ∣ c`)",
+              "hint": "Unpack `hab` and `hbc` into witnesses `k` and `m`, provide the product witness `k * m`, and close with `ring`.",
+              "explanation": "`a ∣ b` is defined as `∃ k, b = a * k`. Substituting both with `rcases ... with ⟨_, rfl⟩` leaves `a * k * m = a * (k * m)` for `ring`.",
+              "theoremSignature": "theorem my_dvd_trans (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by",
+              "correctLines": [
+                {
+                  "id": "d1",
+                  "code": "rcases hab with ⟨k, rfl⟩"
+                },
+                {
+                  "id": "d2",
+                  "code": "rcases hbc with ⟨m, rfl⟩"
+                },
+                {
+                  "id": "d3",
+                  "code": "use k * m"
+                },
+                {
+                  "id": "d4",
+                  "code": "ring"
+                }
+              ]
+            },
+            {
+              "id": "u7-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete the proof that if `a ∣ b` and `a ∣ c` then `a ∣ b + c`",
+              "hint": "Provide witness `k + m` with `use` and finish the distributive law with `ring`.",
+              "explanation": "Once `b = a * k` and `c = a * m`, `a * k + a * m = a * (k + m)` holds by `ring`.",
+              "codeTemplate": "theorem my_dvd_add (a b c : ℕ) (hb : a ∣ b) (hc : a ∣ c) : a ∣ b + c := by\n  rcases hb with ⟨k, rfl⟩\n  rcases hc with ⟨m, rfl⟩\n  ___0___\n  ___1___",
+              "answers": [
+                "use k + m",
+                "ring"
+              ],
+              "choices": [
+                "use k + m",
+                "ring",
+                "rfl",
+                "linarith",
+                "use k * m"
+              ]
+            },
+            {
+              "id": "u7-l1-e4",
+              "kind": "assemble",
+              "prompt": "Invoke Mathlib's Euclid theorem (`Nat.exists_infinite_primes`) to find a prime `≥ n`",
+              "hint": "Use `exact Nat.exists_infinite_primes n`!",
+              "explanation": "Mathlib already proves Euclid's infinitude of primes as `Nat.exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p`.",
+              "prefix": "theorem prime_ge (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p := by ",
+              "answerTokens": [
+                "exact",
+                "Nat.exists_infinite_primes",
+                "n"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "induction"
+              ]
+            },
+            {
+              "id": "u7-l1-e5",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview show after `rcases h with ⟨k, rfl⟩` on `h : a ∣ b`?",
+              "hint": "`rfl` in an `rcases` pattern substitutes `b` with `a * k` throughout the goal!",
+              "explanation": "Using `rfl` inside `rcases` eliminates `b` everywhere in one move so the goal immediately displays `a * k`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a ∣ b"
+                  }
+                ],
+                "goal": "a ∣ b * c"
+              },
+              "appliedTactic": "rcases h with ⟨k, rfl⟩",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a c k",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "a ∣ a * k * c"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b c",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a b c k",
+                      "type": "ℕ"
+                    }
+                  ],
+                  "goal": "k ∣ b * c"
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u7-l2",
+          "unitId": "unit-7",
+          "order": 20,
+          "title": "20. Sets, ext & aesop",
+          "subtitle": "Extensionality and Mathlib proof search",
+          "icon": "layers-outline",
+          "xpReward": 45,
+          "tacticsIntroduced": [
+            "ext",
+            "funext",
+            "aesop"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l2-e1",
+              "kind": "tactic_step",
+              "prompt": "Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`",
+              "hint": "Two sets are equal iff they have the same elements — start with `ext x`!",
+              "explanation": "`ext x` reduces `A ∩ B = B ∩ A` to `x ∈ A ∩ B ↔ x ∈ B ∩ A`, which `simp [and_comm]` closes immediately.",
+              "theoremSignature": "theorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      }
+                    ],
+                    "goal": "A ∩ B = B ∩ A"
+                  },
+                  "prompt": "Step 1: Reduce set equality to element membership",
+                  "options": [
+                    {
+                      "code": "ext x",
+                      "note": "Applies Set.ext pointwise"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Sets are not a ring"
+                    },
+                    {
+                      "code": "linarith",
+                      "note": "Not a numeric inequality"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      },
+                      {
+                        "name": "x",
+                        "type": "α",
+                        "highlight": true
+                      }
+                    ],
+                    "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "A B",
+                        "type": "Set α"
+                      },
+                      {
+                        "name": "x",
+                        "type": "α"
+                      }
+                    ],
+                    "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+                  },
+                  "prompt": "Step 2: Close the membership equivalence",
+                  "options": [
+                    {
+                      "code": "simp [and_comm]",
+                      "note": "Unfolds ∩ and swaps ∧"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "P ∧ Q is not definitionally Q ∧ P"
+                    },
+                    {
+                      "code": "omega",
+                      "note": "Not integer arithmetic"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l2-e2",
+              "kind": "fill_sorry",
+              "prompt": "Prove two functions are equal by checking them on an arbitrary input `x`",
+              "hint": "Use `funext x` (or `ext x`) to introduce `x`, then `ring`!",
+              "explanation": "Function extensionality reduces `f = g` to `∀ x, f x = g x`.",
+              "codeTemplate": "theorem fn_eq : (fun x : ℝ => (x + 1) ^ 2) = (fun x : ℝ => x ^ 2 + 2 * x + 1) := by\n  ___0___\n  ___1___",
+              "answers": [
+                "funext x",
+                "ring"
+              ],
+              "choices": [
+                "funext x",
+                "ring",
+                "rfl",
+                "omega",
+                "constructor"
+              ]
+            },
+            {
+              "id": "u7-l2-e3",
+              "kind": "assemble",
+              "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
+              "hint": "Just invoke `by aesop`!",
+              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
+              "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
+              "answerTokens": [
+                "by",
+                "aesop"
+              ],
+              "distractors": [
+                "ring",
+                "norm_num",
+                "rfl",
+                "field_simp"
+              ]
+            },
+            {
+              "id": "u7-l2-e4",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib structural tactic to what it reduces",
+              "hint": "`ext` works on sets/functions/structures, `funext` on functions, `aesop` runs automated search.",
+              "explanation": "Structural tactics eliminate boilerplate when working with Mathlib's algebraic and topological objects.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "ext x",
+                  "right": "A = B (sets) → x ∈ A ↔ x ∈ B"
+                },
+                {
+                  "id": "p2",
+                  "left": "funext x",
+                  "right": "f = g (functions) → f x = g x"
+                },
+                {
+                  "id": "p3",
+                  "left": "aesop",
+                  "right": "Automated tree search for set/logic goals"
+                },
+                {
+                  "id": "p4",
+                  "left": "rcases h with ⟨a, b⟩",
+                  "right": "Destructure ∧ or ∃ hypotheses inline"
+                }
+              ]
+            },
+            {
+              "id": "u7-l2-e5",
+              "kind": "predict_goal",
+              "prompt": "What goal remains after `ext x` on `A ∪ ∅ = A`?",
+              "hint": "`ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.",
+              "explanation": "Pointwise extensionality transforms set equality into propositional membership equivalence `x ∈ A ∪ ∅ ↔ x ∈ A`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "A",
+                    "type": "Set α"
+                  }
+                ],
+                "goal": "A ∪ ∅ = A"
+              },
+              "appliedTactic": "ext x",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    },
+                    {
+                      "name": "x",
+                      "type": "α",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "x ∈ A ∪ ∅ ↔ x ∈ A"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    }
+                  ],
+                  "goal": "A = ∅"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "A",
+                      "type": "Set α"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u7-l3",
+          "unitId": "unit-7",
+          "order": 21,
+          "title": "21. Limits & Filter.Tendsto",
+          "subtitle": "Real analysis the Mathlib way",
+          "icon": "pulse-outline",
+          "xpReward": 50,
+          "tacticsIntroduced": [
+            "Filter.Tendsto",
+            "tendsto_const_nhds",
+            "Tendsto.add"
+          ],
+          "exercises": [
+            {
+              "id": "u7-l3-e1",
+              "kind": "assemble",
+              "prompt": "Prove that the sum of two convergent sequences converges to the sum of their limits",
+              "hint": "Mathlib gives dot-notation `hu.add hv` directly on `Filter.Tendsto` proofs!",
+              "explanation": "Because Mathlib defines limits via `Filter.Tendsto`, algebraic limit laws compose cleanly via `hu.add hv`, `hu.mul hv`, and `hu.const_mul c`.",
+              "prefix": "theorem lim_add (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := by ",
+              "answerTokens": [
+                "exact",
+                "hu.add",
+                "hv"
+              ],
+              "distractors": [
+                "ring",
+                "linarith",
+                "rfl",
+                "omega"
+              ]
+            },
+            {
+              "id": "u7-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Prove that a constant sequence `fun _ => c` converges to `c`",
+              "hint": "Mathlib provides `tendsto_const_nhds` for any constant function into a neighborhood filter `𝓝 c`.",
+              "explanation": "`tendsto_const_nhds` works in ANY topological space — not just `ℝ` — thanks to filters.",
+              "theoremSignature": "theorem lim_const (c : ℝ) : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := by",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "c",
+                        "type": "ℝ"
+                      }
+                    ],
+                    "goal": "Tendsto (fun _ : ℕ => c) atTop (𝓝 c)"
+                  },
+                  "prompt": "Close the constant-sequence limit goal",
+                  "options": [
+                    {
+                      "code": "exact tendsto_const_nhds",
+                      "note": "Constant map tends to 𝓝 c"
+                    },
+                    {
+                      "code": "ring",
+                      "note": "Goal is a Tendsto proposition, not an equation"
+                    },
+                    {
+                      "code": "positivity",
+                      "note": "Not an inequality"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u7-l3-e3",
+              "kind": "order_lines",
+              "prompt": "Order the Mathlib proof that `fun n => 2 * u n + 3` tends to `2 * a + 3`",
+              "hint": "Scale `hu` by `2` with `const_mul`, then add the constant sequence `3` using `tendsto_const_nhds`.",
+              "explanation": "Filter limit combinators let you prove limit laws without writing a single `ε` or `N` by hand.",
+              "theoremSignature": "theorem lim_affine (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
+              "correctLines": [
+                {
+                  "id": "a1",
+                  "code": "have h1 := hu.const_mul 2"
+                },
+                {
+                  "id": "a2",
+                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds"
+                },
+                {
+                  "id": "a3",
+                  "code": "exact h1.add h2"
+                }
+              ]
+            },
+            {
+              "id": "u7-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Translate a `Filter.Tendsto` goal into classical ε-N form using `Metric.tendsto_atTop`",
+              "hint": "Rewrite with `Metric.tendsto_atTop`, then introduce `ε` and `hε : 0 < ε`.",
+              "explanation": "Whenever you DO want a classical ε-N proof, `rw [Metric.tendsto_atTop]` converts `Tendsto u atTop (𝓝 L)` into `∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε`.",
+              "codeTemplate": "theorem eps_n_start (u : ℕ → ℝ) (L : ℝ) :\n    Tendsto u atTop (𝓝 L) ↔ ∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε := by\n  ___0___",
+              "answers": [
+                "exact Metric.tendsto_atTop"
+              ],
+              "choices": [
+                "exact Metric.tendsto_atTop",
+                "ring",
+                "linarith",
+                "positivity"
+              ]
+            },
+            {
+              "id": "u7-l3-e5",
+              "kind": "match_pairs",
+              "prompt": "Match each Mathlib Analysis symbol/lemma to its meaning",
+              "hint": "`𝓝 L` is the neighborhood filter of `L`, and `atTop` means as `n → ∞`.",
+              "explanation": "Filters unify sequences, functions, one-sided limits, and limits at infinity under one API (`Filter.Tendsto`).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "𝓝 L",
+                  "right": "Neighborhood filter around limit L"
+                },
+                {
+                  "id": "p2",
+                  "left": "atTop",
+                  "right": "Filter representing n → ∞"
+                },
+                {
+                  "id": "p3",
+                  "left": "hu.add hv",
+                  "right": "Limit of sum equals sum of limits"
+                },
+                {
+                  "id": "p4",
+                  "left": "Metric.tendsto_atTop",
+                  "right": "Classical ε-N characterization"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "mathlib-essentials",
+      "requires": [
+        "unit-5",
+        "unit-6"
+      ]
+    }
+  ],
+  "tactics": [
+    {
+      "id": "rfl",
+      "name": "rfl",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Close reflexive equalities",
+      "description": "Proves any goal of the form `a = b` where both sides reduce by definition to the same expression (e.g., `2 + 2 = 4` or `n + 0 = n`).",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "n + 0 = n"
+      },
+      "code": "rfl",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "intro",
+      "name": "intro h",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Assume a premise or ∀ variable",
+      "description": "Turns an implication goal `⊢ P → Q` into a hypothesis `h : P` and remaining goal `⊢ Q`. Also works on `∀ x, ...` and `¬ P`.",
+      "before": {
+        "hypotheses": [],
+        "goal": "P → Q"
+      },
+      "code": "intro hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P",
+            "highlight": true
+          }
+        ],
+        "goal": "Q"
+      }
+    },
+    {
+      "id": "exact",
+      "name": "exact t",
+      "category": "Core",
+      "unitNumber": 2,
+      "tagline": "Close goal with an exact term",
+      "description": "Closes the current goal immediately when term `t` has the exact type requested after `⊢`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "P"
+      },
+      "code": "exact hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "apply",
+      "name": "apply h",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Reason backward from the goal",
+      "description": "Given `h : P → Q` and goal `⊢ Q`, matches the conclusion `Q` and replaces the goal with its premise `⊢ P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "Q"
+      },
+      "code": "apply hpq",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "P"
+      }
+    },
+    {
+      "id": "have",
+      "name": "have h : T := p",
+      "category": "Logic",
+      "unitNumber": 2,
+      "tagline": "Add a forward intermediate fact",
+      "description": "Introduces a new derived hypothesis `h : T` into your local context without changing the goal.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          }
+        ],
+        "goal": "R"
+      },
+      "code": "have hq : Q := hpq hp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          },
+          {
+            "name": "hq",
+            "type": "Q",
+            "highlight": true
+          }
+        ],
+        "goal": "R"
+      }
+    },
+    {
+      "id": "constructor",
+      "name": "constructor",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Split ∧ or ↔ goals into parts",
+      "description": "Splits `⊢ P ∧ Q` into subgoals `⊢ P` and `⊢ Q`, or splits `⊢ P ↔ Q` into `⊢ P → Q` and `⊢ Q → P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P ∧ Q"
+      },
+      "code": "constructor",
+      "after": {
+        "caseLabel": "2 subgoals",
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P   (then ⊢ Q)"
+      }
+    },
+    {
+      "id": "left-right",
+      "name": "left / right",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Choose a side of ⊢ P ∨ Q",
+      "description": "`left` turns `⊢ P ∨ Q` into `⊢ P`; `right` turns it into `⊢ Q`. Equivalent to `apply Or.inl` / `apply Or.inr`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P ∨ Q"
+      },
+      "code": "right",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "Q"
+      }
+    },
+    {
+      "id": "cases",
+      "name": "cases h with",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Case-split a hypothesis",
+      "description": "Splits an inductive hypothesis like `P ∨ Q`, `P ∧ Q`, `∃ x, P x`, or `Bool` into one branch per constructor.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "h",
+            "type": "P ∨ Q"
+          }
+        ],
+        "goal": "Q ∨ P"
+      },
+      "code": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "h",
+            "type": "P ∨ Q"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "contradiction",
+      "name": "contradiction",
+      "category": "Logic",
+      "unitNumber": 3,
+      "tagline": "Close goal from clashing hypotheses",
+      "description": "Closes any goal immediately if the context contains `False`, or both `hp : P` and `hnp : ¬ P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hnp",
+            "type": "¬ P"
+          }
+        ],
+        "goal": "Q"
+      },
+      "code": "contradiction",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hnp",
+            "type": "¬ P"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "rw",
+      "name": "rw [h] / rw [← h]",
+      "category": "Equality",
+      "unitNumber": 4,
+      "tagline": "Substitute equalities or ↔ in the goal",
+      "description": "`rw [h]` replaces the left side of `h : a = b` with `b`. Prefix with `←` to rewrite right-to-left (`b` → `a`). Automatically closes reflexive goals.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "a = c"
+      },
+      "code": "rw [h1]",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "b = c"
+      }
+    },
+    {
+      "id": "simp",
+      "name": "simp / simp [h]",
+      "category": "Automation",
+      "unitNumber": 4,
+      "tagline": "Simplify using @[simp] lemmas",
+      "description": "Runs Lean 4’s confluent rewrite engine using standard simplification lemmas plus any extra hypotheses listed in brackets.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "0 + n + 0 = n"
+      },
+      "code": "simp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "omega",
+      "name": "omega",
+      "category": "Automation",
+      "unitNumber": 4,
+      "tagline": "Solve linear Nat/Int arithmetic",
+      "description": "Built-in decision procedure for linear equalities, inequalities, and divisibility over `Nat` and `Int`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "a < b"
+          }
+        ],
+        "goal": "a + 1 ≤ b"
+      },
+      "code": "omega",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "a < b"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "exists-angle",
+      "name": "⟨w, proof⟩",
+      "category": "Quantifiers",
+      "unitNumber": 5,
+      "tagline": "Anonymous constructor for ∧, ↔, ∃",
+      "description": "Constructs pairs (`P ∧ Q`), bi-implications (`P ↔ Q`), and existentials (`∃ x, P x`) concisely.",
+      "before": {
+        "hypotheses": [],
+        "goal": "∃ n : Nat, n + 3 = 7"
+      },
+      "code": "exact ⟨4, rfl⟩",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "induction",
+      "name": "induction n with",
+      "category": "Quantifiers",
+      "unitNumber": 5,
+      "tagline": "Prove properties for all Nat",
+      "description": "Splits a goal on `n : Nat` into `| zero =>` (base case) and `| succ n ih =>` (inductive step with hypothesis `ih`).",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "0 + n = n"
+      },
+      "code": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "unicode-symbols",
+      "name": "→  ∧  ∨  ¬  ↔  ∀  ∃  ⊢",
+      "category": "Symbols",
+      "unitNumber": 1,
+      "tagline": "Quick Lean 4 Unicode cheat sheet",
+      "description": "In desktop editors, type `\\to` (→), `\\and` (∧), `\\or` (∨), `\\not` (¬), `\\iff` (↔), `\\forall` (∀), `\\exists` (∃), and `\\<` `\\>` (⟨⟩). In LeanGo, just tap!",
+      "code": "-- \\to  \\and  \\or  \\not  \\iff  \\forall  \\exists  \\<-"
+    },
+    {
+      "id": "ring",
+      "name": "ring",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Prove commutative ring & polynomial identities",
+      "description": "Normalizes polynomial expressions in any commutative ring or semiring (`ℕ`, `ℤ`, `ℚ`, `ℝ`, `ℂ`) without using local hypotheses.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "ℝ"
+          }
+        ],
+        "goal": "(a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2"
+      },
+      "code": "ring",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "ℝ"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "norm_num",
+      "name": "norm_num",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Evaluate concrete numeric expressions & primes",
+      "description": "Proves concrete equalities, inequalities, fractions, powers, and `Nat.Prime` facts over `ℕ`, `ℤ`, `ℚ`, and `ℝ`.",
+      "before": {
+        "hypotheses": [],
+        "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+      },
+      "code": "norm_num",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "linarith",
+      "name": "linarith",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Solve linear inequalities over ℝ, ℚ, ℤ",
+      "description": "Searches for a linear combination of local hypotheses that proves an inequality goal or derives a contradiction.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "h1",
+            "type": "x ≤ y"
+          },
+          {
+            "name": "h2",
+            "type": "y < z"
+          }
+        ],
+        "goal": "2 * x < 2 * z"
+      },
+      "code": "linarith",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "nlinarith",
+      "name": "nlinarith [hints]",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Non-linear inequality solver with witnesses",
+      "description": "Extends `linarith` with products of hypotheses and explicit non-negativity witnesses such as `sq_nonneg (x - y)`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "x y",
+            "type": "ℝ"
+          }
+        ],
+        "goal": "2 * x * y ≤ x ^ 2 + y ^ 2"
+      },
+      "code": "nlinarith [sq_nonneg (x - y)]",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "positivity",
+      "name": "positivity",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Prove 0 ≤ e, 0 < e, or e ≠ 0 structurally",
+      "description": "Recursively inspects sums, products, even powers, `abs`, and `Real.exp` to certify positivity or non-negativity.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "x",
+            "type": "ℝ"
+          }
+        ],
+        "goal": "0 < x ^ 2 + 1"
+      },
+      "code": "positivity",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "field_simp",
+      "name": "field_simp",
+      "category": "Mathlib",
+      "unitNumber": 6,
+      "tagline": "Clear nonzero denominators in a field",
+      "description": "Eliminates division in fields (`ℚ`, `ℝ`, `ℂ`) using nonzero hypotheses in context; commonly paired with `ring`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "x",
+            "type": "ℝ"
+          },
+          {
+            "name": "hx",
+            "type": "x ≠ 0"
+          }
+        ],
+        "goal": "(x + 1) / x = 1 + 1 / x"
+      },
+      "code": "field_simp; ring",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "ext",
+      "name": "ext x",
+      "category": "Mathlib",
+      "unitNumber": 7,
+      "tagline": "Prove sets, functions, or structures equal pointwise",
+      "description": "Applies `@[ext]` extensionality lemmas (e.g., `Set.ext`, `funext`) to break equality into pointwise components.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "A B",
+            "type": "Set α"
+          }
+        ],
+        "goal": "A ∩ B = B ∩ A"
+      },
+      "code": "ext x",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "A B",
+            "type": "Set α"
+          },
+          {
+            "name": "x",
+            "type": "α",
+            "highlight": true
+          }
+        ],
+        "goal": "x ∈ A ∩ B ↔ x ∈ B ∩ A"
+      }
+    },
+    {
+      "id": "aesop",
+      "name": "aesop",
+      "category": "Mathlib",
+      "unitNumber": 7,
+      "tagline": "Extensible automated proof search",
+      "description": "Mathlib's general-purpose best-first proof search tactic for logic, sets, and structural subgoals.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "A B",
+            "type": "Set α"
+          }
+        ],
+        "goal": "A ∩ B ⊆ B"
+      },
+      "code": "aesop",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    }
+  ]
+}

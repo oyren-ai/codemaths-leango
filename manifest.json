@@ -1,0 +1,78 @@
+{
+  "$schema": "./schemas/manifest.schema.json",
+  "schemaVersion": 1,
+  "contentVersion": "1.1.0",
+  "name": "codemaths-leango",
+  "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Foundations and Mathlib 4.",
+  "tracks": [
+    {
+      "id": "lean-foundations",
+      "title": "Lean 4 Foundations",
+      "field": "Logic & Type Theory",
+      "badge": "Core Lean 4",
+      "accentColor": "#7624f4",
+      "description": "Zero-typing journey from basic types and rfl through propositional logic, rewriting, quantifiers, and induction.",
+      "entryUnitIds": ["unit-1"]
+    },
+    {
+      "id": "mathlib-essentials",
+      "title": "Mathlib 4 Tutorial",
+      "field": "Algebra, Number Theory & Analysis",
+      "badge": "Mathlib 4",
+      "accentColor": "#0ea5e9",
+      "description": "Step into real mathematics with Mathlib 4: polynomial algebra (ring), linear inequalities (linarith, positivity), primes, and ε-δ limits (Filter.Tendsto).",
+      "requiresTracks": ["lean-foundations"],
+      "entryUnitIds": ["unit-6"]
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "unit-1",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-01-types-rfl.json",
+        "requires": []
+      },
+      {
+        "id": "unit-2",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-02-propositional-logic.json",
+        "requires": ["unit-1"]
+      },
+      {
+        "id": "unit-3",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-03-connectives.json",
+        "requires": ["unit-2"]
+      },
+      {
+        "id": "unit-4",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-04-equality-automation.json",
+        "requires": ["unit-3"]
+      },
+      {
+        "id": "unit-5",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-05-quantifiers-induction.json",
+        "requires": ["unit-4"]
+      },
+      {
+        "id": "unit-6",
+        "trackId": "mathlib-essentials",
+        "file": "tracks/mathlib-essentials/unit-06-mathlib-algebra.json",
+        "requires": ["unit-4"]
+      },
+      {
+        "id": "unit-7",
+        "trackId": "mathlib-essentials",
+        "file": "tracks/mathlib-essentials/unit-07-mathlib-analysis-nt.json",
+        "requires": ["unit-5", "unit-6"]
+      }
+    ]
+  },
+  "tacticFiles": [
+    "tactics/core-tactics.json",
+    "tactics/mathlib-tactics.json"
+  ]
+}
