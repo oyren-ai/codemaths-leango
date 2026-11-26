@@ -5,40 +5,651 @@
     "field": "Logic & Type Theory",
     "badge": "Core Lean 4",
     "accentColor": "#7624f4",
-    "description": "Zero-typing journey from basic types and rfl through propositional logic, rewriting, quantifiers, and induction.",
+    "description": "Start from familiar undergraduate math and logic (no coding background needed) and build up through types, proofs, rewriting, quantifiers, and induction.",
     "entryUnitIds": [
-      "unit-1"
+      "unit-0"
     ]
   },
   "units": [
     {
-      "id": "unit-1",
+      "id": "unit-0",
       "number": 1,
-      "title": "Types, Terms & rfl",
-      "description": "Every value has a type, every proof is a term, and identical sides vanish with rfl.",
+      "title": "Welcome to Lean 4",
+      "description": "New to programming or Lean? Translate familiar 1st-year math and logic notation into Lean 4 before proving anything.",
+      "accentColor": "#6366f1",
+      "intro": {
+        "overview": "Lean 4 is a proof assistant: a strict mathematical referee that checks every step of a proof for logical gaps. You do not need any programming background. If you have seen sets (x ∈ ℕ), functions (f : A → B), and logical symbols (→, ∧, ∨, ∀, ∃) in a 1st- or 2nd-year math course, you already know almost all the ideas — Lean just writes them with a small, consistent grammar.",
+        "mathToLean": [
+          {
+            "math": "x ∈ ℕ",
+            "lean": "x : Nat",
+            "note": "A colon `:` means \"has type\" (think \"belongs to\")"
+          },
+          {
+            "math": "P is a statement",
+            "lean": "P : Prop",
+            "note": "`Prop` is the collection of mathematical propositions"
+          },
+          {
+            "math": "h is a proof of P",
+            "lean": "h : P",
+            "note": "Assumptions get names (`h`, `hp`, `h1`) so you can cite them"
+          },
+          {
+            "math": "x ≜ 7 (defined as)",
+            "lean": "def x : Nat := 7",
+            "note": "`:=` introduces a definition or proof; `=` is an equality claim"
+          },
+          {
+            "math": "f(x) and f(g(x))",
+            "lean": "f x and f (g x)",
+            "note": "Spaces apply functions — parentheses only group compound inputs"
+          },
+          {
+            "math": "What remains to prove",
+            "lean": "⊢ Q",
+            "note": "The turnstile `⊢` separates what you know from your goal"
+          }
+        ],
+        "watchOut": [
+          "Do not confuse `:=` with `=`. Write `:=` when defining something or starting a proof (`:= by`), and `=` inside a mathematical claim (`2 + 2 = 4`).",
+          "Lean distinguishes `Prop` (a logical statement like `2 + 2 = 4`, which you prove) from `Bool` (a yes/no data value `true` or `false`, like a switch).",
+          "Function arguments use spaces, not parentheses: `f x` means f(x), and `f x + 1` means f(x) + 1 (not f(x + 1))."
+        ]
+      },
+      "guidebook": [
+        {
+          "tactic": "x : T",
+          "mathMeaning": "x ∈ T  (or: x is a proof of T)",
+          "summary": "Every object and every assumption in Lean carries a `: Type` tag. When `T` is a collection of objects like `Nat`, `n : Nat` means \"n is a natural number\". When `T` is a proposition `P : Prop`, `hp : P` means \"hp is a proof (or assumption) that P holds\".",
+          "whenToUse": "Read every colon `:` as \"is an element of\" for data, or \"is a proof of\" for propositions.",
+          "example": "-- Data: n is a natural number\n(n : Nat)\n-- Assumption: h is a proof that n = 5\n(h : n = 5)"
+        },
+        {
+          "tactic": "theorem name (assumptions) : Goal := by",
+          "mathMeaning": "Theorem. Suppose (assumptions). Then Goal. Proof: ...",
+          "summary": "A theorem header lists its name, any variables and hypotheses in parentheses, a final colon `:` followed by the claim to prove, and `:= by` to begin the step-by-step proof.",
+          "whenToUse": "Read left to right: name → given variables & hypotheses → `:` claim → `:= by` proof steps.",
+          "example": "theorem add_one_eq (n : Nat) (h : n = 3) : n + 1 = 4 := by\n  rw [h]"
+        },
+        {
+          "tactic": "The Infoview (⊢)",
+          "mathMeaning": "Blackboard scratchpad: Known facts above, target below",
+          "summary": "As you write a proof, Lean shows a live scratchpad called the **Infoview**. Lines above `⊢` list your current variables and hypotheses; the expression right after `⊢` is the goal you still need to prove. When the Infoview says `No goals`, your proof is complete (Q.E.D. ∎).",
+          "whenToUse": "Always look at the Infoview before choosing your next move — it tells you exactly what you know and what remains.",
+          "example": "-- Infoview before proving P → P:\n-- P : Prop\n-- hp : P\n-- ⊢ P\nexact hp   -- Goal becomes: No goals (Q.E.D.)"
+        },
+        {
+          "tactic": "Tactics vs. sorry",
+          "mathMeaning": "Logical proof moves vs. an unfinished gap",
+          "summary": "After `:= by`, each line is a **tactic** — a single logical step such as assuming a hypothesis (`intro`), citing a known fact (`exact`), or checking both sides compute to the same value (`rfl`). Writing `sorry` temporarily skips a goal, leaving a warning until you fill it in.",
+          "whenToUse": "Use tactics one line at a time to shrink the goal after `⊢` until `No goals` remains.",
+          "example": "theorem one_plus_one : 1 + 1 = 2 := by\n  rfl   -- replaces `sorry` with a verified proof"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u0-l1",
+          "unitId": "unit-0",
+          "order": 1,
+          "title": "Reading Lean Like Math",
+          "subtitle": "Colons :, :=, Prop & hypotheses",
+          "icon": "compass-outline",
+          "xpReward": 20,
+          "tacticsIntroduced": [
+            ":",
+            ":=",
+            "Prop",
+            "h : P"
+          ],
+          "exercises": [
+            {
+              "id": "u0-l1-e1",
+              "kind": "match_pairs",
+              "prompt": "Translate familiar math notation into Lean 4",
+              "subtitle": "Lean uses `:` for membership/proofs and `:=` for definitions.",
+              "hint": "Pair `x ∈ ℕ` with `x : Nat`, and \"defined as\" (`≜`) with `:=`.",
+              "explanation": "Almost every symbol in Lean 4 corresponds directly to standard math: `:` means \"has type / is a proof of\", `Prop` is the universe of statements, and `:=` introduces a definition.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "x ∈ ℕ",
+                  "right": "x : Nat"
+                },
+                {
+                  "id": "p2",
+                  "left": "P is a proposition",
+                  "right": "P : Prop"
+                },
+                {
+                  "id": "p3",
+                  "left": "h is a proof of P",
+                  "right": "h : P"
+                },
+                {
+                  "id": "p4",
+                  "left": "is defined as (≜)",
+                  "right": ":="
+                }
+              ]
+            },
+            {
+              "id": "u0-l1-e2",
+              "kind": "fill_sorry",
+              "prompt": "Choose `:` vs `:=` vs `=` in a mathematical definition",
+              "subtitle": "In Lean, `:` gives the type, `:=` gives the definition, and `=` states an equality.",
+              "hint": "Use `:` between `n` and `Nat`, then `:=` before the value `10`.",
+              "explanation": "`def n : Nat := 10` reads: \"define n ∈ ℕ to be 10\". Reserve `=` for equality statements like `n = 10`.",
+              "codeTemplate": "def n ___0___ Nat ___1___ 10",
+              "answers": [
+                ":",
+                ":="
+              ],
+              "choices": [
+                ":",
+                ":=",
+                "=",
+                "→",
+                "⊢"
+              ]
+            },
+            {
+              "id": "u0-l1-e3",
+              "kind": "assemble",
+              "prompt": "Write the hypothesis \"h is a proof that n = 5\"",
+              "subtitle": "Just like labeling an equation (1) on paper, Lean labels assumptions with a name and a colon.",
+              "hint": "Put the assumption's name `h`, then `:`, then the statement `n = 5`.",
+              "explanation": "`h : n = 5` tells Lean: \"we have an assumption named `h` stating that `n = 5`.\"",
+              "answerTokens": [
+                "h",
+                ":",
+                "n",
+                "=",
+                "5"
+              ],
+              "distractors": [
+                ":=",
+                "Nat",
+                "Prop",
+                "by"
+              ]
+            },
+            {
+              "id": "u0-l1-e4",
+              "kind": "match_pairs",
+              "prompt": "Tell mathematical statements (`Prop`) apart from data (`Nat`, `Bool`)",
+              "subtitle": "A `Prop` is a claim you prove; `Nat` and `Bool` are ordinary values.",
+              "hint": "`2 + 2 = 4` is a mathematical claim (`Prop`), whereas `true` is a yes/no value (`Bool`).",
+              "explanation": "Math students often mix up `Prop` and `Bool`: `Prop` holds theorems and logical statements (like `∀ n, n + 0 = n`), while `Bool` only holds the two values `true` and `false`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "2 + 2 = 4",
+                  "right": "Prop (a claim to prove)"
+                },
+                {
+                  "id": "p2",
+                  "left": "true",
+                  "right": "Bool (yes/no data value)"
+                },
+                {
+                  "id": "p3",
+                  "left": "7",
+                  "right": "Nat (0, 1, 2, ...)"
+                },
+                {
+                  "id": "p4",
+                  "left": "P → Q",
+                  "right": "Prop (if P then Q)"
+                }
+              ]
+            },
+            {
+              "id": "u0-l1-e5",
+              "kind": "fill_sorry",
+              "prompt": "Distinguish a proposition `P` from a proof `hp` of `P`",
+              "subtitle": "First declare that `P` is a statement (`Prop`), then assume a proof `hp` of `P`.",
+              "hint": "`P` has type `Prop`; `hp` has type `P`.",
+              "explanation": "In `(P : Prop) (hp : P)`, the first parenthesis says \"Let P be a proposition\" and the second says \"Assume P holds (calling that assumption `hp`).\"",
+              "codeTemplate": "theorem keep (P : ___0___) (hp : ___1___) : P := by\n  exact hp",
+              "answers": [
+                "Prop",
+                "P"
+              ],
+              "choices": [
+                "Prop",
+                "P",
+                "Nat",
+                "Bool",
+                "hp"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u0-l2",
+          "unitId": "unit-0",
+          "order": 2,
+          "title": "Anatomy of a Theorem",
+          "subtitle": "Assumptions, goals & function spacing",
+          "icon": "document-text-outline",
+          "xpReward": 20,
+          "tacticsIntroduced": [
+            "theorem",
+            "f x",
+            "→"
+          ],
+          "exercises": [
+            {
+              "id": "u0-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each part of `theorem demo (hp : P) : P := by`",
+              "subtitle": "Read a Lean theorem exactly like a blackboard theorem statement.",
+              "hint": "Parentheses list given assumptions; the final `:` states the conclusion; `:= by` starts the proof.",
+              "explanation": "Every Lean theorem has the same 4-part skeleton: keyword + name, assumptions in `(...)`, `: Conclusion`, and `:= by` followed by proof steps.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "theorem demo",
+                  "right": "Names the theorem"
+                },
+                {
+                  "id": "p2",
+                  "left": "(hp : P)",
+                  "right": "Given assumption"
+                },
+                {
+                  "id": "p3",
+                  "left": ": P",
+                  "right": "Statement to prove"
+                },
+                {
+                  "id": "p4",
+                  "left": ":= by",
+                  "right": "Start step-by-step proof"
+                }
+              ]
+            },
+            {
+              "id": "u0-l2-e2",
+              "kind": "assemble",
+              "prompt": "State: \"For any natural number n, n = n\"",
+              "subtitle": "Variables placed in `(n : Nat)` before `:` act as \"Let n ∈ ℕ be arbitrary\".",
+              "hint": "Start with `theorem same`, then `(n : Nat)`, then `:`, then `n = n`.",
+              "explanation": "`theorem same (n : Nat) : n = n` reads: \"Theorem (`same`): Let n ∈ ℕ. Then n = n.\"",
+              "answerTokens": [
+                "theorem",
+                "same",
+                "(n : Nat)",
+                ":",
+                "n = n"
+              ],
+              "distractors": [
+                "def",
+                ":=",
+                "Prop",
+                "Bool"
+              ]
+            },
+            {
+              "id": "u0-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Translate: \"Given n ∈ ℕ with n > 0, prove n ≥ 1\"",
+              "subtitle": "Fill in the type of `n` and the keyword that opens the proof.",
+              "hint": "`n` is a natural number (`Nat`), and `:= by` enters the proof.",
+              "explanation": "Multiple hypotheses simply sit side by side in parentheses: `(n : Nat) (h : n > 0)` means \"Suppose n ∈ ℕ and n > 0.\"",
+              "codeTemplate": "theorem pos_ge_one (n : ___0___) (h : n > 0) : n ≥ 1 := ___1___\n  omega",
+              "answers": [
+                "Nat",
+                "by"
+              ],
+              "choices": [
+                "Nat",
+                "by",
+                "Prop",
+                "def",
+                "rfl"
+              ]
+            },
+            {
+              "id": "u0-l2-e4",
+              "kind": "match_pairs",
+              "prompt": "Match textbook function notation with Lean 4 notation",
+              "subtitle": "Lean writes `f x` with a space instead of `f(x)`.",
+              "hint": "Only use parentheses in Lean to group a compound argument like `(g x)`.",
+              "explanation": "Writing `f x` instead of `f(x)` avoids cluttering multi-argument expressions. Parentheses only group subexpressions, so `f (g x)` means f(g(x)).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "f(x)",
+                  "right": "f x"
+                },
+                {
+                  "id": "p2",
+                  "left": "f(g(x))",
+                  "right": "f (g x)"
+                },
+                {
+                  "id": "p3",
+                  "left": "f : ℕ → ℕ",
+                  "right": "f : Nat → Nat"
+                },
+                {
+                  "id": "p4",
+                  "left": "x ↦ x + 1",
+                  "right": "fun x => x + 1"
+                }
+              ]
+            },
+            {
+              "id": "u0-l2-e5",
+              "kind": "predict_goal",
+              "prompt": "At the start of this proof, what appears after `⊢` in the Infoview?",
+              "subtitle": "Everything in `(...)` sits above `⊢`; the claim after `:` sits after `⊢`.",
+              "hint": "Look at the statement between the final `:` and `:= by`.",
+              "explanation": "When `by` begins, Lean puts every declared variable and assumption (`n : Nat`, `h : n = 3`) above `⊢`, and places the theorem's claim (`n + 1 = 4`) right after `⊢`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 3"
+                  }
+                ],
+                "goal": "n + 1 = 4"
+              },
+              "appliedTactic": "-- right after `:= by`",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 3"
+                    }
+                  ],
+                  "goal": "n + 1 = 4"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n = 3"
+                },
+                {
+                  "hypotheses": [],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u0-l3",
+          "unitId": "unit-0",
+          "order": 3,
+          "title": "The Infoview & Tactics",
+          "subtitle": "Reading ⊢, making moves & Q.E.D.",
+          "icon": "eye-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "⊢",
+            "exact",
+            "rfl",
+            "sorry"
+          ],
+          "exercises": [
+            {
+              "id": "u0-l3-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each proof-assistant term with its plain-English meaning",
+              "subtitle": "These four concepts appear in every single Lean 4 proof.",
+              "hint": "`⊢` is the classical logic turnstile marking the goal you want to derive.",
+              "explanation": "Think of the Infoview as a live blackboard: known hypotheses sit above `⊢`, your remaining target sits after `⊢`, and `No goals` means Q.E.D.!",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "⊢ Q",
+                  "right": "Current goal to prove"
+                },
+                {
+                  "id": "p2",
+                  "left": "Lines above ⊢",
+                  "right": "Your variables & assumptions"
+                },
+                {
+                  "id": "p3",
+                  "left": "No goals",
+                  "right": "Proof finished (Q.E.D. ∎)"
+                },
+                {
+                  "id": "p4",
+                  "left": "sorry",
+                  "right": "Temporary gap (unproven)"
+                }
+              ]
+            },
+            {
+              "id": "u0-l3-e2",
+              "kind": "tactic_step",
+              "prompt": "Close your first proof using an assumption you already have",
+              "subtitle": "In the Infoview below, `hp : P` is above `⊢` and the goal is `⊢ P`.",
+              "theoremSignature": "theorem already_known (P : Prop) (hp : P) : P := by",
+              "hint": "`exact hp` tells Lean: \"the goal is proved directly by our assumption `hp`.\"",
+              "explanation": "Whenever a hypothesis above `⊢` matches the goal after `⊢` word-for-word, `exact <name>` finishes the proof immediately.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "P"
+                  },
+                  "prompt": "You already assumed `hp : P`. Pick the move that closes `⊢ P`:",
+                  "options": [
+                    {
+                      "code": "exact hp",
+                      "note": "Cite assumption hp directly"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Only for equalities like a = a"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Skips the proof without verifying it"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "P",
+                        "type": "Prop"
+                      },
+                      {
+                        "name": "hp",
+                        "type": "P"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u0-l3-e3",
+              "kind": "predict_goal",
+              "prompt": "What does the Infoview show after `rfl` checks `1 + 1 = 2`?",
+              "subtitle": "Both sides evaluate to 2, so reflexivity closes the goal.",
+              "hint": "When no goals remain, Lean displays `No goals`.",
+              "explanation": "`rfl` (short for reflexivity of equality) verifies that both sides of `=` simplify to the exact same expression, leaving `No goals`.",
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "1 + 1 = 2"
+              },
+              "appliedTactic": "rfl",
+              "options": [
+                {
+                  "hypotheses": [],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [],
+                  "goal": "2 = 2"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "h",
+                      "type": "1 + 1 = 2",
+                      "highlight": true
+                    }
+                  ],
+                  "goal": "1 + 1 = 2"
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u0-l3-e4",
+              "kind": "order_lines",
+              "prompt": "Translate: \"Suppose P holds. Then P holds by assumption.\"",
+              "subtitle": "In Lean, \"Suppose P holds\" is `intro hp` and \"by assumption\" is `exact hp`.",
+              "theoremSignature": "theorem if_P_then_P (P : Prop) : P → P := by",
+              "hint": "First assume `P` with `intro hp`, then cite `hp` with `exact hp`.",
+              "explanation": "Notice how naturally a 2-sentence math proof becomes a 2-line Lean proof: `intro hp` (\"Suppose P\") followed by `exact hp` (\"Then P\").",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "intro hp",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "exact hp",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u0-l3-e5",
+              "kind": "fill_sorry",
+              "prompt": "Pick `rfl` for a reflexive equality and `exact` for a given hypothesis",
+              "subtitle": "Two proofs, two different reasons they are true.",
+              "hint": "`3 + 2 = 5` is true by computation (`rfl`); `Q` is true because we assumed `hq : Q` (`exact hq`).",
+              "explanation": "You are ready for the full curriculum! Remember: tap **Guide** anytime inside a lesson if a symbol or tactic looks unfamiliar.",
+              "codeTemplate": "theorem arith_check : 3 + 2 = 5 := by ___0___\ntheorem hyp_check (Q : Prop) (hq : Q) : Q := by ___1___ hq",
+              "answers": [
+                "rfl",
+                "exact"
+              ],
+              "choices": [
+                "rfl",
+                "exact",
+                "intro",
+                "sorry"
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "lean-foundations",
+      "requires": []
+    },
+    {
+      "id": "unit-1",
+      "number": 2,
+      "title": "Types, Functions & rfl",
+      "description": "Write mathematical objects and functions in Lean 4, and prove equalities that hold by definition with rfl.",
       "accentColor": "#7624f4",
+      "intro": {
+        "overview": "In undergraduate math, you introduce an object by stating which set it lives in (let n ∈ ℕ, or let f : ℕ → ℕ be x ↦ x + 1). In Lean 4, types play the role of sets. Every expression has a single, definite type, and two expressions that compute to the exact same value are declared equal by reflexivity (`rfl`).",
+        "mathToLean": [
+          {
+            "math": "Define x ∈ ℕ by x ≜ 7",
+            "lean": "def x : Nat := 7"
+          },
+          {
+            "math": "Map x ↦ x + 1",
+            "lean": "fun x => x + 1",
+            "note": "Called a lambda expression in Lean"
+          },
+          {
+            "math": "Two-variable function f(a, b)",
+            "lean": "f : A → B → C",
+            "note": "Takes `a` first, then `b` (applied as `f a b`)"
+          },
+          {
+            "math": "Composition (f ∘ g)(x) = f(g(x))",
+            "lean": "f (g x)"
+          },
+          {
+            "math": "True by definition / computation",
+            "lean": ":= by rfl"
+          }
+        ],
+        "watchOut": [
+          "Arrow `→` belongs in types (`Nat → Nat`, meaning a function from ℕ to ℕ), while fat arrow `=>` belongs inside function formulas (`fun n => n + 1`, meaning n ↦ n + 1).",
+          "Because addition on `Nat` is defined recursively on its second argument, `n + 0 = n` holds by definition (`rfl`), whereas `0 + n = n` requires induction (Unit 6) or `simp` (Unit 5).",
+          "On `Nat` (natural numbers 0, 1, 2, ...), there are no negative numbers — subtraction truncates at 0 (so `2 - 5 = 0`). Use `Int` (ℤ) when you need negatives."
+        ]
+      },
       "guidebook": [
         {
           "tactic": "def name : Type := value",
-          "summary": "Defines a typed constant or function in Lean 4.",
-          "example": "def answer : Nat := 42"
+          "mathMeaning": "Define name ∈ Type by name ≜ value",
+          "summary": "Introduces a named mathematical object or function together with its type. You can check the type of any expression with `#check expr`.",
+          "whenToUse": "Use `def` for data and functions (numbers, sets, formulas); use `theorem` for proofs of propositions (`Prop`).",
+          "example": "def answer : Nat := 42\ndef double (n : Nat) : Nat := n + n\n#check double   -- Nat → Nat"
         },
         {
           "tactic": "fun x => expr",
-          "summary": "Creates an anonymous function (lambda) mapping x to expr.",
-          "example": "def addOne : Nat → Nat := fun n => n + 1"
+          "mathMeaning": "The function x ↦ expr",
+          "summary": "Writes a function directly by formula (what computer scientists call a lambda). For two inputs, write `fun a b => expr`, corresponding to `(a, b) ↦ expr` with type `A → B → C`.",
+          "whenToUse": "Use `fun x => ...` whenever you want to write a map inline without naming it first.",
+          "example": "def addOne : Nat → Nat := fun n => n + 1\ndef first (A B : Type) : A → B → A := fun a b => a"
         },
         {
           "tactic": ":= by rfl",
-          "summary": "Enters tactic mode and closes any equality whose sides compute to the same value.",
-          "example": "theorem four : 2 + 2 = 4 := by rfl"
+          "mathMeaning": "Equal by reflexivity / direct calculation",
+          "summary": "Enters tactic mode (`:= by`) and closes any equality `a = b` whose two sides simplify by definition to the exact same expression.",
+          "whenToUse": "Reach for `rfl` on concrete arithmetic (`2 + 2 = 4`), `x = x`, or definitional identities like `n + 0 = n`.",
+          "example": "theorem four : 2 + 2 = 4 := by rfl\ntheorem add_zero_def (n : Nat) : n + 0 = n := by rfl"
         }
       ],
       "lessons": [
         {
           "id": "u1-l1",
           "unitId": "unit-1",
-          "order": 1,
+          "order": 4,
           "title": "Values & Types",
           "subtitle": "Nat, Bool, String & def",
           "icon": "cube-outline",
@@ -54,9 +665,9 @@
               "id": "u1-l1-e1",
               "kind": "match_pairs",
               "prompt": "Match each Lean 4 value with its type",
-              "subtitle": "Tap a left tile, then its matching right tile.",
-              "hint": "Numbers without negatives are Nat; true/false are Bool.",
-              "explanation": "Lean 4 is statically typed: 42 has type Nat, true has type Bool, and arrows (→) denote functions.",
+              "subtitle": "Think of a type like a set in math: every object belongs to one.",
+              "hint": "Non-negative whole numbers belong to `Nat` (ℕ); `true`/`false` belong to `Bool`.",
+              "explanation": "Every expression in Lean has a definite type: `42` belongs to `Nat` (ℕ), `true` belongs to `Bool`, text in quotes belongs to `String`, and `→` denotes a function type.",
               "pairs": [
                 {
                   "id": "p1",
@@ -162,9 +773,9 @@
         {
           "id": "u1-l2",
           "unitId": "unit-1",
-          "order": 2,
-          "title": "Functions & Lambdas",
-          "subtitle": "Arrows → and fun x =>",
+          "order": 5,
+          "title": "Functions & Maps (fun)",
+          "subtitle": "Arrows → and x ↦ expr as fun x =>",
           "icon": "git-branch-outline",
           "xpReward": 25,
           "tacticsIntroduced": [
@@ -176,8 +787,8 @@
               "id": "u1-l2-e1",
               "kind": "match_pairs",
               "prompt": "Match each Lean 4 function construct",
-              "hint": "Lean uses `fun x => ...` for lambdas and spaces (not parentheses) for application.",
-              "explanation": "Functions in Lean 4 are curried by default and applied with whitespace: `f x`.",
+              "hint": "Lean writes `x ↦ ...` as `fun x => ...` and `f(x)` as `f x` with a space.",
+              "explanation": "In Lean 4, a 2-input function `Nat → Nat → Nat` takes its arguments one at a time (e.g. `f a b`), and `fun x => x` writes the identity map x ↦ x.",
               "pairs": [
                 {
                   "id": "p1",
@@ -187,27 +798,27 @@
                 {
                   "id": "p2",
                   "left": "fun x => x",
-                  "right": "Identity lambda"
+                  "right": "Identity map (x ↦ x)"
                 },
                 {
                   "id": "p3",
                   "left": "f x",
-                  "right": "Apply f to x"
+                  "right": "Apply f to x, i.e. f(x)"
                 },
                 {
                   "id": "p4",
                   "left": "Nat → Nat → Nat",
-                  "right": "Curried 2-arg function"
+                  "right": "2-input function on ℕ"
                 }
               ]
             },
             {
               "id": "u1-l2-e2",
               "kind": "assemble",
-              "prompt": "Build the identity function on Nat",
+              "prompt": "Build the identity map x ↦ x on Nat",
               "prefix": "def idNat : Nat → Nat :=",
-              "hint": "A lambda starts with `fun`, names its input, uses `=>`, and returns the output.",
-              "explanation": "`fun x => x` takes any `x` and returns `x` unchanged.",
+              "hint": "Start with `fun`, name the input `x`, write `=>`, and return `x`.",
+              "explanation": "`fun x => x` is Lean's way of writing the map x ↦ x (called a lambda expression).",
               "answerTokens": [
                 "fun",
                 "x",
@@ -285,7 +896,7 @@
         {
           "id": "u1-l3",
           "unitId": "unit-1",
-          "order": 3,
+          "order": 6,
           "title": "Reflexivity & rfl",
           "subtitle": "Your first Lean 4 proofs",
           "icon": "sparkles-outline",
@@ -429,7 +1040,7 @@
             {
               "id": "u1-l3-e5",
               "kind": "match_pairs",
-              "prompt": "Review Unit 1 proof keywords",
+              "prompt": "Review core proof keywords",
               "hint": "`Prop` is the universe of true/false mathematical statements.",
               "explanation": "You now know the core building blocks of Lean 4 declarations and reflexivity proofs.",
               "pairs": [
@@ -459,41 +1070,86 @@
         }
       ],
       "trackId": "lean-foundations",
-      "requires": []
+      "requires": [
+        "unit-0"
+      ]
     },
     {
       "id": "unit-2",
-      "number": 2,
+      "number": 3,
       "title": "Propositional Logic",
-      "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications.",
+      "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications backward (apply) or forward (have).",
       "accentColor": "#0284c7",
+      "intro": {
+        "overview": "In Lean, proving an implication `P → Q` works just like on paper: assume `P` (with `intro hp`) and derive `Q`. Under the hood (the Curry–Howard correspondence), a proof of `P → Q` is literally a function transforming any proof `hp : P` into a proof of `Q` — which is why applying `hpq : P → Q` to `hp : P` is written `hpq hp`, just like applying a function f to x!",
+        "mathToLean": [
+          {
+            "math": "Suppose P holds.",
+            "lean": "intro hp",
+            "note": "Moves `P` from `⊢ P → Q` into hypotheses as `hp : P`"
+          },
+          {
+            "math": "This is exactly our assumption hp.",
+            "lean": "exact hp",
+            "note": "Closes `⊢ P` when `hp : P` is known"
+          },
+          {
+            "math": "To prove Q, it suffices to prove P.",
+            "lean": "apply hpq",
+            "note": "Backward step using `hpq : P → Q`"
+          },
+          {
+            "math": "Claim: Q holds (by modus ponens).",
+            "lean": "have hq : Q := hpq hp",
+            "note": "Forward step adding `hq : Q` to context"
+          },
+          {
+            "math": "P → (Q → R)",
+            "lean": "P → Q → R",
+            "note": "Arrows group to the right, so `intro hp hq` assumes both"
+          }
+        ],
+        "watchOut": [
+          "Remember the difference between `P` (the statement itself, of type `Prop`) and `hp` (a proof of `P`, of type `P`). You write `exact hp`, never `exact P`!",
+          "`P → Q → R` means `P → (Q → R)` (\"if P and Q, then R\"), NOT `(P → Q) → R`.",
+          "Choose whichever direction feels clearer: `apply` works backward from the goal, while `have` works forward from your hypotheses."
+        ]
+      },
       "guidebook": [
         {
           "tactic": "intro h",
-          "summary": "Turns a goal `⊢ P → Q` into hypothesis `h : P` and new goal `⊢ Q`.",
-          "example": "theorem id (P : Prop) : P → P := by\n  intro hp\n  exact hp"
+          "mathMeaning": "Suppose P holds (let hp be a proof of P).",
+          "summary": "Turns an implication goal `⊢ P → Q` into a new hypothesis `hp : P` above `⊢`, shrinking the remaining goal to `⊢ Q`. Pass multiple names (`intro hp hq`) to peel off several arrows at once.",
+          "whenToUse": "Whenever the goal after `⊢` starts with an arrow `→` (or later, `∀`).",
+          "example": "theorem id (P : Prop) : P → P := by\n  intro hp    -- adds `hp : P`, goal becomes `⊢ P`\n  exact hp"
         },
         {
-          "tactic": "exact h",
-          "summary": "Closes the current goal when term `h` has the exact type of the goal.",
-          "example": "exact hp"
+          "tactic": "exact t",
+          "mathMeaning": "This holds directly by t.",
+          "summary": "Closes the current goal immediately when expression `t` has the exact statement after `⊢`. `t` can be a single assumption (`hp`) or a function application (`hpq hp`).",
+          "whenToUse": "When a hypothesis (or quick combination of hypotheses) already proves the exact goal.",
+          "example": "-- Given hp : P and hpq : P → Q, goal ⊢ Q:\nexact hpq hp"
         },
         {
           "tactic": "apply hpq",
-          "summary": "If `hpq : P → Q` and the goal is `⊢ Q`, reduces the goal backward to `⊢ P`.",
-          "example": "apply hpq\nexact hp"
+          "mathMeaning": "Since P → Q, it suffices to prove P.",
+          "summary": "Works **backward** from the goal: if `hpq : P → Q` and your goal is `⊢ Q`, `apply hpq` replaces the goal with `⊢ P`.",
+          "whenToUse": "When you know an implication (or theorem) whose conclusion matches your current goal.",
+          "example": "-- Given hp : P, hpq : P → Q, goal ⊢ Q:\napply hpq   -- goal changes from ⊢ Q to ⊢ P\nexact hp"
         },
         {
           "tactic": "have hq : Q := ...",
-          "summary": "Adds a new intermediate fact `hq : Q` to the local context (forward reasoning).",
-          "example": "have hq : Q := hpq hp"
+          "mathMeaning": "Claim: Q holds. (Now use Q as a known fact.)",
+          "summary": "Works **forward** from your assumptions: derives an intermediate fact `hq : Q` and adds it above `⊢` without changing the target goal.",
+          "whenToUse": "When you want to mirror a standard textbook proof that builds intermediate lemmas step by step.",
+          "example": "-- Given hp : P, hpq : P → Q, hqr : Q → R, goal ⊢ R:\nhave hq : Q := hpq hp\nexact hqr hq"
         }
       ],
       "lessons": [
         {
           "id": "u2-l1",
           "unitId": "unit-2",
-          "order": 4,
+          "order": 7,
           "title": "intro & exact",
           "subtitle": "Reading the ⊢ Infoview",
           "icon": "arrow-forward-circle-outline",
@@ -730,7 +1386,7 @@
         {
           "id": "u2-l2",
           "unitId": "unit-2",
-          "order": 5,
+          "order": 8,
           "title": "Backward Reasoning",
           "subtitle": "Working backward with apply",
           "icon": "return-up-back-outline",
@@ -982,7 +1638,7 @@
         {
           "id": "u2-l3",
           "unitId": "unit-2",
-          "order": 6,
+          "order": 9,
           "title": "Forward Steps with have",
           "subtitle": "Building intermediate facts",
           "icon": "layers-outline",
@@ -1260,37 +1916,85 @@
     },
     {
       "id": "unit-3",
-      "number": 3,
+      "number": 4,
       "title": "Connectives: ∧, ∨, ¬",
-      "description": "Split and build pairs, branch on disjunctions, and tame negation and False.",
+      "description": "Prove and unpack \"and\" (∧), branch by cases on \"or\" (∨), and handle negation (¬) and contradictions (False).",
       "accentColor": "#16a34a",
+      "intro": {
+        "overview": "Every logical connective in Lean has two sides — just like in a 1st-year logic course: how to **prove** it (introduction) and how to **use** it when it is an assumption (elimination). A proof of `P ∧ Q` is a pair of proofs `⟨hp, hq⟩`; a proof of `P ∨ Q` picks `left` or `right`; and negation `¬ P` is defined as `P → False` (\"assuming P leads to a contradiction\").",
+        "mathToLean": [
+          {
+            "math": "Prove P and Q separately",
+            "lean": "constructor",
+            "note": "Splits `⊢ P ∧ Q` into two subgoals: `⊢ P` and `⊢ Q`"
+          },
+          {
+            "math": "Bundle proofs of P and Q",
+            "lean": "exact ⟨hp, hq⟩",
+            "note": "Angle brackets build a pair in one line"
+          },
+          {
+            "math": "From h : P ∧ Q, extract P or Q",
+            "lean": "h.1  and  h.2",
+            "note": "First and second parts of the pair"
+          },
+          {
+            "math": "To prove P ∨ Q, prove P (or Q)",
+            "lean": "left  /  right",
+            "note": "Commits to one side of the disjunction"
+          },
+          {
+            "math": "Proof by cases on h : P ∨ Q",
+            "lean": "cases h with | inl hp => ... | inr hq => ...",
+            "note": "`inl` = left case (`P`), `inr` = right case (`Q`)"
+          },
+          {
+            "math": "Suppose P for contradiction (¬ P)",
+            "lean": "intro hp",
+            "note": "Because `¬ P` means `P → False`, goal becomes `⊢ False`"
+          }
+        ],
+        "watchOut": [
+          "Be careful with `left`/`right`: once you pick `left` on `⊢ P ∨ Q`, Lean throws away `Q` and requires you to prove `P`. If you need to branch on a hypothesis `h : P ∨ Q`, use `cases h with` instead!",
+          "In `cases h with | inl hp => ... | inr hq => ...`, `inl` stands for \"in-left\" (P holds) and `inr` stands for \"in-right\" (Q holds).",
+          "In Lean, `¬ P` is literally shorthand for `P → False`. So if you have `hp : P` and `hnp : ¬ P`, then `hnp hp` is a proof of `False` (a contradiction)!"
+        ]
+      },
       "guidebook": [
         {
           "tactic": "constructor / ⟨hp, hq⟩",
-          "summary": "Proves `P ∧ Q` by proving `P` and `Q` separately, or in one shot with angle brackets.",
-          "example": "exact ⟨hp, hq⟩"
+          "mathMeaning": "To prove P ∧ Q, prove P and prove Q.",
+          "summary": "`constructor` splits a goal `⊢ P ∧ Q` into two subgoals (`⊢ P` and `⊢ Q`). If you already have proofs `hp : P` and `hq : Q`, angle brackets `exact ⟨hp, hq⟩` close it in one line.",
+          "whenToUse": "Use `constructor` when `P` and `Q` each need multi-step proofs; use `exact ⟨hp, hq⟩` when both proofs are already in hand.",
+          "example": "-- Multi-step:\nconstructor\n· exact hp\n· exact hq\n-- Or one-liner:\nexact ⟨hp, hq⟩"
         },
         {
           "tactic": "h.1 / h.2",
-          "summary": "Extracts the left (`P`) or right (`Q`) proof from `h : P ∧ Q`.",
-          "example": "exact ⟨h.2, h.1⟩"
+          "mathMeaning": "From P ∧ Q, deduce P (h.1) or Q (h.2).",
+          "summary": "Dot projections extract the left component (`h.1 : P`) or right component (`h.2 : Q`) from a conjunction hypothesis `h : P ∧ Q`.",
+          "whenToUse": "Whenever you have `h : P ∧ Q` above `⊢` and only need one half (or want to swap them).",
+          "example": "theorem and_comm (h : P ∧ Q) : Q ∧ P := by\n  exact ⟨h.2, h.1⟩"
         },
         {
           "tactic": "left / right / cases h",
-          "summary": "`left`/`right` picks a side of `⊢ P ∨ Q`. `cases h` splits `h : P ∨ Q` into `inl` and `inr`.",
+          "mathMeaning": "Pick a disjunct to prove, or do proof by cases.",
+          "summary": "To **prove** `⊢ P ∨ Q`, use `left` (prove `P`) or `right` (prove `Q`), or term forms `Or.inl hp` / `Or.inr hq`. To **use** `h : P ∨ Q`, use `cases h with` to handle both branches.",
+          "whenToUse": "`left`/`right` when `∨` is in the goal; `cases h with` when `∨` is in a hypothesis.",
           "example": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq"
         },
         {
           "tactic": "¬ P  ≡  P → False",
-          "summary": "Negation is an implication to `False`. Use `intro hp` on `⊢ ¬ P`, or `contradiction` when hypotheses clash.",
-          "example": "intro hp\nexact hnp hp"
+          "mathMeaning": "Reductio ad absurdum & explosion (ex falso).",
+          "summary": "Negation `¬ P` is defined as `P → False`. Use `intro hp` to assume `P` and aim for `⊢ False`; use `exfalso` to turn any goal into `⊢ False`; or use `contradiction` when hypotheses directly clash.",
+          "whenToUse": "`intro hp` when proving `⊢ ¬ P`; `contradiction` when you already have `hp : P` and `hnp : ¬ P`.",
+          "example": "-- Prove ¬ P from hnp : ¬ Q and hpq : P → Q:\nintro hp\nexact hnp (hpq hp)"
         }
       ],
       "lessons": [
         {
           "id": "u3-l1",
           "unitId": "unit-3",
-          "order": 7,
+          "order": 10,
           "title": "Conjunction ∧",
           "subtitle": "constructor, ⟨a, b⟩ & h.1",
           "icon": "link-outline",
@@ -1520,7 +2224,7 @@
         {
           "id": "u3-l2",
           "unitId": "unit-3",
-          "order": 8,
+          "order": 11,
           "title": "Disjunction ∨",
           "subtitle": "left, right & cases",
           "icon": "git-merge-outline",
@@ -1717,7 +2421,7 @@
         {
           "id": "u3-l3",
           "unitId": "unit-3",
-          "order": 9,
+          "order": 12,
           "title": "True, False & ¬",
           "subtitle": "trivial, exfalso & contradiction",
           "icon": "ban-outline",
@@ -2024,37 +2728,85 @@
     },
     {
       "id": "unit-4",
-      "number": 4,
-      "title": "Equality & Automation",
-      "description": "Substitute equalities with rw, flip directions with ←, and unleash simp & omega.",
+      "number": 5,
+      "title": "Equality, ↔ & Automation",
+      "description": "Substitute equalities and equivalences with rw, flip directions with ←, and automate routine algebra with simp & omega.",
       "accentColor": "#d97706",
+      "intro": {
+        "overview": "On paper, substitution feels effortless: \"since a = b, replace a with b\". In Lean, `rw [h]` performs exact substitution — and works for both equalities (`a = b`) and logical equivalences (`P ↔ Q`). Once you understand manual rewriting, Lean's built-in simplifier (`simp`) and linear integer/natural-number solver (`omega`) take over tedious routine steps.",
+        "mathToLean": [
+          {
+            "math": "Substitute a = b into the goal",
+            "lean": "rw [h]",
+            "note": "Replaces left-hand side `a` with right-hand side `b`"
+          },
+          {
+            "math": "Substitute backwards (b ↦ a)",
+            "lean": "rw [← h]",
+            "note": "Left arrow flips the direction of `h : a = b`"
+          },
+          {
+            "math": "P if and only if Q",
+            "lean": "P ↔ Q",
+            "note": "Split with `constructor`, or extract `h.mp` (⇒) and `h.mpr` (⇐)"
+          },
+          {
+            "math": "By symmetry of equality",
+            "lean": "h.symm",
+            "note": "Turns `h : a = b` into `b = a`"
+          },
+          {
+            "math": "Routine algebraic simplification",
+            "lean": "simp",
+            "note": "Applies built-in simplification identities (e.g. `0 + n = n`)"
+          },
+          {
+            "math": "Linear arithmetic over ℕ or ℤ",
+            "lean": "omega",
+            "note": "Decides linear equations, inequalities, and parity"
+          }
+        ],
+        "watchOut": [
+          "`rw` always rewrites left-to-right unless you add `←`. If `h : a = b` and your goal mentions `b` instead of `a`, write `rw [← h]`.",
+          "In Lean 4, `rw` automatically tries `rfl` after rewriting — so once both sides match, the goal closes immediately without needing an extra `rfl`.",
+          "`omega` handles *linear* arithmetic on `Nat`/`Int` (like `2 * n + 1 ≠ 2 * m` or `a < b → a + 1 ≤ b`), not nonlinear products like `a * b` or real numbers `ℝ` (for those, see Unit 7)."
+        ]
+      },
       "guidebook": [
         {
           "tactic": "rw [h]",
-          "summary": "Replaces the left side of `h : a = b` with `b` in the goal (and auto-closes trivial `x = x`).",
-          "example": "rw [h1, h2]"
+          "mathMeaning": "Substitute using equation (or equivalence) h.",
+          "summary": "Replaces occurrences of the left side of `h : a = b` (or `h : P ↔ Q`) with the right side in the goal. You can chain multiple rewrites in one list: `rw [h1, h2]`.",
+          "whenToUse": "Whenever you have an equality `a = b` or iff `P ↔ Q` and want to substitute one side for the other in the goal.",
+          "example": "-- Given h1 : a = b, h2 : b = c, goal ⊢ a = c:\nrw [h1, h2]   -- turns goal into c = c and closes by rfl"
         },
         {
           "tactic": "rw [← h]",
-          "summary": "Rewrites in the reverse direction: replaces `b` with `a` using `h : a = b`.",
-          "example": "rw [← h]"
+          "mathMeaning": "Substitute backwards (replace right side with left side).",
+          "summary": "Rewrites in the reverse direction: given `h : a = b`, replaces `b` with `a` in the goal.",
+          "whenToUse": "When the expression appearing in your goal matches the *right-hand* side of `h`.",
+          "example": "theorem eq_flip (h : a = b) : b = a := by\n  rw [← h]"
         },
         {
           "tactic": "h.mp / h.mpr",
-          "summary": "For `h : P ↔ Q`, `h.mp : P → Q` and `h.mpr : Q → P`.",
-          "example": "exact ⟨h.mpr, h.mp⟩"
+          "mathMeaning": "(⇒) forward direction and (⇐) converse direction of ↔.",
+          "summary": "For an \"if and only if\" hypothesis `h : P ↔ Q`, `h.mp : P → Q` (modus ponens) gives the forward implication and `h.mpr : Q → P` gives the reverse. Use `constructor` to prove `⊢ P ↔ Q` in two directions.",
+          "whenToUse": "Use `h.mp` / `h.mpr` to extract one direction from `h : P ↔ Q`, or `rw [h]` to substitute `P` with `Q` directly.",
+          "example": "theorem iff_flip (h : P ↔ Q) : Q ↔ P := by\n  exact ⟨h.mpr, h.mp⟩"
         },
         {
           "tactic": "simp / omega",
-          "summary": "`simp` applies simplification lemmas; `omega` decides linear arithmetic over `Nat` and `Int`.",
-          "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by omega"
+          "mathMeaning": "Automatic simplification & linear arithmetic solver.",
+          "summary": "`simp` applies Lean's library of standard identities (add local hypotheses via `simp [h]`). `omega` decides linear equalities, inequalities, and divisibility/parity facts over `Nat` and `Int`.",
+          "whenToUse": "Use `simp` for identities like `0 + n + 0 = n` or `xs ++ [] = xs`; use `omega` for linear `Nat`/`Int` inequalities.",
+          "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by\n  omega"
         }
       ],
       "lessons": [
         {
           "id": "u4-l1",
           "unitId": "unit-4",
-          "order": 10,
+          "order": 13,
           "title": "Rewriting with rw",
           "subtitle": "rw [h] and reverse rw [← h]",
           "icon": "swap-horizontal-outline",
@@ -2328,7 +3080,7 @@
         {
           "id": "u4-l2",
           "unitId": "unit-4",
-          "order": 11,
+          "order": 14,
           "title": "Bi-implication ↔",
           "subtitle": "constructor, .mp & .mpr",
           "icon": "git-compare-outline",
@@ -2536,7 +3288,7 @@
         {
           "id": "u4-l3",
           "unitId": "unit-4",
-          "order": 12,
+          "order": 15,
           "title": "simp & omega",
           "subtitle": "Built-in Lean 4 automation",
           "icon": "flash-outline",
@@ -2729,32 +3481,80 @@
     },
     {
       "id": "unit-5",
-      "number": 5,
+      "number": 6,
       "title": "Quantifiers & Induction",
-      "description": "Prove universal and existential theorems, and master mathematical induction on Nat.",
+      "description": "Prove universal (∀) and existential (∃) theorems, use Nat library lemmas, and master mathematical induction.",
       "accentColor": "#e11d48",
+      "intro": {
+        "overview": "First-year logic and algebra revolve around quantifiers (`∀` and `∃`) and mathematical induction. Lean mirrors textbook proofs almost verbatim: `intro x` means \"let x be arbitrary\", `exact ⟨w, proof⟩` exhibits a witness `w`, `cases h with | intro x hx =>` unpacks an existential hypothesis, and `induction n with` splits a natural-number proof into base case `zero` (n = 0) and inductive step `succ n ih` (assuming `ih` for n, prove for n + 1).",
+        "mathToLean": [
+          {
+            "math": "Let n ∈ ℕ be arbitrary",
+            "lean": "intro n",
+            "note": "Same tactic as `→`! Moves `n : Nat` above `⊢`"
+          },
+          {
+            "math": "Take x = 4; check 4 + 3 = 7",
+            "lean": "exact ⟨4, rfl⟩",
+            "note": "Pairs the witness `4` with its proof `rfl`"
+          },
+          {
+            "math": "Since ∃ x, P(x), fix x with hx : P(x)",
+            "lean": "cases h with | intro x hx => ...",
+            "note": "Extracts both the witness `x` and its property `hx`"
+          },
+          {
+            "math": "By induction on n ∈ ℕ",
+            "lean": "induction n with | zero => ... | succ n ih => ...",
+            "note": "`ih` is your induction hypothesis for `n`"
+          },
+          {
+            "math": "a + (b + 1) = (a + b) + 1",
+            "lean": "Nat.add_succ",
+            "note": "Pulls `+ 1` outside addition to expose `ih`"
+          }
+        ],
+        "watchOut": [
+          "Order matters for nested quantifiers: to prove `∀ x, ∃ y, ...`, run `intro x` *first* so your witness `y` (like `x + 1`) is allowed to depend on `x`!",
+          "Lean's standard `Nat` lemma names read left-to-right: `Nat.zero_add` is `0 + n = n`, `Nat.add_zero` is `n + 0 = n`, and `Nat.add_comm` is `m + n = n + m`.",
+          "In the inductive step `| succ n ih =>`, `ih` is already a hypothesis in your Infoview — rewrite with `rw [Nat.add_succ, ih]` just like on paper!"
+        ]
+      },
       "guidebook": [
         {
-          "tactic": "∀ x : Nat, P x",
-          "summary": "Use `intro x` to pick an arbitrary `x : Nat` and prove `P x`.",
-          "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n\n  rfl"
+          "tactic": "∀ x : Nat, P x   (intro x)",
+          "mathMeaning": "Let x ∈ ℕ be arbitrary; we prove P(x).",
+          "summary": "To prove a universal claim `⊢ ∀ x : Nat, P x`, run `intro x` to place an arbitrary `x : Nat` above `⊢` and reduce the goal to `⊢ P x`. To use a hypothesis `h : ∀ x, P x`, apply it to a specific value: `h 5` has type `P 5`.",
+          "whenToUse": "Whenever the goal starts with `∀` (use `intro`), or when instantiating a universal hypothesis `h` at a value `a` (`h a`).",
+          "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n   -- adds `n : Nat`, goal becomes `⊢ n = n`\n  rfl"
         },
         {
-          "tactic": "∃ x : Nat, P x",
-          "summary": "Prove an existential by providing a witness and its proof: `exact ⟨witness, proof⟩`.",
+          "tactic": "∃ x : Nat, P x   (⟨w, proof⟩ / cases)",
+          "mathMeaning": "Exhibit a witness w (to prove ∃), or fix an x with P(x) (to use ∃).",
+          "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `use w` followed by proving `P w`). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
+          "whenToUse": "`exact ⟨w, proof⟩` when `∃` is in the goal; `cases h with | intro x hx =>` when `∃` is in a hypothesis.",
           "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
         },
         {
           "tactic": "induction n with",
-          "summary": "Proves a claim for all `n : Nat` via a base case `| zero =>` and step `| succ n ih =>`.",
-          "example": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]"
+          "mathMeaning": "Mathematical induction: base case n = 0 and step n ⇒ n + 1.",
+          "summary": "Splits a goal mentioning `n : Nat` into two branches: `| zero =>` (prove the claim for `0`) and `| succ n ih =>` (assume `ih`, the claim for `n`, and prove it for `n + 1`).",
+          "whenToUse": "When proving a property of all natural numbers that does not hold by `rfl` alone (like `0 + n = n`).",
+          "example": "theorem zero_add (n : Nat) : 0 + n = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih => rw [Nat.add_succ, ih]"
+        },
+        {
+          "tactic": "Nat.* library lemmas",
+          "mathMeaning": "Citing named arithmetic identities.",
+          "summary": "Lean names standard lemmas systematically from left to right: `Nat.zero_add` (`0 + n = n`), `Nat.add_zero` (`n + 0 = n`), `Nat.add_succ` (`m + (n + 1) = (m + n) + 1`), `Nat.add_comm` (`m + n = n + m`). Pass arguments like `Nat.add_comm b c` to target a specific subexpression.",
+          "whenToUse": "Inside `rw [...]` during explicit algebraic or inductive proofs.",
+          "example": "theorem swap_inner (a b c : Nat) : a + (b + c) = a + (c + b) := by\n  rw [Nat.add_comm b c]"
         }
       ],
       "lessons": [
         {
           "id": "u5-l1",
           "unitId": "unit-5",
-          "order": 13,
+          "order": 16,
           "title": "For All ∀ & Exists ∃",
           "subtitle": "intro x & witness ⟨w, proof⟩",
           "icon": "infinite-outline",
@@ -2951,7 +3751,7 @@
         {
           "id": "u5-l2",
           "unitId": "unit-5",
-          "order": 14,
+          "order": 17,
           "title": "Nat & Arithmetic Lemmas",
           "subtitle": "Nat.add_zero, Nat.add_succ & comm",
           "icon": "calculator-outline",
@@ -3170,7 +3970,7 @@
         {
           "id": "u5-l3",
           "unitId": "unit-5",
-          "order": 15,
+          "order": 18,
           "title": "Proof by induction",
           "subtitle": "Your milestone Lean 4 proof!",
           "icon": "trophy-outline",

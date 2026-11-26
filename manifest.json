@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/manifest.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "1.1.0",
+  "contentVersion": "1.2.0",
   "name": "codemaths-leango",
   "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Foundations and Mathlib 4.",
   "tracks": [
@@ -11,8 +11,8 @@
       "field": "Logic & Type Theory",
       "badge": "Core Lean 4",
       "accentColor": "#7624f4",
-      "description": "Zero-typing journey from basic types and rfl through propositional logic, rewriting, quantifiers, and induction.",
-      "entryUnitIds": ["unit-1"]
+      "description": "Start from familiar undergraduate math and logic (no coding background needed) and build up through types, proofs, rewriting, quantifiers, and induction.",
+      "entryUnitIds": ["unit-0"]
     },
     {
       "id": "mathlib-essentials",
@@ -28,10 +28,16 @@
   "graph": {
     "nodes": [
       {
+        "id": "unit-0",
+        "trackId": "lean-foundations",
+        "file": "tracks/lean-foundations/unit-00-welcome-to-lean.json",
+        "requires": []
+      },
+      {
         "id": "unit-1",
         "trackId": "lean-foundations",
         "file": "tracks/lean-foundations/unit-01-types-rfl.json",
-        "requires": []
+        "requires": ["unit-0"]
       },
       {
         "id": "unit-2",

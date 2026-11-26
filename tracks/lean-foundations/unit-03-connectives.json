@@ -1,37 +1,61 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-3",
-  "number": 3,
+  "number": 4,
   "title": "Connectives: ∧, ∨, ¬",
-  "description": "Split and build pairs, branch on disjunctions, and tame negation and False.",
+  "description": "Prove and unpack \"and\" (∧), branch by cases on \"or\" (∨), and handle negation (¬) and contradictions (False).",
   "accentColor": "#16a34a",
+  "intro": {
+    "overview": "Every logical connective in Lean has two sides — just like in a 1st-year logic course: how to **prove** it (introduction) and how to **use** it when it is an assumption (elimination). A proof of `P ∧ Q` is a pair of proofs `⟨hp, hq⟩`; a proof of `P ∨ Q` picks `left` or `right`; and negation `¬ P` is defined as `P → False` (\"assuming P leads to a contradiction\").",
+    "mathToLean": [
+      { "math": "Prove P and Q separately", "lean": "constructor", "note": "Splits `⊢ P ∧ Q` into two subgoals: `⊢ P` and `⊢ Q`" },
+      { "math": "Bundle proofs of P and Q", "lean": "exact ⟨hp, hq⟩", "note": "Angle brackets build a pair in one line" },
+      { "math": "From h : P ∧ Q, extract P or Q", "lean": "h.1  and  h.2", "note": "First and second parts of the pair" },
+      { "math": "To prove P ∨ Q, prove P (or Q)", "lean": "left  /  right", "note": "Commits to one side of the disjunction" },
+      { "math": "Proof by cases on h : P ∨ Q", "lean": "cases h with | inl hp => ... | inr hq => ...", "note": "`inl` = left case (`P`), `inr` = right case (`Q`)" },
+      { "math": "Suppose P for contradiction (¬ P)", "lean": "intro hp", "note": "Because `¬ P` means `P → False`, goal becomes `⊢ False`" }
+    ],
+    "watchOut": [
+      "Be careful with `left`/`right`: once you pick `left` on `⊢ P ∨ Q`, Lean throws away `Q` and requires you to prove `P`. If you need to branch on a hypothesis `h : P ∨ Q`, use `cases h with` instead!",
+      "In `cases h with | inl hp => ... | inr hq => ...`, `inl` stands for \"in-left\" (P holds) and `inr` stands for \"in-right\" (Q holds).",
+      "In Lean, `¬ P` is literally shorthand for `P → False`. So if you have `hp : P` and `hnp : ¬ P`, then `hnp hp` is a proof of `False` (a contradiction)!"
+    ]
+  },
   "guidebook": [
     {
       "tactic": "constructor / ⟨hp, hq⟩",
-      "summary": "Proves `P ∧ Q` by proving `P` and `Q` separately, or in one shot with angle brackets.",
-      "example": "exact ⟨hp, hq⟩"
+      "mathMeaning": "To prove P ∧ Q, prove P and prove Q.",
+      "summary": "`constructor` splits a goal `⊢ P ∧ Q` into two subgoals (`⊢ P` and `⊢ Q`). If you already have proofs `hp : P` and `hq : Q`, angle brackets `exact ⟨hp, hq⟩` close it in one line.",
+      "whenToUse": "Use `constructor` when `P` and `Q` each need multi-step proofs; use `exact ⟨hp, hq⟩` when both proofs are already in hand.",
+      "example": "-- Multi-step:\nconstructor\n· exact hp\n· exact hq\n-- Or one-liner:\nexact ⟨hp, hq⟩"
     },
     {
       "tactic": "h.1 / h.2",
-      "summary": "Extracts the left (`P`) or right (`Q`) proof from `h : P ∧ Q`.",
-      "example": "exact ⟨h.2, h.1⟩"
+      "mathMeaning": "From P ∧ Q, deduce P (h.1) or Q (h.2).",
+      "summary": "Dot projections extract the left component (`h.1 : P`) or right component (`h.2 : Q`) from a conjunction hypothesis `h : P ∧ Q`.",
+      "whenToUse": "Whenever you have `h : P ∧ Q` above `⊢` and only need one half (or want to swap them).",
+      "example": "theorem and_comm (h : P ∧ Q) : Q ∧ P := by\n  exact ⟨h.2, h.1⟩"
     },
     {
       "tactic": "left / right / cases h",
-      "summary": "`left`/`right` picks a side of `⊢ P ∨ Q`. `cases h` splits `h : P ∨ Q` into `inl` and `inr`.",
+      "mathMeaning": "Pick a disjunct to prove, or do proof by cases.",
+      "summary": "To **prove** `⊢ P ∨ Q`, use `left` (prove `P`) or `right` (prove `Q`), or term forms `Or.inl hp` / `Or.inr hq`. To **use** `h : P ∨ Q`, use `cases h with` to handle both branches.",
+      "whenToUse": "`left`/`right` when `∨` is in the goal; `cases h with` when `∨` is in a hypothesis.",
       "example": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq"
     },
     {
       "tactic": "¬ P  ≡  P → False",
-      "summary": "Negation is an implication to `False`. Use `intro hp` on `⊢ ¬ P`, or `contradiction` when hypotheses clash.",
-      "example": "intro hp\nexact hnp hp"
+      "mathMeaning": "Reductio ad absurdum & explosion (ex falso).",
+      "summary": "Negation `¬ P` is defined as `P → False`. Use `intro hp` to assume `P` and aim for `⊢ False`; use `exfalso` to turn any goal into `⊢ False`; or use `contradiction` when hypotheses directly clash.",
+      "whenToUse": "`intro hp` when proving `⊢ ¬ P`; `contradiction` when you already have `hp : P` and `hnp : ¬ P`.",
+      "example": "-- Prove ¬ P from hnp : ¬ Q and hpq : P → Q:\nintro hp\nexact hnp (hpq hp)"
     }
   ],
   "lessons": [
     {
       "id": "u3-l1",
       "unitId": "unit-3",
-      "order": 7,
+      "order": 10,
       "title": "Conjunction ∧",
       "subtitle": "constructor, ⟨a, b⟩ & h.1",
       "icon": "link-outline",
@@ -261,7 +285,7 @@
     {
       "id": "u3-l2",
       "unitId": "unit-3",
-      "order": 8,
+      "order": 11,
       "title": "Disjunction ∨",
       "subtitle": "left, right & cases",
       "icon": "git-merge-outline",
@@ -458,7 +482,7 @@
     {
       "id": "u3-l3",
       "unitId": "unit-3",
-      "order": 9,
+      "order": 12,
       "title": "True, False & ¬",
       "subtitle": "trivial, exfalso & contradiction",
       "icon": "ban-outline",

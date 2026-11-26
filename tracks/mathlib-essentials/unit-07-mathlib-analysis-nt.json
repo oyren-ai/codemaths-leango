@@ -1,38 +1,61 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-7",
-  "number": 7,
+  "number": 8,
   "title": "Number Theory & Analysis in Mathlib",
-  "description": "Use real Mathlib libraries for divisibility, primes, extensionality on sets & functions, aesop proof search, and ε-N limits with Filter.Tendsto.",
+  "description": "Prove divisibility and prime results, set/function equalities with ext, automated glue with aesop, and sequence limits with Filter.Tendsto.",
   "accentColor": "#10b981",
+  "intro": {
+    "overview": "This unit connects everything you have learned to core 1st- and 2nd-year university mathematics: divisibility and primes, set theory, and real analysis limits. Notice how definitions unfold cleanly (`a ∣ b` is literally `∃ k, b = a * k`), `ext x` turns set or function equality into pointwise equality, and Mathlib expresses `lim_{n → ∞} u_n = L` via `Filter.Tendsto u atTop (𝓝 L)` so limit laws compose in one line!",
+    "mathToLean": [
+      { "math": "a divides b (∃ k, b = a · k)", "lean": "a ∣ b", "note": "Unpack and substitute at once via `rcases h with ⟨k, rfl⟩`" },
+      { "math": "Take witness k * m", "lean": "use k * m", "note": "Supplies the existential witness and leaves the equation to prove" },
+      { "math": "A = B iff ∀ x, x ∈ A ↔ x ∈ B", "lean": "ext x", "note": "Extensionality for sets (and `f = g` iff `∀ x, f x = g x`)" },
+      { "math": "p is prime", "lean": "Nat.Prime p", "note": "Concrete primes close with `norm_num`" },
+      { "math": "lim_{n → ∞} u_n = L", "lean": "Filter.Tendsto u atTop (𝓝 L)", "note": "Equivalent to the ε–N definition; combine with `h1.add h2`" }
+    ],
+    "watchOut": [
+      "The divisibility bar `∣` in `a ∣ b` is NOT the keyboard pipe `|` — it is the math \"divides\" symbol (`\\|` in VS Code Lean 4).",
+      "In `rcases h with ⟨k, rfl⟩`, putting `rfl` in place of the equation name tells Lean to automatically substitute `b := a * k` everywhere in the goal and discard `b`!",
+      "You don't have to unpack ε–N manually every time in analysis: once `h1 : Tendsto u atTop (𝓝 L1)` and `h2 : Tendsto v atTop (𝓝 L2)`, `h1.add h2` proves `lim (u_n + v_n) = L1 + L2` directly."
+    ]
+  },
   "guidebook": [
     {
       "tactic": "rcases h with ⟨k, rfl⟩",
-      "summary": "Unpacks a divisibility witness `a ∣ b` (`∃ k, b = a * k`) and immediately substitutes `b`.",
-      "example": "rcases hab with ⟨k, rfl⟩; exact ⟨k * m, by ring⟩"
+      "mathMeaning": "Since a ∣ b, write b = a · k and substitute b everywhere.",
+      "summary": "Unpacks an existential hypothesis like `h : a ∣ b` (defined as `∃ k, b = a * k`) into a witness `k` and immediately eliminates `b` by replacing it with `a * k` throughout the context and goal.",
+      "whenToUse": "Whenever you unpack `∃ k, b = ...` (especially divisibility `a ∣ b`) and want to substitute the equality right away.",
+      "example": "theorem dvd_trans (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by\n  rcases hab with ⟨k, rfl⟩\n  rcases hbc with ⟨m, rfl⟩\n  use k * m\n  ring"
     },
     {
       "tactic": "ext x",
-      "summary": "Applies extensionality to prove two sets, functions, or structures are equal pointwise.",
-      "example": "example (A B : Set α) : A ∩ B = B ∩ A := by ext x; simp [and_comm]"
+      "mathMeaning": "Two sets are equal iff they have the same elements; two functions iff they agree at every x.",
+      "summary": "Applies extensionality to turn `⊢ A = B` (for sets) into `⊢ x ∈ A ↔ x ∈ B`, or `⊢ f = g` (for functions) into `⊢ f x = g x`, introducing an arbitrary `x`.",
+      "whenToUse": "As the very first step whenever proving two sets (`Set α`) or two functions (`α → β`) are equal.",
+      "example": "example (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]"
     },
     {
       "tactic": "aesop",
-      "summary": "Mathlib's extensible best-first proof search for logic, sets, and structural glue.",
-      "example": "example (A B : Set α) : A ∩ B ⊆ B := by aesop"
+      "mathMeaning": "Automated structural & logical proof search.",
+      "summary": "Mathlib's general-purpose proof search tactic that automatically applies `intro`, `cases`, `constructor`, set-membership rules, and registered lemmas.",
+      "whenToUse": "For routine set inclusions (`A ∩ B ⊆ B`), logical glue, or straightforward structural goals.",
+      "example": "example (A B : Set α) : A ∩ B ⊆ B := by\n  aesop"
     },
     {
-      "tactic": "Filter.Tendsto",
-      "summary": "Mathlib's unified filter formulation of limits (`Tendsto u atTop (𝓝 L)`).",
-      "example": "exact h1.add h2  -- sum of two convergent sequences"
+      "tactic": "Filter.Tendsto u atTop (𝓝 L)",
+      "mathMeaning": "lim_{n → ∞} u_n = L  (unified ε–N convergence).",
+      "summary": "Mathlib's formulation of limits: `atTop` captures \"for all sufficiently large n\" and `𝓝 L` captures \"in every ε-neighborhood of L\". Limit laws are methods like `h1.add h2`, `h1.mul h2`, and `tendsto_const_nhds`.",
+      "whenToUse": "When formalizing sequence or function limits in Mathlib — compose known limit theorems before dropping to raw ε–N.",
+      "example": "-- Given h1 : Tendsto u atTop (𝓝 a) and h2 : Tendsto v atTop (𝓝 b):\nexact h1.add h2   -- proves Tendsto (fun n => u n + v n) atTop (𝓝 (a + b))"
     }
   ],
   "lessons": [
     {
       "id": "u7-l1",
       "unitId": "unit-7",
-      "order": 19,
-      "title": "19. Divisibility & Primes",
+      "order": 22,
+      "title": "Divisibility & Primes",
       "subtitle": "Unpacking `a ∣ b` and proving `Nat.Prime` facts",
       "icon": "grid-outline",
       "xpReward": 45,
@@ -142,8 +165,8 @@
     {
       "id": "u7-l2",
       "unitId": "unit-7",
-      "order": 20,
-      "title": "20. Sets, ext & aesop",
+      "order": 23,
+      "title": "Sets, ext & aesop",
       "subtitle": "Extensionality and Mathlib proof search",
       "icon": "layers-outline",
       "xpReward": 45,
@@ -269,8 +292,8 @@
     {
       "id": "u7-l3",
       "unitId": "unit-7",
-      "order": 21,
-      "title": "21. Limits & Filter.Tendsto",
+      "order": 24,
+      "title": "Limits & Filter.Tendsto",
       "subtitle": "Real analysis the Mathlib way",
       "icon": "pulse-outline",
       "xpReward": 50,

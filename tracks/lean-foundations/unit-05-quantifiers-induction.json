@@ -1,32 +1,60 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-5",
-  "number": 5,
+  "number": 6,
   "title": "Quantifiers & Induction",
-  "description": "Prove universal and existential theorems, and master mathematical induction on Nat.",
+  "description": "Prove universal (∀) and existential (∃) theorems, use Nat library lemmas, and master mathematical induction.",
   "accentColor": "#e11d48",
+  "intro": {
+    "overview": "First-year logic and algebra revolve around quantifiers (`∀` and `∃`) and mathematical induction. Lean mirrors textbook proofs almost verbatim: `intro x` means \"let x be arbitrary\", `exact ⟨w, proof⟩` exhibits a witness `w`, `cases h with | intro x hx =>` unpacks an existential hypothesis, and `induction n with` splits a natural-number proof into base case `zero` (n = 0) and inductive step `succ n ih` (assuming `ih` for n, prove for n + 1).",
+    "mathToLean": [
+      { "math": "Let n ∈ ℕ be arbitrary", "lean": "intro n", "note": "Same tactic as `→`! Moves `n : Nat` above `⊢`" },
+      { "math": "Take x = 4; check 4 + 3 = 7", "lean": "exact ⟨4, rfl⟩", "note": "Pairs the witness `4` with its proof `rfl`" },
+      { "math": "Since ∃ x, P(x), fix x with hx : P(x)", "lean": "cases h with | intro x hx => ...", "note": "Extracts both the witness `x` and its property `hx`" },
+      { "math": "By induction on n ∈ ℕ", "lean": "induction n with | zero => ... | succ n ih => ...", "note": "`ih` is your induction hypothesis for `n`" },
+      { "math": "a + (b + 1) = (a + b) + 1", "lean": "Nat.add_succ", "note": "Pulls `+ 1` outside addition to expose `ih`" }
+    ],
+    "watchOut": [
+      "Order matters for nested quantifiers: to prove `∀ x, ∃ y, ...`, run `intro x` *first* so your witness `y` (like `x + 1`) is allowed to depend on `x`!",
+      "Lean's standard `Nat` lemma names read left-to-right: `Nat.zero_add` is `0 + n = n`, `Nat.add_zero` is `n + 0 = n`, and `Nat.add_comm` is `m + n = n + m`.",
+      "In the inductive step `| succ n ih =>`, `ih` is already a hypothesis in your Infoview — rewrite with `rw [Nat.add_succ, ih]` just like on paper!"
+    ]
+  },
   "guidebook": [
     {
-      "tactic": "∀ x : Nat, P x",
-      "summary": "Use `intro x` to pick an arbitrary `x : Nat` and prove `P x`.",
-      "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n\n  rfl"
+      "tactic": "∀ x : Nat, P x   (intro x)",
+      "mathMeaning": "Let x ∈ ℕ be arbitrary; we prove P(x).",
+      "summary": "To prove a universal claim `⊢ ∀ x : Nat, P x`, run `intro x` to place an arbitrary `x : Nat` above `⊢` and reduce the goal to `⊢ P x`. To use a hypothesis `h : ∀ x, P x`, apply it to a specific value: `h 5` has type `P 5`.",
+      "whenToUse": "Whenever the goal starts with `∀` (use `intro`), or when instantiating a universal hypothesis `h` at a value `a` (`h a`).",
+      "example": "theorem all_eq : ∀ n : Nat, n = n := by\n  intro n   -- adds `n : Nat`, goal becomes `⊢ n = n`\n  rfl"
     },
     {
-      "tactic": "∃ x : Nat, P x",
-      "summary": "Prove an existential by providing a witness and its proof: `exact ⟨witness, proof⟩`.",
+      "tactic": "∃ x : Nat, P x   (⟨w, proof⟩ / cases)",
+      "mathMeaning": "Exhibit a witness w (to prove ∃), or fix an x with P(x) (to use ∃).",
+      "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `use w` followed by proving `P w`). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
+      "whenToUse": "`exact ⟨w, proof⟩` when `∃` is in the goal; `cases h with | intro x hx =>` when `∃` is in a hypothesis.",
       "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
     },
     {
       "tactic": "induction n with",
-      "summary": "Proves a claim for all `n : Nat` via a base case `| zero =>` and step `| succ n ih =>`.",
-      "example": "induction n with\n| zero => rfl\n| succ n ih => rw [Nat.add_succ, ih]"
+      "mathMeaning": "Mathematical induction: base case n = 0 and step n ⇒ n + 1.",
+      "summary": "Splits a goal mentioning `n : Nat` into two branches: `| zero =>` (prove the claim for `0`) and `| succ n ih =>` (assume `ih`, the claim for `n`, and prove it for `n + 1`).",
+      "whenToUse": "When proving a property of all natural numbers that does not hold by `rfl` alone (like `0 + n = n`).",
+      "example": "theorem zero_add (n : Nat) : 0 + n = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih => rw [Nat.add_succ, ih]"
+    },
+    {
+      "tactic": "Nat.* library lemmas",
+      "mathMeaning": "Citing named arithmetic identities.",
+      "summary": "Lean names standard lemmas systematically from left to right: `Nat.zero_add` (`0 + n = n`), `Nat.add_zero` (`n + 0 = n`), `Nat.add_succ` (`m + (n + 1) = (m + n) + 1`), `Nat.add_comm` (`m + n = n + m`). Pass arguments like `Nat.add_comm b c` to target a specific subexpression.",
+      "whenToUse": "Inside `rw [...]` during explicit algebraic or inductive proofs.",
+      "example": "theorem swap_inner (a b c : Nat) : a + (b + c) = a + (c + b) := by\n  rw [Nat.add_comm b c]"
     }
   ],
   "lessons": [
     {
       "id": "u5-l1",
       "unitId": "unit-5",
-      "order": 13,
+      "order": 16,
       "title": "For All ∀ & Exists ∃",
       "subtitle": "intro x & witness ⟨w, proof⟩",
       "icon": "infinite-outline",
@@ -223,7 +251,7 @@
     {
       "id": "u5-l2",
       "unitId": "unit-5",
-      "order": 14,
+      "order": 17,
       "title": "Nat & Arithmetic Lemmas",
       "subtitle": "Nat.add_zero, Nat.add_succ & comm",
       "icon": "calculator-outline",
@@ -442,7 +470,7 @@
     {
       "id": "u5-l3",
       "unitId": "unit-5",
-      "order": 15,
+      "order": 18,
       "title": "Proof by induction",
       "subtitle": "Your milestone Lean 4 proof!",
       "icon": "trophy-outline",

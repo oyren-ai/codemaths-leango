@@ -1,37 +1,60 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-2",
-  "number": 2,
+  "number": 3,
   "title": "Propositional Logic",
-  "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications.",
+  "description": "Master the Infoview: assume premises with intro, finish with exact, and chain implications backward (apply) or forward (have).",
   "accentColor": "#0284c7",
+  "intro": {
+    "overview": "In Lean, proving an implication `P → Q` works just like on paper: assume `P` (with `intro hp`) and derive `Q`. Under the hood (the Curry–Howard correspondence), a proof of `P → Q` is literally a function transforming any proof `hp : P` into a proof of `Q` — which is why applying `hpq : P → Q` to `hp : P` is written `hpq hp`, just like applying a function f to x!",
+    "mathToLean": [
+      { "math": "Suppose P holds.", "lean": "intro hp", "note": "Moves `P` from `⊢ P → Q` into hypotheses as `hp : P`" },
+      { "math": "This is exactly our assumption hp.", "lean": "exact hp", "note": "Closes `⊢ P` when `hp : P` is known" },
+      { "math": "To prove Q, it suffices to prove P.", "lean": "apply hpq", "note": "Backward step using `hpq : P → Q`" },
+      { "math": "Claim: Q holds (by modus ponens).", "lean": "have hq : Q := hpq hp", "note": "Forward step adding `hq : Q` to context" },
+      { "math": "P → (Q → R)", "lean": "P → Q → R", "note": "Arrows group to the right, so `intro hp hq` assumes both" }
+    ],
+    "watchOut": [
+      "Remember the difference between `P` (the statement itself, of type `Prop`) and `hp` (a proof of `P`, of type `P`). You write `exact hp`, never `exact P`!",
+      "`P → Q → R` means `P → (Q → R)` (\"if P and Q, then R\"), NOT `(P → Q) → R`.",
+      "Choose whichever direction feels clearer: `apply` works backward from the goal, while `have` works forward from your hypotheses."
+    ]
+  },
   "guidebook": [
     {
       "tactic": "intro h",
-      "summary": "Turns a goal `⊢ P → Q` into hypothesis `h : P` and new goal `⊢ Q`.",
-      "example": "theorem id (P : Prop) : P → P := by\n  intro hp\n  exact hp"
+      "mathMeaning": "Suppose P holds (let hp be a proof of P).",
+      "summary": "Turns an implication goal `⊢ P → Q` into a new hypothesis `hp : P` above `⊢`, shrinking the remaining goal to `⊢ Q`. Pass multiple names (`intro hp hq`) to peel off several arrows at once.",
+      "whenToUse": "Whenever the goal after `⊢` starts with an arrow `→` (or later, `∀`).",
+      "example": "theorem id (P : Prop) : P → P := by\n  intro hp    -- adds `hp : P`, goal becomes `⊢ P`\n  exact hp"
     },
     {
-      "tactic": "exact h",
-      "summary": "Closes the current goal when term `h` has the exact type of the goal.",
-      "example": "exact hp"
+      "tactic": "exact t",
+      "mathMeaning": "This holds directly by t.",
+      "summary": "Closes the current goal immediately when expression `t` has the exact statement after `⊢`. `t` can be a single assumption (`hp`) or a function application (`hpq hp`).",
+      "whenToUse": "When a hypothesis (or quick combination of hypotheses) already proves the exact goal.",
+      "example": "-- Given hp : P and hpq : P → Q, goal ⊢ Q:\nexact hpq hp"
     },
     {
       "tactic": "apply hpq",
-      "summary": "If `hpq : P → Q` and the goal is `⊢ Q`, reduces the goal backward to `⊢ P`.",
-      "example": "apply hpq\nexact hp"
+      "mathMeaning": "Since P → Q, it suffices to prove P.",
+      "summary": "Works **backward** from the goal: if `hpq : P → Q` and your goal is `⊢ Q`, `apply hpq` replaces the goal with `⊢ P`.",
+      "whenToUse": "When you know an implication (or theorem) whose conclusion matches your current goal.",
+      "example": "-- Given hp : P, hpq : P → Q, goal ⊢ Q:\napply hpq   -- goal changes from ⊢ Q to ⊢ P\nexact hp"
     },
     {
       "tactic": "have hq : Q := ...",
-      "summary": "Adds a new intermediate fact `hq : Q` to the local context (forward reasoning).",
-      "example": "have hq : Q := hpq hp"
+      "mathMeaning": "Claim: Q holds. (Now use Q as a known fact.)",
+      "summary": "Works **forward** from your assumptions: derives an intermediate fact `hq : Q` and adds it above `⊢` without changing the target goal.",
+      "whenToUse": "When you want to mirror a standard textbook proof that builds intermediate lemmas step by step.",
+      "example": "-- Given hp : P, hpq : P → Q, hqr : Q → R, goal ⊢ R:\nhave hq : Q := hpq hp\nexact hqr hq"
     }
   ],
   "lessons": [
     {
       "id": "u2-l1",
       "unitId": "unit-2",
-      "order": 4,
+      "order": 7,
       "title": "intro & exact",
       "subtitle": "Reading the ⊢ Infoview",
       "icon": "arrow-forward-circle-outline",
@@ -268,7 +291,7 @@
     {
       "id": "u2-l2",
       "unitId": "unit-2",
-      "order": 5,
+      "order": 8,
       "title": "Backward Reasoning",
       "subtitle": "Working backward with apply",
       "icon": "return-up-back-outline",
@@ -520,7 +543,7 @@
     {
       "id": "u2-l3",
       "unitId": "unit-2",
-      "order": 6,
+      "order": 9,
       "title": "Forward Steps with have",
       "subtitle": "Building intermediate facts",
       "icon": "layers-outline",
