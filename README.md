@@ -11,7 +11,7 @@ A single root graph file — [`manifest.json`](./manifest.json) — declares:
 Units can inline their lessons in `"lessons": [...]` **or** split large courses into per-lesson JSON files via `"lessonFiles": ["lessons/l1.json", ...]`.
 
 ## Content Studio App (`app/`)
-This repository ships with a standalone browser editor in [`app/`](./app) built on **`OyrenCodeEditor`** from `@oyren-ai/oyren-ui` with collapsible folders, Monaco syntax highlighting, live disk persistence (`Cmd/Ctrl+S`), and one-click DAG & schema validation (`Cmd/Ctrl+Enter`).
+This repository ships with a standalone browser editor in [`app/`](./app) built on **`OyrenLeanCodeEditor`** from `@oyren-ai/oyren-ui` with collapsible folders, Lean 4 & JSON Monaco syntax highlighting, live disk persistence (`Cmd/Ctrl+S`), and one-click DAG & schema validation (`Cmd/Ctrl+Enter`).
 
 ```bash
 npm --prefix app install

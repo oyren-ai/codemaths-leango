@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Moon, Play, Save, Sun, XCircle } from "lucide-react";
-import { OyrenCodeEditor } from "@oyren-ai/oyren-ui";
+import { OyrenLeanCodeEditor } from "@oyren-ai/oyren-ui";
 import { INITIAL_FILES } from "virtual:codemaths-leango-snapshot";
 
 const OYREN_O_PATH =
@@ -217,9 +217,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Content: @oyren-ai/oyren-ui Standalone Code Editor with Collapsible Folders */}
+      {/* Main Content: @oyren-ai/oyren-ui Lean 4 Code Editor with Collapsible Folders */}
       <main className="min-h-0 flex-1 p-2.5">
-        <OyrenCodeEditor
+        <OyrenLeanCodeEditor
           key={editorKey}
           codes={files}
           onCodeChange={setFiles}
