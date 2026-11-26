@@ -1,32 +1,53 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-1",
-  "number": 1,
-  "title": "Types, Terms & rfl",
-  "description": "Every value has a type, every proof is a term, and identical sides vanish with rfl.",
+  "number": 2,
+  "title": "Types, Functions & rfl",
+  "description": "Write mathematical objects and functions in Lean 4, and prove equalities that hold by definition with rfl.",
   "accentColor": "#7624f4",
+  "intro": {
+    "overview": "In undergraduate math, you introduce an object by stating which set it lives in (let n ∈ ℕ, or let f : ℕ → ℕ be x ↦ x + 1). In Lean 4, types play the role of sets. Every expression has a single, definite type, and two expressions that compute to the exact same value are declared equal by reflexivity (`rfl`).",
+    "mathToLean": [
+      { "math": "Define x ∈ ℕ by x ≜ 7", "lean": "def x : Nat := 7" },
+      { "math": "Map x ↦ x + 1", "lean": "fun x => x + 1", "note": "Called a lambda expression in Lean" },
+      { "math": "Two-variable function f(a, b)", "lean": "f : A → B → C", "note": "Takes `a` first, then `b` (applied as `f a b`)" },
+      { "math": "Composition (f ∘ g)(x) = f(g(x))", "lean": "f (g x)" },
+      { "math": "True by definition / computation", "lean": ":= by rfl" }
+    ],
+    "watchOut": [
+      "Arrow `→` belongs in types (`Nat → Nat`, meaning a function from ℕ to ℕ), while fat arrow `=>` belongs inside function formulas (`fun n => n + 1`, meaning n ↦ n + 1).",
+      "Because addition on `Nat` is defined recursively on its second argument, `n + 0 = n` holds by definition (`rfl`), whereas `0 + n = n` requires induction (Unit 6) or `simp` (Unit 5).",
+      "On `Nat` (natural numbers 0, 1, 2, ...), there are no negative numbers — subtraction truncates at 0 (so `2 - 5 = 0`). Use `Int` (ℤ) when you need negatives."
+    ]
+  },
   "guidebook": [
     {
       "tactic": "def name : Type := value",
-      "summary": "Defines a typed constant or function in Lean 4.",
-      "example": "def answer : Nat := 42"
+      "mathMeaning": "Define name ∈ Type by name ≜ value",
+      "summary": "Introduces a named mathematical object or function together with its type. You can check the type of any expression with `#check expr`.",
+      "whenToUse": "Use `def` for data and functions (numbers, sets, formulas); use `theorem` for proofs of propositions (`Prop`).",
+      "example": "def answer : Nat := 42\ndef double (n : Nat) : Nat := n + n\n#check double   -- Nat → Nat"
     },
     {
       "tactic": "fun x => expr",
-      "summary": "Creates an anonymous function (lambda) mapping x to expr.",
-      "example": "def addOne : Nat → Nat := fun n => n + 1"
+      "mathMeaning": "The function x ↦ expr",
+      "summary": "Writes a function directly by formula (what computer scientists call a lambda). For two inputs, write `fun a b => expr`, corresponding to `(a, b) ↦ expr` with type `A → B → C`.",
+      "whenToUse": "Use `fun x => ...` whenever you want to write a map inline without naming it first.",
+      "example": "def addOne : Nat → Nat := fun n => n + 1\ndef first (A B : Type) : A → B → A := fun a b => a"
     },
     {
       "tactic": ":= by rfl",
-      "summary": "Enters tactic mode and closes any equality whose sides compute to the same value.",
-      "example": "theorem four : 2 + 2 = 4 := by rfl"
+      "mathMeaning": "Equal by reflexivity / direct calculation",
+      "summary": "Enters tactic mode (`:= by`) and closes any equality `a = b` whose two sides simplify by definition to the exact same expression.",
+      "whenToUse": "Reach for `rfl` on concrete arithmetic (`2 + 2 = 4`), `x = x`, or definitional identities like `n + 0 = n`.",
+      "example": "theorem four : 2 + 2 = 4 := by rfl\ntheorem add_zero_def (n : Nat) : n + 0 = n := by rfl"
     }
   ],
   "lessons": [
     {
       "id": "u1-l1",
       "unitId": "unit-1",
-      "order": 1,
+      "order": 4,
       "title": "Values & Types",
       "subtitle": "Nat, Bool, String & def",
       "icon": "cube-outline",
@@ -42,9 +63,9 @@
           "id": "u1-l1-e1",
           "kind": "match_pairs",
           "prompt": "Match each Lean 4 value with its type",
-          "subtitle": "Tap a left tile, then its matching right tile.",
-          "hint": "Numbers without negatives are Nat; true/false are Bool.",
-          "explanation": "Lean 4 is statically typed: 42 has type Nat, true has type Bool, and arrows (→) denote functions.",
+          "subtitle": "Think of a type like a set in math: every object belongs to one.",
+          "hint": "Non-negative whole numbers belong to `Nat` (ℕ); `true`/`false` belong to `Bool`.",
+          "explanation": "Every expression in Lean has a definite type: `42` belongs to `Nat` (ℕ), `true` belongs to `Bool`, text in quotes belongs to `String`, and `→` denotes a function type.",
           "pairs": [
             {
               "id": "p1",
@@ -150,9 +171,9 @@
     {
       "id": "u1-l2",
       "unitId": "unit-1",
-      "order": 2,
-      "title": "Functions & Lambdas",
-      "subtitle": "Arrows → and fun x =>",
+      "order": 5,
+      "title": "Functions & Maps (fun)",
+      "subtitle": "Arrows → and x ↦ expr as fun x =>",
       "icon": "git-branch-outline",
       "xpReward": 25,
       "tacticsIntroduced": [
@@ -164,8 +185,8 @@
           "id": "u1-l2-e1",
           "kind": "match_pairs",
           "prompt": "Match each Lean 4 function construct",
-          "hint": "Lean uses `fun x => ...` for lambdas and spaces (not parentheses) for application.",
-          "explanation": "Functions in Lean 4 are curried by default and applied with whitespace: `f x`.",
+          "hint": "Lean writes `x ↦ ...` as `fun x => ...` and `f(x)` as `f x` with a space.",
+          "explanation": "In Lean 4, a 2-input function `Nat → Nat → Nat` takes its arguments one at a time (e.g. `f a b`), and `fun x => x` writes the identity map x ↦ x.",
           "pairs": [
             {
               "id": "p1",
@@ -175,27 +196,27 @@
             {
               "id": "p2",
               "left": "fun x => x",
-              "right": "Identity lambda"
+              "right": "Identity map (x ↦ x)"
             },
             {
               "id": "p3",
               "left": "f x",
-              "right": "Apply f to x"
+              "right": "Apply f to x, i.e. f(x)"
             },
             {
               "id": "p4",
               "left": "Nat → Nat → Nat",
-              "right": "Curried 2-arg function"
+              "right": "2-input function on ℕ"
             }
           ]
         },
         {
           "id": "u1-l2-e2",
           "kind": "assemble",
-          "prompt": "Build the identity function on Nat",
+          "prompt": "Build the identity map x ↦ x on Nat",
           "prefix": "def idNat : Nat → Nat :=",
-          "hint": "A lambda starts with `fun`, names its input, uses `=>`, and returns the output.",
-          "explanation": "`fun x => x` takes any `x` and returns `x` unchanged.",
+          "hint": "Start with `fun`, name the input `x`, write `=>`, and return `x`.",
+          "explanation": "`fun x => x` is Lean's way of writing the map x ↦ x (called a lambda expression).",
           "answerTokens": [
             "fun",
             "x",
@@ -273,7 +294,7 @@
     {
       "id": "u1-l3",
       "unitId": "unit-1",
-      "order": 3,
+      "order": 6,
       "title": "Reflexivity & rfl",
       "subtitle": "Your first Lean 4 proofs",
       "icon": "sparkles-outline",
@@ -417,7 +438,7 @@
         {
           "id": "u1-l3-e5",
           "kind": "match_pairs",
-          "prompt": "Review Unit 1 proof keywords",
+          "prompt": "Review core proof keywords",
           "hint": "`Prop` is the universe of true/false mathematical statements.",
           "explanation": "You now know the core building blocks of Lean 4 declarations and reflexivity proofs.",
           "pairs": [

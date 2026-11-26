@@ -1,38 +1,62 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-6",
-  "number": 6,
+  "number": 7,
   "title": "Mathlib Algebra & Solvers",
-  "description": "Import Mathlib.Tactic and unleash industrial-strength decision procedures: ring, norm_num, linarith, nlinarith, positivity, and field_simp.",
+  "description": "Use Mathlib's algebraic decision procedures over ℤ, ℚ, and ℝ: ring, norm_num, linarith, nlinarith, positivity, field_simp, and calc.",
   "accentColor": "#0ea5e9",
+  "intro": {
+    "overview": "**Mathlib** is Lean 4's community mathematics library containing ℝ, ℚ, ℤ, linear algebra, analysis, and more (loaded with `import Mathlib.Tactic`). In textbook algebra you don't expand `(a + b)^2` axiom by axiom — and in Mathlib you don't either! Each Mathlib solver automates one familiar algebraic routine while still generating a 100% kernel-checked proof.",
+    "mathToLean": [
+      { "math": "Expand & compare polynomials (ℤ, ℚ, ℝ, ℂ)", "lean": "ring", "note": "Pure ring identities; ignores local hypotheses" },
+      { "math": "Evaluate concrete arithmetic / fractions", "lean": "norm_num", "note": "Checks e.g. `(3 : ℚ) / 4 + 1 / 4 = 1`" },
+      { "math": "Combine linear inequalities", "lean": "linarith", "note": "Finds linear combinations of your hypotheses" },
+      { "math": "Use a square ≥ 0 for a quadratic inequality", "lean": "nlinarith [sq_nonneg (x - y)]", "note": "Hands `0 ≤ (x - y)^2` to `linarith`" },
+      { "math": "Obviously ≥ 0 or > 0 (sums of squares, exp)", "lean": "positivity", "note": "Proves `0 ≤ x^2 + 1` or `0 < x^2 + 1` structurally" },
+      { "math": "Clear nonzero denominators", "lean": "field_simp", "note": "Uses `hx : x ≠ 0`, usually followed by `ring`" }
+    ],
+    "watchOut": [
+      "`ring` ignores hypotheses in your context! If you have `h : y = x + 1`, substitute first (`rw [h]`) and then call `ring`.",
+      "Annotate concrete fractions with their number system, e.g. `(3 : ℚ) / 4`: otherwise Lean assumes `Nat` integer division, where `3 / 4 = 0`!",
+      "`linarith` works over `ℝ`, `ℚ`, and `ℤ` (unlike `omega`, which is specialized for `Nat`/`Int`). For `x^2` or `x * y`, use `nlinarith` with a non-negative hint like `sq_nonneg (x - y)`."
+    ]
+  },
   "guidebook": [
     {
       "tactic": "ring",
-      "summary": "Proves polynomial and commutative-ring identities automatically (in ℤ, ℚ, ℝ, ℂ).",
-      "example": "example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring"
+      "mathMeaning": "True by expanding and collecting terms in a commutative ring.",
+      "summary": "Proves polynomial identities automatically in `ℕ`, `ℤ`, `ℚ`, `ℝ`, and `ℂ` using ring axioms (associativity, commutativity, distributivity). Does not read local hypotheses.",
+      "whenToUse": "When both sides of `=` are algebraically identical polynomials (after any `rw [h]` substitutions).",
+      "example": "example (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by\n  ring"
     },
     {
       "tactic": "norm_num",
-      "summary": "Normalizes and proves concrete numerical equalities, inequalities, and primality facts.",
-      "example": "example : (3 : ℚ) / 4 + 1 / 4 = 1 := by norm_num"
+      "mathMeaning": "Check concrete numerical calculation.",
+      "summary": "Evaluates and proves concrete numerical equalities, inequalities, powers, fractions, and primality facts over `ℕ`, `ℤ`, `ℚ`, and `ℝ` (where `rfl` fails).",
+      "whenToUse": "Whenever the goal contains concrete numbers (especially fractions in `ℚ` or powers in `ℝ`).",
+      "example": "example : (3 : ℚ) / 4 + 1 / 4 = 1 := by\n  norm_num"
     },
     {
       "tactic": "linarith / nlinarith",
-      "summary": "Closes linear inequalities from hypotheses; nlinarith adds quadratic witnesses like sq_nonneg.",
-      "example": "example (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by nlinarith [sq_nonneg (x - y)]"
+      "mathMeaning": "Follows from a linear combination of the inequalities (plus squares ≥ 0).",
+      "summary": "`linarith` closes linear inequalities (or derives contradictions) from hypotheses in context. `nlinarith [sq_nonneg ...]` extends it to quadratic inequalities using supplied non-negativity witnesses.",
+      "whenToUse": "`linarith` for linear chains like `x ≤ y`, `y < z` ⊢ `2*x < 2*z`; `nlinarith` for AM–GM / Cauchy-style square tricks.",
+      "example": "example (x y : ℝ) : 2 * x * y ≤ x ^ 2 + y ^ 2 := by\n  nlinarith [sq_nonneg (x - y)]"
     },
     {
-      "tactic": "positivity / field_simp",
-      "summary": "positivity proves 0 ≤ e or 0 < e structurally; field_simp clears nonzero denominators.",
-      "example": "example (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by field_simp; ring"
+      "tactic": "positivity / field_simp / calc",
+      "mathMeaning": "Sign check, clearing denominators, and chain-of-equalities display.",
+      "summary": "`positivity` proves `0 ≤ e` or `0 < e` from sums, products, and squares. `field_simp` clears nonzero denominators using `hx : x ≠ 0`. `calc` writes readable multi-step chains (`a = b := ... _ = c := ...`) just like on paper.",
+      "whenToUse": "`positivity` for sign goals; `field_simp; ring` for rational expressions; `calc` for step-by-step algebra.",
+      "example": "example (x : ℝ) (hx : x ≠ 0) : (x + 1) / x = 1 + 1 / x := by\n  field_simp\n  ring"
     }
   ],
   "lessons": [
     {
       "id": "u6-l1",
       "unitId": "unit-6",
-      "order": 16,
-      "title": "16. ring & norm_num",
+      "order": 19,
+      "title": "ring & norm_num",
       "subtitle": "Polynomial identities & numeric evaluation in Mathlib",
       "icon": "calculator-outline",
       "xpReward": 35,
@@ -144,8 +168,8 @@
     {
       "id": "u6-l2",
       "unitId": "unit-6",
-      "order": 17,
-      "title": "17. linarith, nlinarith & positivity",
+      "order": 20,
+      "title": "linarith, nlinarith & positivity",
       "subtitle": "Inequalities over ℝ and non-negativity proofs",
       "icon": "trending-up-outline",
       "xpReward": 40,
@@ -236,8 +260,8 @@
     {
       "id": "u6-l3",
       "unitId": "unit-6",
-      "order": 18,
-      "title": "18. field_simp & calc Proofs",
+      "order": 21,
+      "title": "field_simp & calc Proofs",
       "subtitle": "Clearing denominators & readable chained proofs",
       "icon": "git-commit-outline",
       "xpReward": 40,

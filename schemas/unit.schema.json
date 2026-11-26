@@ -9,6 +9,30 @@
     "title": { "type": "string" },
     "description": { "type": "string" },
     "accentColor": { "type": "string" },
+    "intro": {
+      "type": "object",
+      "description": "Plain-English orientation for math/logic students new to programming or Lean 4.",
+      "required": ["overview"],
+      "properties": {
+        "overview": { "type": "string" },
+        "mathToLean": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["math", "lean"],
+            "properties": {
+              "math": { "type": "string" },
+              "lean": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "watchOut": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
     "guidebook": {
       "type": "array",
       "items": {
@@ -17,6 +41,8 @@
         "properties": {
           "tactic": { "type": "string" },
           "summary": { "type": "string" },
+          "mathMeaning": { "type": "string" },
+          "whenToUse": { "type": "string" },
           "example": { "type": "string" }
         }
       }

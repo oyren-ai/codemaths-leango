@@ -174,6 +174,21 @@ export function loadAndValidateContent() {
     });
 
     const { $schema: _s, lessonFiles: _lf, ...unitBody } = rawUnit;
+    if (unitBody.intro !== undefined) {
+      assert(
+        typeof unitBody.intro === 'object' && typeof unitBody.intro.overview === 'string' && unitBody.intro.overview.length > 0,
+        `Unit ${rawUnit.id} intro must have a non-empty overview`
+      );
+      if (unitBody.intro.mathToLean !== undefined) {
+        assert(Array.isArray(unitBody.intro.mathToLean), `Unit ${rawUnit.id} intro.mathToLean must be an array`);
+        for (const row of unitBody.intro.mathToLean) {
+          assert(typeof row.math === 'string' && typeof row.lean === 'string', `Unit ${rawUnit.id} mathToLean row missing math/lean`);
+        }
+      }
+      if (unitBody.intro.watchOut !== undefined) {
+        assert(Array.isArray(unitBody.intro.watchOut), `Unit ${rawUnit.id} intro.watchOut must be an array`);
+      }
+    }
     units.push({
       ...unitBody,
       trackId: node.trackId,

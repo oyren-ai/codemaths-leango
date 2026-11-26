@@ -2,10 +2,32 @@
   "$schema": "../schemas/tactics.schema.json",
   "tactics": [
     {
+      "id": "colon-turnstile",
+      "name": "x : T  /  :=  /  ⊢",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Types, definitions, and the Infoview turnstile",
+      "description": "Read `x : Nat` as `x ∈ ℕ`, `hp : P` as \"`hp` is a proof of `P`\", `:=` as \"is defined as (≜)\", and `⊢ Q` as \"goal still to prove\".",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "n",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "n = 3"
+          }
+        ],
+        "goal": "n + 1 = 4"
+      },
+      "code": "-- Above ⊢: known variables & assumptions\n-- After ⊢: current goal to prove"
+    },
+    {
       "id": "rfl",
       "name": "rfl",
       "category": "Core",
-      "unitNumber": 1,
+      "unitNumber": 2,
       "tagline": "Close reflexive equalities",
       "description": "Proves any goal of the form `a = b` where both sides reduce by definition to the same expression (e.g., `2 + 2 = 4` or `n + 0 = n`).",
       "before": {
@@ -33,7 +55,7 @@
       "id": "intro",
       "name": "intro h",
       "category": "Logic",
-      "unitNumber": 2,
+      "unitNumber": 3,
       "tagline": "Assume a premise or ∀ variable",
       "description": "Turns an implication goal `⊢ P → Q` into a hypothesis `h : P` and remaining goal `⊢ Q`. Also works on `∀ x, ...` and `¬ P`.",
       "before": {
@@ -56,7 +78,7 @@
       "id": "exact",
       "name": "exact t",
       "category": "Core",
-      "unitNumber": 2,
+      "unitNumber": 3,
       "tagline": "Close goal with an exact term",
       "description": "Closes the current goal immediately when term `t` has the exact type requested after `⊢`.",
       "before": {
@@ -84,7 +106,7 @@
       "id": "apply",
       "name": "apply h",
       "category": "Logic",
-      "unitNumber": 2,
+      "unitNumber": 3,
       "tagline": "Reason backward from the goal",
       "description": "Given `h : P → Q` and goal `⊢ Q`, matches the conclusion `Q` and replaces the goal with its premise `⊢ P`.",
       "before": {
@@ -111,7 +133,7 @@
       "id": "have",
       "name": "have h : T := p",
       "category": "Logic",
-      "unitNumber": 2,
+      "unitNumber": 3,
       "tagline": "Add a forward intermediate fact",
       "description": "Introduces a new derived hypothesis `h : T` into your local context without changing the goal.",
       "before": {
@@ -151,7 +173,7 @@
       "id": "constructor",
       "name": "constructor",
       "category": "Logic",
-      "unitNumber": 3,
+      "unitNumber": 4,
       "tagline": "Split ∧ or ↔ goals into parts",
       "description": "Splits `⊢ P ∧ Q` into subgoals `⊢ P` and `⊢ Q`, or splits `⊢ P ↔ Q` into `⊢ P → Q` and `⊢ Q → P`.",
       "before": {
@@ -187,7 +209,7 @@
       "id": "left-right",
       "name": "left / right",
       "category": "Logic",
-      "unitNumber": 3,
+      "unitNumber": 4,
       "tagline": "Choose a side of ⊢ P ∨ Q",
       "description": "`left` turns `⊢ P ∨ Q` into `⊢ P`; `right` turns it into `⊢ Q`. Equivalent to `apply Or.inl` / `apply Or.inr`.",
       "before": {
@@ -214,7 +236,7 @@
       "id": "cases",
       "name": "cases h with",
       "category": "Logic",
-      "unitNumber": 3,
+      "unitNumber": 4,
       "tagline": "Case-split a hypothesis",
       "description": "Splits an inductive hypothesis like `P ∨ Q`, `P ∧ Q`, `∃ x, P x`, or `Bool` into one branch per constructor.",
       "before": {
@@ -242,7 +264,7 @@
       "id": "contradiction",
       "name": "contradiction",
       "category": "Logic",
-      "unitNumber": 3,
+      "unitNumber": 4,
       "tagline": "Close goal from clashing hypotheses",
       "description": "Closes any goal immediately if the context contains `False`, or both `hp : P` and `hnp : ¬ P`.",
       "before": {
@@ -278,7 +300,7 @@
       "id": "rw",
       "name": "rw [h] / rw [← h]",
       "category": "Equality",
-      "unitNumber": 4,
+      "unitNumber": 5,
       "tagline": "Substitute equalities or ↔ in the goal",
       "description": "`rw [h]` replaces the left side of `h : a = b` with `b`. Prefix with `←` to rewrite right-to-left (`b` → `a`). Automatically closes reflexive goals.",
       "before": {
@@ -313,7 +335,7 @@
       "id": "simp",
       "name": "simp / simp [h]",
       "category": "Automation",
-      "unitNumber": 4,
+      "unitNumber": 5,
       "tagline": "Simplify using @[simp] lemmas",
       "description": "Runs Lean 4’s confluent rewrite engine using standard simplification lemmas plus any extra hypotheses listed in brackets.",
       "before": {
@@ -341,7 +363,7 @@
       "id": "omega",
       "name": "omega",
       "category": "Automation",
-      "unitNumber": 4,
+      "unitNumber": 5,
       "tagline": "Solve linear Nat/Int arithmetic",
       "description": "Built-in decision procedure for linear equalities, inequalities, and divisibility over `Nat` and `Int`.",
       "before": {
@@ -377,7 +399,7 @@
       "id": "exists-angle",
       "name": "⟨w, proof⟩",
       "category": "Quantifiers",
-      "unitNumber": 5,
+      "unitNumber": 6,
       "tagline": "Anonymous constructor for ∧, ↔, ∃",
       "description": "Constructs pairs (`P ∧ Q`), bi-implications (`P ↔ Q`), and existentials (`∃ x, P x`) concisely.",
       "before": {
@@ -395,7 +417,7 @@
       "id": "induction",
       "name": "induction n with",
       "category": "Quantifiers",
-      "unitNumber": 5,
+      "unitNumber": 6,
       "tagline": "Prove properties for all Nat",
       "description": "Splits a goal on `n : Nat` into `| zero =>` (base case) and `| succ n ih =>` (inductive step with hypothesis `ih`).",
       "before": {

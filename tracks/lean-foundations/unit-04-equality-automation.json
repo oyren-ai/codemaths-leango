@@ -1,37 +1,61 @@
 {
   "$schema": "../../schemas/unit.schema.json",
   "id": "unit-4",
-  "number": 4,
-  "title": "Equality & Automation",
-  "description": "Substitute equalities with rw, flip directions with ←, and unleash simp & omega.",
+  "number": 5,
+  "title": "Equality, ↔ & Automation",
+  "description": "Substitute equalities and equivalences with rw, flip directions with ←, and automate routine algebra with simp & omega.",
   "accentColor": "#d97706",
+  "intro": {
+    "overview": "On paper, substitution feels effortless: \"since a = b, replace a with b\". In Lean, `rw [h]` performs exact substitution — and works for both equalities (`a = b`) and logical equivalences (`P ↔ Q`). Once you understand manual rewriting, Lean's built-in simplifier (`simp`) and linear integer/natural-number solver (`omega`) take over tedious routine steps.",
+    "mathToLean": [
+      { "math": "Substitute a = b into the goal", "lean": "rw [h]", "note": "Replaces left-hand side `a` with right-hand side `b`" },
+      { "math": "Substitute backwards (b ↦ a)", "lean": "rw [← h]", "note": "Left arrow flips the direction of `h : a = b`" },
+      { "math": "P if and only if Q", "lean": "P ↔ Q", "note": "Split with `constructor`, or extract `h.mp` (⇒) and `h.mpr` (⇐)" },
+      { "math": "By symmetry of equality", "lean": "h.symm", "note": "Turns `h : a = b` into `b = a`" },
+      { "math": "Routine algebraic simplification", "lean": "simp", "note": "Applies built-in simplification identities (e.g. `0 + n = n`)" },
+      { "math": "Linear arithmetic over ℕ or ℤ", "lean": "omega", "note": "Decides linear equations, inequalities, and parity" }
+    ],
+    "watchOut": [
+      "`rw` always rewrites left-to-right unless you add `←`. If `h : a = b` and your goal mentions `b` instead of `a`, write `rw [← h]`.",
+      "In Lean 4, `rw` automatically tries `rfl` after rewriting — so once both sides match, the goal closes immediately without needing an extra `rfl`.",
+      "`omega` handles *linear* arithmetic on `Nat`/`Int` (like `2 * n + 1 ≠ 2 * m` or `a < b → a + 1 ≤ b`), not nonlinear products like `a * b` or real numbers `ℝ` (for those, see Unit 7)."
+    ]
+  },
   "guidebook": [
     {
       "tactic": "rw [h]",
-      "summary": "Replaces the left side of `h : a = b` with `b` in the goal (and auto-closes trivial `x = x`).",
-      "example": "rw [h1, h2]"
+      "mathMeaning": "Substitute using equation (or equivalence) h.",
+      "summary": "Replaces occurrences of the left side of `h : a = b` (or `h : P ↔ Q`) with the right side in the goal. You can chain multiple rewrites in one list: `rw [h1, h2]`.",
+      "whenToUse": "Whenever you have an equality `a = b` or iff `P ↔ Q` and want to substitute one side for the other in the goal.",
+      "example": "-- Given h1 : a = b, h2 : b = c, goal ⊢ a = c:\nrw [h1, h2]   -- turns goal into c = c and closes by rfl"
     },
     {
       "tactic": "rw [← h]",
-      "summary": "Rewrites in the reverse direction: replaces `b` with `a` using `h : a = b`.",
-      "example": "rw [← h]"
+      "mathMeaning": "Substitute backwards (replace right side with left side).",
+      "summary": "Rewrites in the reverse direction: given `h : a = b`, replaces `b` with `a` in the goal.",
+      "whenToUse": "When the expression appearing in your goal matches the *right-hand* side of `h`.",
+      "example": "theorem eq_flip (h : a = b) : b = a := by\n  rw [← h]"
     },
     {
       "tactic": "h.mp / h.mpr",
-      "summary": "For `h : P ↔ Q`, `h.mp : P → Q` and `h.mpr : Q → P`.",
-      "example": "exact ⟨h.mpr, h.mp⟩"
+      "mathMeaning": "(⇒) forward direction and (⇐) converse direction of ↔.",
+      "summary": "For an \"if and only if\" hypothesis `h : P ↔ Q`, `h.mp : P → Q` (modus ponens) gives the forward implication and `h.mpr : Q → P` gives the reverse. Use `constructor` to prove `⊢ P ↔ Q` in two directions.",
+      "whenToUse": "Use `h.mp` / `h.mpr` to extract one direction from `h : P ↔ Q`, or `rw [h]` to substitute `P` with `Q` directly.",
+      "example": "theorem iff_flip (h : P ↔ Q) : Q ↔ P := by\n  exact ⟨h.mpr, h.mp⟩"
     },
     {
       "tactic": "simp / omega",
-      "summary": "`simp` applies simplification lemmas; `omega` decides linear arithmetic over `Nat` and `Int`.",
-      "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by omega"
+      "mathMeaning": "Automatic simplification & linear arithmetic solver.",
+      "summary": "`simp` applies Lean's library of standard identities (add local hypotheses via `simp [h]`). `omega` decides linear equalities, inequalities, and divisibility/parity facts over `Nat` and `Int`.",
+      "whenToUse": "Use `simp` for identities like `0 + n + 0 = n` or `xs ++ [] = xs`; use `omega` for linear `Nat`/`Int` inequalities.",
+      "example": "theorem arith (a b : Nat) (h : a < b) : a + 1 ≤ b := by\n  omega"
     }
   ],
   "lessons": [
     {
       "id": "u4-l1",
       "unitId": "unit-4",
-      "order": 10,
+      "order": 13,
       "title": "Rewriting with rw",
       "subtitle": "rw [h] and reverse rw [← h]",
       "icon": "swap-horizontal-outline",
@@ -305,7 +329,7 @@
     {
       "id": "u4-l2",
       "unitId": "unit-4",
-      "order": 11,
+      "order": 14,
       "title": "Bi-implication ↔",
       "subtitle": "constructor, .mp & .mpr",
       "icon": "git-compare-outline",
@@ -513,7 +537,7 @@
     {
       "id": "u4-l3",
       "unitId": "unit-4",
-      "order": 12,
+      "order": 15,
       "title": "simp & omega",
       "subtitle": "Built-in Lean 4 automation",
       "icon": "flash-outline",
