@@ -276,7 +276,7 @@
               "editorTemplate": "{{answer}} := by rfl",
               "kind": "assemble",
               "prompt": "State: \"For any natural number n, n = n\"",
-              "subtitle": "Variables placed in `(n : Nat)` before `:` act as \"Let n ∈ ℕ be arbitrary\".",
+              "subtitle": "Write a theorem named `same` with an explicit natural-number binder.",
               "hint": "Start with `theorem same`, then `(n : Nat)`, then `:`, then `n = n`.",
               "explanation": "`theorem same (n : Nat) : n = n` reads: \"Theorem (`same`): Let n ∈ ℕ. Then n = n.\"",
               "answerTokens": [
@@ -698,7 +698,7 @@
               "id": "u1-l1-e2",
               "kind": "assemble",
               "prompt": "Define a natural number x equal to 7",
-              "subtitle": "Tap tokens in order to build the definition.",
+              "subtitle": "Give `x` an explicit type annotation in the definition.",
               "hint": "Start with def, then the name, colon, type, :=, and value.",
               "explanation": "In Lean 4, `def x : Nat := 7` binds the name `x` with type `Nat` to the value `7`.",
               "answerTokens": [
@@ -819,6 +819,7 @@
               "id": "u1-l2-e2",
               "kind": "assemble",
               "prompt": "Build the identity map x ↦ x on Nat",
+              "subtitle": "Use a `fun` expression whose body is the input variable.",
               "prefix": "def idNat : Nat → Nat :=",
               "hint": "Start with `fun`, name the input `x`, write `=>`, and return `x`.",
               "explanation": "`fun x => x` is Lean's way of writing the map x ↦ x (called a lambda expression).",
@@ -877,9 +878,19 @@
               "id": "u1-l2-e5",
               "kind": "assemble",
               "prompt": "Write a lambda that ignores its second input",
+              "subtitle": "Use a `fun` expression with two named inputs and a variable as its body.",
               "prefix": "def first (A B : Type) : A → B → A :=",
               "hint": "Take `a` and `b`, then return `a`.",
               "explanation": "`fun a b => a` accepts two arguments in sequence and returns the first.",
+              "altAnswers": [
+                [
+                  "fun",
+                  "b",
+                  "a",
+                  "=>",
+                  "b"
+                ]
+              ],
               "answerTokens": [
                 "fun",
                 "a",
@@ -934,8 +945,8 @@
                       "note": "Introduce an implication premise"
                     },
                     {
-                      "code": "constructor",
-                      "note": "Split a conjunction"
+                      "code": "exact False.elim",
+                      "note": "Needs a proof of False"
                     }
                   ],
                   "correctIndex": 0,
@@ -1383,6 +1394,15 @@
               "prefix": "theorem second_term (P Q : Prop) : P → Q → Q :=",
               "hint": "Under Curry–Howard, a proof of `P → Q → Q` is just a function `fun hp hq => hq`.",
               "explanation": "A proof of an implication IS a function from proofs of the premise to proofs of the conclusion!",
+              "altAnswers": [
+                [
+                  "fun",
+                  "hq",
+                  "hp",
+                  "=>",
+                  "hp"
+                ]
+              ],
               "answerTokens": [
                 "fun",
                 "hp",
@@ -2386,6 +2406,14 @@
               "theoremSignature": "theorem my_or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
               "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
               "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
+              "altAnswers": [
+                [
+                  "intro h",
+                  "cases h with",
+                  "| inr hq => exact Or.inl hq",
+                  "| inl hp => exact Or.inr hp"
+                ]
+              ],
               "correctLines": [
                 {
                   "id": "l1",
@@ -2689,6 +2717,11 @@
               "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
               "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
               "codeTemplate": "theorem boom (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+              "altAnswers": [
+                [
+                  "trivial"
+                ]
+              ],
               "answers": [
                 "contradiction"
               ],
@@ -2721,7 +2754,7 @@
               "distractorLines": [
                 {
                   "id": "d1",
-                  "code": "trivial",
+                  "code": "rw [hnp]",
                   "indent": 1
                 }
               ]
@@ -3988,7 +4021,7 @@
                       "code": "rw [Nat.add_succ]"
                     },
                     {
-                      "code": "constructor"
+                      "code": "exact Nat.add_comm"
                     }
                   ],
                   "correctIndex": 0,

@@ -274,6 +274,9 @@
           "prefix": "theorem second_term (P Q : Prop) : P → Q → Q :=",
           "hint": "Under Curry–Howard, a proof of `P → Q → Q` is just a function `fun hp hq => hq`.",
           "explanation": "A proof of an implication IS a function from proofs of the premise to proofs of the conclusion!",
+          "altAnswers": [
+            ["fun", "hq", "hp", "=>", "hp"]
+          ],
           "answerTokens": [
             "fun",
             "hp",

@@ -240,7 +240,7 @@
           "editorTemplate": "{{answer}} := by rfl",
           "kind": "assemble",
           "prompt": "State: \"For any natural number n, n = n\"",
-          "subtitle": "Variables placed in `(n : Nat)` before `:` act as \"Let n ∈ ℕ be arbitrary\".",
+          "subtitle": "Write a theorem named `same` with an explicit natural-number binder.",
           "hint": "Start with `theorem same`, then `(n : Nat)`, then `:`, then `n = n`.",
           "explanation": "`theorem same (n : Nat) : n = n` reads: \"Theorem (`same`): Let n ∈ ℕ. Then n = n.\"",
           "answerTokens": [
