@@ -1,6 +1,6 @@
 {
   "name": "@oyren-ai/codemaths-leango",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "description": "Human-readable, graph-structured Lean 4 & Mathlib curriculum content for LeanGo (CodeMaths)",

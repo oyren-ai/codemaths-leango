@@ -1,0 +1,502 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-8",
+  "number": 1,
+  "title": "Values, Variables & Types",
+  "description": "Brand new to coding? Start from scratch with values, expressions, #eval, def, let, #check, and Lean 4's core types.",
+  "accentColor": "#10b981",
+  "intro": {
+    "overview": "Every computer program starts with **values** (numbers like `42`, text like `\"Lean\"`, and yes/no flags like `true`), **expressions** that combine values to compute new results, and **variables** that give those values reusable names. Lean 4 checks the **type** of every expression before your code ever runs, catching mismatched text and numbers automatically.",
+    "mathToLean": [
+      { "math": "Run an expression & see its output", "lean": "#eval 2 + 3 * 4", "note": "Prints `14` in the Lean Infoview" },
+      { "math": "Define a reusable named value", "lean": "def score : Nat := 100", "note": "`:` gives the type; `:=` gives the value" },
+      { "math": "Create a local helper variable", "lean": "let tax : Nat := 3", "note": "Lives only inside the current definition" },
+      { "math": "Ask Lean for an expression's type", "lean": "#check \"hello\"", "note": "Reports `\"hello\" : String`" },
+      { "math": "Join two pieces of text", "lean": "\"Hi, \" ++ \"Lean\"", "note": "Strings join with `++`, not `+`" },
+      { "math": "Whole numbers ≥ 0 vs signed integers", "lean": "Nat vs Int", "note": "`Nat` is 0, 1, 2, …; `Int` also includes -1, -2, …" }
+    ],
+    "watchOut": [
+      "`Nat` has no negative numbers: subtracting past zero clamps at `0` (so `(3 : Nat) - 5 = 0`). Use `Int` whenever you need negatives like `-2`.",
+      "Do not mix up `:=`, `=`, and `==`: `:=` defines a name (`def x : Nat := 5`), `=` writes a mathematical claim (`2 + 2 = 4`), and `==` tests whether two values are equal (`true`/`false`).",
+      "Text values (`String`) always use double quotes like `\"Lean\"` and combine with `++`, never `+`."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "#eval expr",
+      "mathMeaning": "Compute and display the result of expr",
+      "summary": "The `#eval` command runs any concrete Lean 4 expression immediately and prints its value. It is the quickest way to experiment with arithmetic, string joining (`++`), and booleans.",
+      "whenToUse": "Use `#eval` whenever you want to run an expression or test a function on sample inputs.",
+      "example": "#eval 2 + 3 * 4\n#eval \"Hello, \" ++ \"Lean!\"\n#eval 10 % 3"
+    },
+    {
+      "tactic": "def name : Type := value",
+      "mathMeaning": "Create a reusable top-level definition",
+      "summary": "A `def` binds a name permanently in your file. Writing `: Type` explicitly tells Lean (and human readers) what kind of value the name holds, and `:=` supplies its value.",
+      "whenToUse": "Use `def` for constants and functions that other parts of your program will reuse.",
+      "example": "def score : Nat := 100\ndef player : String := \"Ada\"\n#eval score + 25"
+    },
+    {
+      "tactic": "let name : Type := value",
+      "mathMeaning": "Bind a local helper variable inside an expression",
+      "summary": "Inside a `def`, `let` names an intermediate result so you can break a bigger calculation into clear, readable steps without polluting the whole file.",
+      "whenToUse": "Use `let` inside a definition to avoid repeating a sub-calculation or to give a formula clear step-by-step names.",
+      "example": "def totalCost : Nat :=\n  let price : Nat := 12\n  let tax : Nat := 3\n  price + tax\n#eval totalCost"
+    },
+    {
+      "tactic": "#check expr & Core Types",
+      "mathMeaning": "Inspect an expression's type (Nat, Int, Bool, String)",
+      "summary": "`#check` asks Lean what type an expression has without running it. Lean's four everyday data types are `Nat` (0, 1, 2, …), `Int` (…, -2, -1, 0, 1, …), `Bool` (`true`/`false`), and `String` (text in quotes).",
+      "whenToUse": "Use `#check` whenever you are unsure what type a value or expression has.",
+      "example": "#check (42 : Nat)\n#check (-7 : Int)\n#check true\n#check \"Lean 4\""
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u8-l1",
+      "unitId": "unit-8",
+      "order": 1,
+      "title": "Values, Expressions & #eval",
+      "subtitle": "Numbers, strings, booleans & running code",
+      "icon": "terminal-outline",
+      "xpReward": 20,
+      "tacticsIntroduced": [
+        "#eval",
+        "++",
+        "%",
+        "rfl"
+      ],
+      "exercises": [
+        {
+          "id": "u8-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean 4 expression to the value `#eval` prints",
+          "subtitle": "Lean follows standard arithmetic order of operations and joins strings with `++`.",
+          "hint": "Multiplication `*` runs before `+`, `/` drops remainders on `Nat`, and `%` gives the remainder.",
+          "explanation": "Expressions compute values: `2 + 3 * 4` evaluates to `14`, `\"Hi, \" ++ \"Lean\"` concatenates text, `10 / 3` gives quotient `3`, and `10 % 3` gives remainder `1`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "2 + 3 * 4",
+              "right": "14 (multiplication happens first)"
+            },
+            {
+              "id": "p2",
+              "left": "\"Hi, \" ++ \"Lean\"",
+              "right": "\"Hi, Lean\" (joined text)"
+            },
+            {
+              "id": "p3",
+              "left": "10 / 3",
+              "right": "3 (whole-number quotient)"
+            },
+            {
+              "id": "p4",
+              "left": "10 % 3",
+              "right": "1 (remainder after dividing)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e2",
+          "kind": "assemble",
+          "prompt": "Use `#eval` to compute `10 - 4`",
+          "subtitle": "Commands that ask Lean to run or inspect code begin with `#`.",
+          "hint": "Put `#eval` first, followed by `10`, `-`, and `4`.",
+          "explanation": "`#eval 10 - 4` evaluates the arithmetic expression and prints `6` in the Infoview.",
+          "answerTokens": [
+            "#eval",
+            "10",
+            "-",
+            "4"
+          ],
+          "distractors": [
+            "#check",
+            "def",
+            "+",
+            ":="
+          ]
+        },
+        {
+          "id": "u8-l1-e3",
+          "kind": "fill_sorry",
+          "prompt": "Fill in the string-joining operator and multiplication operator",
+          "subtitle": "Strings combine with `++`, and numbers multiply with `*`.",
+          "hint": "Use `++` between the two quoted strings, and `*` between `(2 + 3)` and `4`.",
+          "explanation": "In Lean 4, `++` appends two strings (producing `\"Hello, Lean\"`), while `(2 + 3) * 4` evaluates the parentheses first to get `20`.",
+          "codeTemplate": "#eval \"Hello, \" ___0___ \"Lean\"\n#eval (2 + 3) ___1___ 4",
+          "answers": [
+            "++",
+            "*"
+          ],
+          "choices": [
+            "++",
+            "*",
+            "def",
+            ":=",
+            "→"
+          ]
+        },
+        {
+          "id": "u8-l1-e4",
+          "kind": "tactic_step",
+          "prompt": "Check a computed result permanently with `rfl`",
+          "subtitle": "Besides printing with `#eval`, Lean can permanently verify that `(2 + 3) * 4 = 20`.",
+          "theoremSignature": "theorem eval_check : (2 + 3) * 4 = 20 := by",
+          "hint": "Pick `rfl` so Lean evaluates both sides of `=` and confirms they match.",
+          "explanation": "`rfl` asks Lean to evaluate both sides of an equality and verify that they compute to the exact same value (`20`).",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "(2 + 3) * 4 = 20"
+              },
+              "prompt": "Choose the tactic that verifies both sides compute to 20:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Evaluate both sides and confirm equality"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Only used for → or ∀ goals"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Skips checking the equation"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e5",
+          "kind": "assemble",
+          "prompt": "Use `#eval` to join `\"Code\"` followed by `\"Maths\"`",
+          "subtitle": "Combine two `String` literals in order using `++`.",
+          "hint": "Start with `#eval`, then `\"Code\"`, `++`, and `\"Maths\"`.",
+          "explanation": "`#eval \"Code\" ++ \"Maths\"` joins the two strings in order and prints `\"CodeMaths\"`.",
+          "answerTokens": [
+            "#eval",
+            "\"Code\"",
+            "++",
+            "\"Maths\""
+          ],
+          "distractors": [
+            "+",
+            "#check",
+            ":="
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u8-l2",
+      "unitId": "unit-8",
+      "order": 2,
+      "title": "Variables, def & let",
+      "subtitle": "Naming values & local helper steps",
+      "icon": "cube-outline",
+      "xpReward": 20,
+      "tacticsIntroduced": [
+        "def",
+        "let",
+        ":",
+        ":="
+      ],
+      "exercises": [
+        {
+          "id": "u8-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each definition keyword or symbol with its job",
+          "subtitle": "Lean separates declaring a type (`:`) from assigning a value (`:=`).",
+          "hint": "`def` creates a reusable definition, while `let` creates a local helper inside a block.",
+          "explanation": "Every Lean variable binding has the same rhythm: keyword (`def` or `let`), name, optional `: Type`, and `:= value`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "def",
+              "right": "Starts a reusable top-level definition"
+            },
+            {
+              "id": "p2",
+              "left": "let",
+              "right": "Creates a local helper inside a block"
+            },
+            {
+              "id": "p3",
+              "left": ": Nat",
+              "right": "Annotates the variable's type"
+            },
+            {
+              "id": "p4",
+              "left": ":= 42",
+              "right": "Assigns the value 42 to the name"
+            }
+          ]
+        },
+        {
+          "id": "u8-l2-e2",
+          "kind": "assemble",
+          "prompt": "Define a natural number named `score` with value `100`",
+          "subtitle": "Include the explicit `: Nat` type annotation.",
+          "hint": "Follow the pattern `def <name> : <Type> := <value>`.",
+          "explanation": "`def score : Nat := 100` declares a constant `score` of type `Nat` whose value is `100`.",
+          "answerTokens": [
+            "def",
+            "score",
+            ":",
+            "Nat",
+            ":=",
+            "100"
+          ],
+          "distractors": [
+            "let",
+            "=",
+            "String",
+            "#eval"
+          ]
+        },
+        {
+          "id": "u8-l2-e3",
+          "kind": "fill_sorry",
+          "prompt": "Use `let` to define a local `price` and add `tax`",
+          "subtitle": "Local `let` bindings keep multi-step calculations easy to read.",
+          "hint": "Start the local binding with `let`, then add `tax` on the final line.",
+          "explanation": "`let price : Nat := 12` and `let tax : Nat := 3` exist only inside `totalCost`, and the final expression `price + tax` is the returned value (`15`).",
+          "codeTemplate": "def totalCost : Nat :=\n  ___0___ price : Nat := 12\n  let tax : Nat := 3\n  price + ___1___",
+          "answers": [
+            "let",
+            "tax"
+          ],
+          "choices": [
+            "let",
+            "tax",
+            "def",
+            "Nat",
+            "String"
+          ]
+        },
+        {
+          "id": "u8-l2-e4",
+          "kind": "predict_goal",
+          "prompt": "What does `dsimp` turn `(let x := n; x + 1) = 1 + n` into?",
+          "subtitle": "`dsimp` substitutes a local `let` variable's value directly into its body.",
+          "hint": "Replace `x` with `n` inside `x + 1` while leaving the right side `1 + n` unchanged.",
+          "explanation": "A `let` expression `let x := n; x + 1` is just a readable name for `n + 1`. Running `dsimp` expands `x` to `n`, leaving `n + 1 = 1 + n`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "(let x := n; x + 1) = 1 + n"
+          },
+          "appliedTactic": "dsimp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "n + 1 = 1 + n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "x + 1 = 1 + x"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u8-l2-e5",
+          "kind": "fill_sorry",
+          "prompt": "Compute a rectangle's perimeter using a `let` helper",
+          "subtitle": "Bind `half := w + h`, then multiply `half` by `2`.",
+          "hint": "Use `:=` after `half` and return `half * 2` on the last line.",
+          "explanation": "Using `let half := w + h` lets you name an intermediate value once and reuse it in `half * 2`.",
+          "codeTemplate": "def perimeter (w h : Nat) : Nat :=\n  let half ___0___ w + h\n  ___1___ * 2",
+          "answers": [
+            ":=",
+            "half"
+          ],
+          "choices": [
+            ":=",
+            "half",
+            "=",
+            "def",
+            "Nat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u8-l3",
+      "unitId": "unit-8",
+      "order": 3,
+      "title": "Types & #check",
+      "subtitle": "Nat, Int, Bool, String & type safety",
+      "icon": "layers-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "#check",
+        "Nat",
+        "Int",
+        "Bool",
+        "String"
+      ],
+      "exercises": [
+        {
+          "id": "u8-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean 4 value with its core data type",
+          "subtitle": "Every value in Lean belongs to a specific type.",
+          "hint": "Negative numbers require `Int`, non-negative whole numbers use `Nat`, and quoted text uses `String`.",
+          "explanation": "`Nat` stores 0, 1, 2, …; `Int` stores signed integers including negatives; `Bool` stores `true` or `false`; and `String` stores quoted text.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "(0 : Nat)",
+              "right": "Nat (non-negative whole number)"
+            },
+            {
+              "id": "p2",
+              "left": "(-5 : Int)",
+              "right": "Int (signed integer, allows negatives)"
+            },
+            {
+              "id": "p3",
+              "left": "false",
+              "right": "Bool (yes/no truth value)"
+            },
+            {
+              "id": "p4",
+              "left": "\"Lean 4\"",
+              "right": "String (quoted text)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l3-e2",
+          "kind": "assemble",
+          "prompt": "Ask Lean to show the type of `\"hello\"` using `#check`",
+          "subtitle": "`#check` inspects types without running any computation.",
+          "hint": "Write `#check` followed by the string literal `\"hello\"`.",
+          "explanation": "`#check \"hello\"` prints `\"hello\" : String` in the Infoview.",
+          "answerTokens": [
+            "#check",
+            "\"hello\""
+          ],
+          "distractors": [
+            "#eval",
+            "String",
+            "def",
+            ":="
+          ]
+        },
+        {
+          "id": "u8-l3-e3",
+          "kind": "fill_sorry",
+          "prompt": "Annotate a negative temperature (`Int`) and its scale label (`String`)",
+          "subtitle": "Choose the type that matches each literal value.",
+          "hint": "`-4` is negative so it needs `Int`; `\"C\"` is in quotes so it needs `String`.",
+          "explanation": "`Nat` cannot represent `-4`, so `temp` must have type `Int`. Quoted text like `\"C\"` always has type `String`.",
+          "codeTemplate": "def temp : ___0___ := -4\ndef scale : ___1___ := \"C\"",
+          "answers": [
+            "Int",
+            "String"
+          ],
+          "choices": [
+            "Int",
+            "String",
+            "Nat",
+            "Bool",
+            "Prop"
+          ]
+        },
+        {
+          "id": "u8-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Contrast `Nat` subtraction with `Int` subtraction",
+          "subtitle": "On `Nat`, subtraction never goes below `0`; on `Int`, negative results work normally.",
+          "hint": "`(3 : Nat) - 5` clamps at `0`, while `(3 : Int) - 5` equals `-2`.",
+          "explanation": "Truncating subtraction on `Nat` (`3 - 5 = 0`) is one of Lean's biggest surprises for beginners. Switch to `Int` whenever you expect negative answers!",
+          "codeTemplate": "theorem nat_trunc : (3 : Nat) - 5 = ___0___ := by rfl\ntheorem int_sub : (3 : Int) - 5 = ___1___ := by rfl",
+          "answers": [
+            "0",
+            "-2"
+          ],
+          "choices": [
+            "0",
+            "-2",
+            "2",
+            "5",
+            "-5"
+          ]
+        },
+        {
+          "id": "u8-l3-e5",
+          "kind": "tactic_step",
+          "prompt": "Verify signed `Int` arithmetic with `rfl`",
+          "subtitle": "Adding two negative `Int` values computes directly inside Lean.",
+          "theoremSignature": "theorem freezing_drop : (-3 : Int) + (-4) = -7 := by",
+          "hint": "Both sides evaluate to `-7`, so `rfl` closes the goal immediately.",
+          "explanation": "`rfl` works on `Int`, `Nat`, `Bool`, and `String` equalities whenever both sides compute to the same value.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "(-3 : Int) + (-4) = -7"
+              },
+              "prompt": "Pick the tactic that verifies `(-3 : Int) + (-4) = -7`:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Both sides reduce to -7"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Needs an implication or ∀ goal"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Leaves the check unproven"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

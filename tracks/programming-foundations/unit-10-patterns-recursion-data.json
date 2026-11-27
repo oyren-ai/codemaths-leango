@@ -1,0 +1,486 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-10",
+  "number": 3,
+  "title": "Pattern Matching, Recursion & Data",
+  "description": "Inspect values cleanly with match, solve repeating problems with recursion, and model real data with List, Option, and structure.",
+  "accentColor": "#059669",
+  "intro": {
+    "overview": "Real programs inspect structured data, repeat work without loops via **recursion**, and bundle related fields into custom types. In Lean 4, `match ... with` branches exhaustively on a value's shape, recursive functions shrink an input toward a base case, and `List`, `Option`, and `structure` let you represent collections, optional values, and custom records safely.",
+    "mathToLean": [
+      { "math": "Branch on a value's cases", "lean": "match n with | 0 => ... | k + 1 => ...", "note": "Lean checks that no case is missed" },
+      { "math": "Wildcard catch-all branch", "lean": "| _ => ...", "note": "Matches any remaining value without naming it" },
+      { "math": "Recursive step on n = k + 1", "lean": "def fact (n : Nat) : Nat := ...", "note": "Base case `0` stops the recursion" },
+      { "math": "Empty list & head :: tail", "lean": "[]  and  x :: xs", "note": "Shorthand `[1, 2, 3]` means `1 :: 2 :: 3 :: []`" },
+      { "math": "Optional result (may be absent)", "lean": "Option Nat  (none | some x)", "note": "Prevents null-pointer crashes" },
+      { "math": "Custom record with named fields", "lean": "structure Point where x : Nat; y : Nat", "note": "Access fields with dot notation: `p.x`" }
+    ],
+    "watchOut": [
+      "Lean 4 enforces **exhaustiveness** on `match` (you must cover every possible case) and **termination** on recursion (recursive calls must shrink the input toward the base case).",
+      "Always place a wildcard branch `| _ => ...` **last** — putting it first swallows every later pattern.",
+      "On `List`, `::` prepends a single element (`1 :: [2, 3] = [1, 2, 3]`), while `++` joins two lists (`[1] ++ [2, 3] = [1, 2, 3]`)."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "match x with | pat => body",
+      "mathMeaning": "Inspect x and run the matching branch",
+      "summary": "Pattern matching compares a value against patterns from top to bottom. For `Nat`, you can match `0`, `1`, `k + 1` (any positive number, binding its predecessor to `k`), or `_` (catch-all wildcard).",
+      "whenToUse": "Use `match` whenever a value has multiple cases (`Bool`, `Nat`, `List`, `Option`) — it is clearer and safer than nested `if` chains.",
+      "example": "def describe (n : Nat) : String :=\n  match n with\n  | 0 => \"zero\"\n  | 1 => \"one\"\n  | _ => \"many\"\n#eval describe 0\n#eval describe 4"
+    },
+    {
+      "tactic": "Recursive def (Base Case + Step)",
+      "mathMeaning": "Solve a problem of size k + 1 using the answer for k",
+      "summary": "A recursive function calls itself on a strictly smaller input (`k` instead of `k + 1`) until it hits the base case (`0`). Lean checks automatically that your recursion always terminates.",
+      "whenToUse": "Use recursion for sums (`sumTo`), products (`fact`), countdowns, and walking through lists.",
+      "example": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\n#eval fact 5"
+    },
+    {
+      "tactic": "List α & Option α",
+      "mathMeaning": "Ordered sequences (`[]`, `x :: xs`) & safe optional values (`none`, `some v`)",
+      "summary": "A `List α` is either empty (`[]`) or a first element `x` prepended to a smaller list `xs` (`x :: xs`). An `Option α` is either `none` (missing) or `some v` (present), letting functions like `safeHead` handle empty lists without crashing.",
+      "whenToUse": "Use `List` for ordered collections and `Option` whenever a lookup or computation might have no result.",
+      "example": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x\n#eval safeHead [10, 20]\n#eval safeHead []"
+    },
+    {
+      "tactic": "structure Name where",
+      "mathMeaning": "Define a custom record type with named fields",
+      "summary": "`structure` bundles related fields into a single type. Construct a value with `{ field := val, ... }` and read any field with dot notation (`p.x`).",
+      "whenToUse": "Use `structure` whenever you want to group related data—like coordinates, user profiles, or settings—under one clear name.",
+      "example": "structure Point where\n  x : Nat\n  y : Nat\ndef p : Point := { x := 3, y := 4 }\n#eval p.x + p.y"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u10-l1",
+      "unitId": "unit-10",
+      "order": 7,
+      "title": "Pattern Matching (match)",
+      "subtitle": "Exhaustive branches & wildcard _",
+      "icon": "git-merge-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "match ... with",
+        "| pat =>",
+        "_"
+      ],
+      "exercises": [
+        {
+          "id": "u10-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each pattern-matching piece to its meaning",
+          "subtitle": "`match` inspects a value by shape from top to bottom.",
+          "hint": "`_` is the wildcard catching any value not matched above it.",
+          "explanation": "Pattern matching makes branching explicit: `match x with` begins the branches, `| 0 =>` handles zero, `| k + 1 =>` splits off 1 from any positive `Nat`, and `| _ =>` catches all other cases.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "match x with",
+              "right": "Starts inspecting the value of x"
+            },
+            {
+              "id": "p2",
+              "left": "| 0 => \"zero\"",
+              "right": "Branch taken when input equals 0"
+            },
+            {
+              "id": "p3",
+              "left": "| _ => \"other\"",
+              "right": "Wildcard catching all remaining cases"
+            },
+            {
+              "id": "p4",
+              "left": "| k + 1 => k",
+              "right": "Matches a positive Nat and binds k"
+            }
+          ]
+        },
+        {
+          "id": "u10-l1-e2",
+          "kind": "fill_sorry",
+          "prompt": "Complete a `match` that turns a `Bool` into `\"yes\"` or `\"no\"`",
+          "subtitle": "Fill in the `match ... with` keywords and the missing `Bool` pattern.",
+          "hint": "Start with `match b with`, and pair `true` with `false`.",
+          "explanation": "`match b with` checks every constructor of `Bool` (`true` and `false`), guaranteeing no case is forgotten.",
+          "codeTemplate": "def yesNo (b : Bool) : String :=\n  ___0___ b ___1___\n  | true => \"yes\"\n  | ___2___ => \"no\"",
+          "answers": [
+            "match",
+            "with",
+            "false"
+          ],
+          "choices": [
+            "match",
+            "with",
+            "false",
+            "if",
+            "then",
+            "none"
+          ]
+        },
+        {
+          "id": "u10-l1-e3",
+          "kind": "assemble",
+          "prompt": "Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`",
+          "subtitle": "Remember: the specific case `| 0 => true` must come before the wildcard `| _ => false`.",
+          "prefix": "def isZero (n : Nat) : Bool :=",
+          "hint": "Start with `match n with`, then `| 0 => true`, then `| _ => false`.",
+          "explanation": "Lean checks patterns top-to-bottom, so `0` matches the first branch and every positive `Nat` falls through to `| _ => false`.",
+          "answerTokens": [
+            "match",
+            "n",
+            "with",
+            "| 0 => true",
+            "| _ => false"
+          ],
+          "distractors": [
+            "if",
+            "then",
+            "else"
+          ]
+        },
+        {
+          "id": "u10-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Complete `predNat` to return `0` for `0` and `k` for `k + 1`",
+          "subtitle": "Matching `| k + 1 =>` unpacks a positive natural number into its predecessor `k`.",
+          "hint": "Return `0` in the base branch and `k` in the `k + 1` branch.",
+          "explanation": "`| k + 1 => k` safely extracts the predecessor of any positive natural number (e.g., `predNat 5 = 4`) while `| 0 => 0` keeps `0` at `0`.",
+          "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___",
+          "answers": [
+            "0",
+            "k"
+          ],
+          "choices": [
+            "0",
+            "k",
+            "true",
+            "none",
+            "false"
+          ]
+        },
+        {
+          "id": "u10-l1-e5",
+          "kind": "order_lines",
+          "prompt": "Prove that a constant `match` on any `n : Nat` always returns `0`",
+          "subtitle": "Case-split `n` into `zero` and `succ k` (just like `0` and `k + 1` in `match`).",
+          "theoremSignature": "theorem match_const_zero (n : Nat) : (match n with | 0 => 0 | _ + 1 => 0) = 0 := by",
+          "hint": "Start with `cases n with`, then close both `zero` and `succ k` with `rfl`.",
+          "explanation": "`cases n with` mirrors `match n with`: once `n` is split into `zero` (0) and `succ k` (`k + 1`), the `match` evaluates to `0` in both branches!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases n with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| succ k => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases n with",
+              "| succ k => rfl",
+              "| zero => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u10-l2",
+      "unitId": "unit-10",
+      "order": 8,
+      "title": "Recursion in Lean 4",
+      "subtitle": "Base cases, sum, factorial & countdown",
+      "icon": "infinite-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "base case",
+        "recursion",
+        "k + 1"
+      ],
+      "exercises": [
+        {
+          "id": "u10-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each recursive function call to its result or role",
+          "subtitle": "Every recursive function combines a base case (`0`) with a smaller recursive call (`k`).",
+          "hint": "`sumTo 4 = 4 + 3 + 2 + 1 = 10`, and `fact 3 = 3 * 2 * 1 = 6`.",
+          "explanation": "Recursion repeats work cleanly without mutable loop counters: each step reduces `k + 1` to `k` until the base case `| 0 =>` stops it.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "sumTo 4 (1 + 2 + 3 + 4)",
+              "right": "10 (triangular sum)"
+            },
+            {
+              "id": "p2",
+              "left": "fact 3 (3 × 2 × 1)",
+              "right": "6 (3 factorial)"
+            },
+            {
+              "id": "p3",
+              "left": "countdown 2",
+              "right": "[2, 1, 0]"
+            },
+            {
+              "id": "p4",
+              "left": "| 0 => base",
+              "right": "Base case that stops recursion"
+            }
+          ]
+        },
+        {
+          "id": "u10-l2-e2",
+          "kind": "fill_sorry",
+          "prompt": "Complete recursive `sumTo` (`0 + 1 + … + n`)",
+          "subtitle": "Base case `sumTo 0` is `0`, and `sumTo (k + 1)` adds `(k + 1)` to `sumTo k`.",
+          "hint": "Put `0` for the base case and call `sumTo` recursively on `k`.",
+          "explanation": "Because `sumTo` calls itself on the strictly smaller number `k`, Lean automatically verifies that `sumTo` terminates for every `n : Nat`.",
+          "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k",
+          "answers": [
+            "0",
+            "sumTo"
+          ],
+          "choices": [
+            "0",
+            "sumTo",
+            "1",
+            "fact",
+            "none"
+          ]
+        },
+        {
+          "id": "u10-l2-e3",
+          "kind": "fill_sorry",
+          "prompt": "Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)",
+          "subtitle": "For multiplication, the base case must be `1` (not `0`!).",
+          "hint": "Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.",
+          "explanation": "If the base case were `0`, multiplying by `0` would collapse every factorial to `0`! With `| 0 => 1`, `fact 4` evaluates to `4 * 3 * 2 * 1 * 1 = 24`.",
+          "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k",
+          "answers": [
+            "1",
+            "*"
+          ],
+          "choices": [
+            "1",
+            "*",
+            "0",
+            "+",
+            "++"
+          ]
+        },
+        {
+          "id": "u10-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Complete `countdown` returning `[n, n - 1, …, 0]`",
+          "subtitle": "Stop at `[0]` when `n = 0`, and prepend `k + 1` onto `countdown k` using `::`.",
+          "hint": "Use `[0]` as the base list and `::` to prepend a single element to a list.",
+          "explanation": "`(k + 1) :: countdown k` places `k + 1` at the front of the smaller countdown, so `countdown 3` produces `[3, 2, 1, 0]`.",
+          "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k",
+          "answers": [
+            "[0]",
+            "::"
+          ],
+          "choices": [
+            "[0]",
+            "::",
+            "[]",
+            "+",
+            "++"
+          ]
+        },
+        {
+          "id": "u10-l2-e5",
+          "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}",
+          "kind": "assemble",
+          "prompt": "Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`",
+          "subtitle": "Inside `def pow2 (n : Nat) : Nat`, complete the `| k + 1 =>` branch.",
+          "hint": "Multiply `2` by the recursive call `pow2 k`.",
+          "explanation": "With base case `| 0 => 1` and recursive step `| k + 1 => 2 * pow2 k`, `pow2 4` computes `2 * 2 * 2 * 2 * 1 = 16`.",
+          "answerTokens": [
+            "2",
+            "*",
+            "pow2",
+            "k"
+          ],
+          "altAnswers": [
+            [
+              "pow2",
+              "k",
+              "*",
+              "2"
+            ]
+          ],
+          "distractors": [
+            "+",
+            "n",
+            "1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u10-l3",
+      "unitId": "unit-10",
+      "order": 9,
+      "title": "Lists, Options & Structures",
+      "subtitle": "[], ::, Option (some/none) & structure",
+      "icon": "grid-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "List",
+        "Option",
+        "some / none",
+        "structure"
+      ],
+      "exercises": [
+        {
+          "id": "u10-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each `List` or `Option` expression with its meaning",
+          "subtitle": "`List` holds ordered items; `Option` safely represents a present or missing value.",
+          "hint": "`[]` is the empty list, `::` prepends one item, and `Option` uses `some` or `none`.",
+          "explanation": "Together, `List` (`[]`, `::`) and `Option` (`none`, `some`) are two of the most common data types in every Lean 4 program.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "[]",
+              "right": "Empty list (0 elements)"
+            },
+            {
+              "id": "p2",
+              "left": "1 :: [2, 3]",
+              "right": "Prepends 1 to make [1, 2, 3]"
+            },
+            {
+              "id": "p3",
+              "left": "some 42",
+              "right": "An Option carrying the value 42"
+            },
+            {
+              "id": "p4",
+              "left": "none",
+              "right": "An empty Option (no value)"
+            }
+          ]
+        },
+        {
+          "id": "u10-l3-e2",
+          "kind": "fill_sorry",
+          "prompt": "Count the elements of a `List Nat` recursively",
+          "subtitle": "Match the empty list `[]` (length `0`) and a non-empty list `_ :: rest`.",
+          "hint": "Use `[]` for the empty branch and `::` to split off the first element from `rest`.",
+          "explanation": "Pattern matching on a list mirrors its two constructors: empty (`[]`) or head-and-tail (`x :: rest`). Using `_` ignores the element's value since we only count it.",
+          "codeTemplate": "def listLen (xs : List Nat) : Nat :=\n  match xs with\n  | ___0___ => 0\n  | _ ___1___ rest => 1 + listLen rest",
+          "answers": [
+            "[]",
+            "::"
+          ],
+          "choices": [
+            "[]",
+            "::",
+            "none",
+            "++",
+            "some"
+          ]
+        },
+        {
+          "id": "u10-l3-e3",
+          "kind": "fill_sorry",
+          "prompt": "Complete `safeHead` returning `none` on `[]` and `some x` on `x :: _`",
+          "subtitle": "`Option Nat` lets you return the first element safely without crashing on empty lists.",
+          "hint": "Return `none` for an empty list and wrap `x` in `some` when the list is non-empty.",
+          "explanation": "Instead of throwing an exception on an empty list, `safeHead []` returns `none` and `safeHead [10, 20]` returns `some 10`.",
+          "codeTemplate": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => ___0___\n  | x :: _ => ___1___ x",
+          "answers": [
+            "none",
+            "some"
+          ],
+          "choices": [
+            "none",
+            "some",
+            "0",
+            "[]",
+            "false"
+          ]
+        },
+        {
+          "id": "u10-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Define a `Point` record with fields `x : Nat` and `y : Nat`",
+          "subtitle": "Custom record types use `structure <Name> where` followed by indented fields.",
+          "hint": "Start with `structure`, followed by `Point` and `where`.",
+          "explanation": "`structure Point where` defines a new record type whose values look like `{ x := 3, y := 4 }` with field access `p.x` and `p.y`.",
+          "codeTemplate": "___0___ Point ___1___\n  x : Nat\n  y : Nat",
+          "answers": [
+            "structure",
+            "where"
+          ],
+          "choices": [
+            "structure",
+            "where",
+            "def",
+            "match",
+            "with"
+          ]
+        },
+        {
+          "id": "u10-l3-e5",
+          "kind": "order_lines",
+          "prompt": "Prove that every `Option Nat` is either `some` or `none`",
+          "subtitle": "Case-split `o : Option Nat` with `cases o with` and verify both constructors with `rfl`.",
+          "theoremSignature": "theorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by",
+          "hint": "Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.",
+          "explanation": "You just finished the Programming track! In Lean 4, the exact same `Option`, `List`, and `Bool` values you program with can also be verified mathematically—continue to **Foundations** whenever you are ready to write full proofs.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases o with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| none => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| some n => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases o with",
+              "| some n => rfl",
+              "| none => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
