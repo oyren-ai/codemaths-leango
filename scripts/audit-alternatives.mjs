@@ -58,4 +58,5 @@ for (const math of [false,true]) {
   const valid=cases.filter((c,i)=>!errors.some(line=>line>=c.start&&line<(cases[i+1]?.start??Infinity)));
   console.log(file,cases.length,'rejected candidates,',valid.length,'compile:');
   for(const candidate of valid)console.log(candidate.id,JSON.stringify(candidate.answer));
+  if(valid.length) process.exitCode = 1;
 }
