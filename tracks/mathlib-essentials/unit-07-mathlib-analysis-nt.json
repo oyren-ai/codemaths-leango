@@ -26,7 +26,7 @@
       "mathMeaning": "Since a ∣ b, write b = a · k and substitute b everywhere.",
       "summary": "Unpacks an existential hypothesis like `h : a ∣ b` (defined as `∃ k, b = a * k`) into a witness `k` and immediately eliminates `b` by replacing it with `a * k` throughout the context and goal.",
       "whenToUse": "Whenever you unpack `∃ k, b = ...` (especially divisibility `a ∣ b`) and want to substitute the equality right away.",
-      "example": "theorem dvd_trans (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by\n  rcases hab with ⟨k, rfl⟩\n  rcases hbc with ⟨m, rfl⟩\n  use k * m\n  ring"
+      "example": "theorem my_dvd_chain (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by\n  rcases hab with ⟨k, rfl⟩\n  rcases hbc with ⟨m, rfl⟩\n  use k * m\n  ring"
     },
     {
       "tactic": "ext x",
@@ -47,7 +47,7 @@
       "mathMeaning": "lim_{n → ∞} u_n = L  (unified ε–N convergence).",
       "summary": "Mathlib's formulation of limits: `atTop` captures \"for all sufficiently large n\" and `𝓝 L` captures \"in every ε-neighborhood of L\". Limit laws are methods like `h1.add h2`, `h1.mul h2`, and `tendsto_const_nhds`.",
       "whenToUse": "When formalizing sequence or function limits in Mathlib — compose known limit theorems before dropping to raw ε–N.",
-      "example": "-- Given h1 : Tendsto u atTop (𝓝 a) and h2 : Tendsto v atTop (𝓝 b):\nexact h1.add h2   -- proves Tendsto (fun n => u n + v n) atTop (𝓝 (a + b))"
+      "example": "open Filter Topology in\nexample (u v : ℕ → ℝ) (a b : ℝ) (h1 : Tendsto u atTop (𝓝 a)) (h2 : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := h1.add h2"
     }
   ],
   "lessons": [
@@ -97,10 +97,30 @@
           "explanation": "`a ∣ b` is defined as `∃ k, b = a * k`. Substituting both with `rcases ... with ⟨_, rfl⟩` leaves `a * k * m = a * (k * m)` for `ring`.",
           "theoremSignature": "theorem my_dvd_trans (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by",
           "correctLines": [
-            { "id": "d1", "code": "rcases hab with ⟨k, rfl⟩" },
-            { "id": "d2", "code": "rcases hbc with ⟨m, rfl⟩" },
-            { "id": "d3", "code": "use k * m" },
-            { "id": "d4", "code": "ring" }
+            {
+              "id": "d1",
+              "code": "rcases hab with ⟨k, rfl⟩"
+            },
+            {
+              "id": "d2",
+              "code": "rcases hbc with ⟨m, rfl⟩"
+            },
+            {
+              "id": "d3",
+              "code": "use k * m"
+            },
+            {
+              "id": "d4",
+              "code": "ring"
+            }
+          ],
+          "altAnswers": [
+            [
+              "rcases hbc with ⟨m, rfl⟩",
+              "rcases hab with ⟨k, rfl⟩",
+              "use k * m",
+              "ring"
+            ]
           ]
         },
         {
@@ -111,7 +131,7 @@
           "explanation": "Once `b = a * k` and `c = a * m`, `a * k + a * m = a * (k + m)` holds by `ring`.",
           "codeTemplate": "theorem my_dvd_add (a b c : ℕ) (hb : a ∣ b) (hc : a ∣ c) : a ∣ b + c := by\n  rcases hb with ⟨k, rfl⟩\n  rcases hc with ⟨m, rfl⟩\n  ___0___\n  ___1___",
           "answers": ["use k + m", "ring"],
-          "choices": ["use k + m", "ring", "rfl", "linarith", "use k * m"]
+          "choices": ["use k + m", "ring", "rfl", "assumption", "use k * m"]
         },
         {
           "id": "u7-l1-e4",
@@ -237,10 +257,11 @@
           "id": "u7-l2-e3",
           "kind": "assemble",
           "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
-          "hint": "Just invoke `by aesop`!",
+          "subtitle": "Introduce the element as `x` and its membership hypothesis as `hx`, then invoke proof search.",
+          "hint": "Introduce an element and its membership proof before using aesop.",
           "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
           "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
-          "answerTokens": ["by", "aesop"],
+          "answerTokens": ["by", "intro", "x", "hx", ";", "aesop"],
           "distractors": ["ring", "norm_num", "rfl", "field_simp"]
         },
         {
@@ -305,7 +326,7 @@
           "prompt": "Prove that the sum of two convergent sequences converges to the sum of their limits",
           "hint": "Mathlib gives dot-notation `hu.add hv` directly on `Filter.Tendsto` proofs!",
           "explanation": "Because Mathlib defines limits via `Filter.Tendsto`, algebraic limit laws compose cleanly via `hu.add hv`, `hu.mul hv`, and `hu.const_mul c`.",
-          "prefix": "theorem lim_add (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := by ",
+          "prefix": "theorem lim_add (u v : ℕ → ℝ) (a b : ℝ) (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n + v n) atTop (𝓝 (a + b)) := by ",
           "answerTokens": ["exact", "hu.add", "hv"],
           "distractors": ["ring", "linarith", "rfl", "omega"]
         },
@@ -343,11 +364,27 @@
           "prompt": "Order the Mathlib proof that `fun n => 2 * u n + 3` tends to `2 * a + 3`",
           "hint": "Scale `hu` by `2` with `const_mul`, then add the constant sequence `3` using `tendsto_const_nhds`.",
           "explanation": "Filter limit combinators let you prove limit laws without writing a single `ε` or `N` by hand.",
-          "theoremSignature": "theorem lim_affine (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
+          "theoremSignature": "theorem lim_affine (u : ℕ → ℝ) (a : ℝ) (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
           "correctLines": [
-            { "id": "a1", "code": "have h1 := hu.const_mul 2" },
-            { "id": "a2", "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds" },
-            { "id": "a3", "code": "exact h1.add h2" }
+            {
+              "id": "a1",
+              "code": "have h1 := hu.const_mul 2"
+            },
+            {
+              "id": "a2",
+              "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds"
+            },
+            {
+              "id": "a3",
+              "code": "exact h1.add h2"
+            }
+          ],
+          "altAnswers": [
+            [
+              "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds",
+              "have h1 := hu.const_mul 2",
+              "exact h1.add h2"
+            ]
           ]
         },
         {

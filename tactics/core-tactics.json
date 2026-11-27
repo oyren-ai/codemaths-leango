@@ -59,7 +59,7 @@
       "tagline": "Assume a premise or ∀ variable",
       "description": "Turns an implication goal `⊢ P → Q` into a hypothesis `h : P` and remaining goal `⊢ Q`. Also works on `∀ x, ...` and `¬ P`.",
       "before": {
-        "hypotheses": [],
+        "hypotheses": [{"name": "P", "type": "Prop"}, {"name": "Q", "type": "Prop"}],
         "goal": "P → Q"
       },
       "code": "intro hp",
@@ -83,6 +83,10 @@
       "description": "Closes the current goal immediately when term `t` has the exact type requested after `⊢`.",
       "before": {
         "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
           {
             "name": "hp",
             "type": "P"
@@ -112,6 +116,14 @@
       "before": {
         "hypotheses": [
           {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "Q",
+            "type": "Prop"
+          },
+          {
             "name": "hpq",
             "type": "P → Q"
           }
@@ -138,6 +150,18 @@
       "description": "Introduces a new derived hypothesis `h : T` into your local context without changing the goal.",
       "before": {
         "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "Q",
+            "type": "Prop"
+          },
+          {
+            "name": "R",
+            "type": "Prop"
+          },
           {
             "name": "hp",
             "type": "P"
@@ -269,6 +293,14 @@
       "description": "Closes any goal immediately if the context contains `False`, or both `hp : P` and `hnp : ¬ P`.",
       "before": {
         "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "Q",
+            "type": "Prop"
+          },
           {
             "name": "hp",
             "type": "P"

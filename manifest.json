@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/manifest.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "1.2.0",
+  "contentVersion": "1.2.1",
   "name": "codemaths-leango",
   "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Foundations and Mathlib 4.",
   "tracks": [

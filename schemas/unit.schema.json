@@ -66,7 +66,17 @@
           "icon": { "type": "string" },
           "xpReward": { "type": "integer" },
           "tacticsIntroduced": { "type": "array", "items": { "type": "string" } },
-          "exercises": { "type": "array", "minItems": 1 }
+          "exercises": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "altAnswers": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+                "editorTemplate": { "type": "string", "description": "Lean declaration with {{answer}} in place of the assembled fragment." }
+              }
+            }
+          }
         }
       }
     }

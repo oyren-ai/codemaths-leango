@@ -36,5 +36,9 @@ From the `LeanGo` app repository:
 npm run sync:content   # Compiles ../codemaths-leango into src/data/generated/content.bundle.json
 ```
 
+The same build writes `dist/editor-exercises.json`. Sync that file into `codemaths-xyz-next/src/data/leango-editor-exercises.json` for the web editor. Each entry contains the starter and solution shown to learners.
+
+CI checks starters, solutions, alternate answers, guidebooks and tactic references in Lean 4.24.0 with Mathlib v4.24.0. To repeat the check in a prepared Mathlib Lake workspace, run `lake env node /path/to/codemaths-leango/scripts/verify-lean.mjs`.
+
 ## License
 Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)**. See [`LICENSE`](./LICENSE) for full terms.
