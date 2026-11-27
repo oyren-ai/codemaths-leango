@@ -410,6 +410,9 @@
           "theoremSignature": "theorem my_or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
           "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
           "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
+          "altAnswers": [
+            ["intro h", "cases h with", "| inr hq => exact Or.inl hq", "| inl hp => exact Or.inr hp"]
+          ],
           "correctLines": [
             {
               "id": "l1",
@@ -713,6 +716,9 @@
           "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
           "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
           "codeTemplate": "theorem boom (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+          "altAnswers": [
+            ["trivial"]
+          ],
           "answers": [
             "contradiction"
           ],
@@ -745,7 +751,7 @@
           "distractorLines": [
             {
               "id": "d1",
-              "code": "trivial",
+              "code": "rw [hnp]",
               "indent": 1
             }
           ]

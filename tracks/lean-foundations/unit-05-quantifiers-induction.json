@@ -447,7 +447,7 @@
                   "code": "rw [Nat.add_succ]"
                 },
                 {
-                  "code": "constructor"
+                  "code": "exact Nat.add_comm"
                 }
               ],
               "correctIndex": 0,

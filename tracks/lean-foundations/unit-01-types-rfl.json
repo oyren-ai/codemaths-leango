@@ -329,8 +329,8 @@
                   "note": "Introduce an implication premise"
                 },
                 {
-                  "code": "constructor",
-                  "note": "Split a conjunction"
+                  "code": "exact False.elim",
+                  "note": "Needs a proof of False"
                 }
               ],
               "correctIndex": 0,

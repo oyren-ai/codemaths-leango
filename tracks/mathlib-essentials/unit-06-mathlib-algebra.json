@@ -230,7 +230,7 @@
         {
           "id": "u6-l2-e4",
           "kind": "order_lines",
-          "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step",
+          "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using the two hypotheses",
           "hint": "First introduce the variables and hypotheses, then conclude with `linarith`.",
           "explanation": "Combining `intro` with `linarith` scales cleanly to multi-premise real inequalities.",
           "theoremSignature": "theorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by",
@@ -239,7 +239,7 @@
             { "id": "l2", "code": "linarith" }
           ],
           "distractorLines": [
-            { "id": "d1", "code": "ring" }
+            { "id": "d1", "code": "exact ha" }
           ]
         },
         {
@@ -320,6 +320,9 @@
           "hint": "Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.",
           "explanation": "`calc` blocks mirror textbook multi-line derivations while Lean verifies every single step.",
           "theoremSignature": "theorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by",
+          "altAnswers": [
+            ["calc (a + 1) ^ 2 - a ^ 2", "_ = 2 * a + 1 := by ring"]
+          ],
           "correctLines": [
             { "id": "c1", "code": "calc (a + 1) ^ 2 - a ^ 2" },
             { "id": "c2", "code": "= (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring", "indent": 1 },
