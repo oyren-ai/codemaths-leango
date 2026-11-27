@@ -989,6 +989,7 @@
               "id": "u7-l2-e3",
               "kind": "assemble",
               "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
+              "subtitle": "Introduce the element as `x` and its membership hypothesis as `hx`, then invoke proof search.",
               "hint": "Introduce an element and its membership proof before using aesop.",
               "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
               "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
