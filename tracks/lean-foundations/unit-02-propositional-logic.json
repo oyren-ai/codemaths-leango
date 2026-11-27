@@ -26,28 +26,28 @@
       "mathMeaning": "Suppose P holds (let hp be a proof of P).",
       "summary": "Turns an implication goal `⊢ P → Q` into a new hypothesis `hp : P` above `⊢`, shrinking the remaining goal to `⊢ Q`. Pass multiple names (`intro hp hq`) to peel off several arrows at once.",
       "whenToUse": "Whenever the goal after `⊢` starts with an arrow `→` (or later, `∀`).",
-      "example": "theorem id (P : Prop) : P → P := by\n  intro hp    -- adds `hp : P`, goal becomes `⊢ P`\n  exact hp"
+      "example": "theorem my_identity (P : Prop) : P → P := by\n  intro hp    -- adds `hp : P`, goal becomes `⊢ P`\n  exact hp"
     },
     {
       "tactic": "exact t",
       "mathMeaning": "This holds directly by t.",
       "summary": "Closes the current goal immediately when expression `t` has the exact statement after `⊢`. `t` can be a single assumption (`hp`) or a function application (`hpq hp`).",
       "whenToUse": "When a hypothesis (or quick combination of hypotheses) already proves the exact goal.",
-      "example": "-- Given hp : P and hpq : P → Q, goal ⊢ Q:\nexact hpq hp"
+      "example": "example (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  exact hpq hp"
     },
     {
       "tactic": "apply hpq",
       "mathMeaning": "Since P → Q, it suffices to prove P.",
       "summary": "Works **backward** from the goal: if `hpq : P → Q` and your goal is `⊢ Q`, `apply hpq` replaces the goal with `⊢ P`.",
       "whenToUse": "When you know an implication (or theorem) whose conclusion matches your current goal.",
-      "example": "-- Given hp : P, hpq : P → Q, goal ⊢ Q:\napply hpq   -- goal changes from ⊢ Q to ⊢ P\nexact hp"
+      "example": "example (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  apply hpq   -- goal changes from ⊢ Q to ⊢ P\n  exact hp"
     },
     {
       "tactic": "have hq : Q := ...",
       "mathMeaning": "Claim: Q holds. (Now use Q as a known fact.)",
       "summary": "Works **forward** from your assumptions: derives an intermediate fact `hq : Q` and adds it above `⊢` without changing the target goal.",
       "whenToUse": "When you want to mirror a standard textbook proof that builds intermediate lemmas step by step.",
-      "example": "-- Given hp : P, hpq : P → Q, hqr : Q → R, goal ⊢ R:\nhave hq : Q := hpq hp\nexact hqr hq"
+      "example": "example (P Q R : Prop) (hp : P) (hpq : P → Q) (hqr : Q → R) : R := by\n  have hq : Q := hpq hp\n  exact hqr hq"
     }
   ],
   "lessons": [
@@ -127,7 +127,7 @@
           "id": "u2-l1-e2",
           "kind": "tactic_step",
           "prompt": "Prove `P → P` step by step",
-          "theoremSignature": "theorem imp_self (P : Prop) : P → P := by",
+          "theoremSignature": "theorem my_imp_self (P : Prop) : P → P := by",
           "hint": "First assume `P` with `intro hp`, then hand `hp` directly to `exact`.",
           "explanation": "Every implication proof starts by introducing its assumption into context.",
           "steps": [
@@ -219,8 +219,8 @@
           "prompt": "Order the tactics to prove `P → Q → P`",
           "subtitle": "Tap each proof line in order. Leave out the wrong line!",
           "theoremSignature": "theorem imp_const (P Q : Prop) : P → Q → P := by",
-          "hint": "Introduce `hp` first, then `hq`, then return `hp` (not `hq`).",
-          "explanation": "`P → Q → P` associates right as `P → (Q → P)`, so two `intro`s give `hp : P` and `hq : Q`.",
+          "hint": "Name both assumptions, then return the first one you introduced.",
+          "explanation": "The first introduced hypothesis has type P and closes the goal, whichever name you gave it.",
           "correctLines": [
             {
               "id": "l1",
@@ -238,6 +238,7 @@
               "indent": 1
             }
           ],
+          "altAnswers": [["intro hq", "intro hp", "exact hq"]],
           "distractorLines": [
             {
               "id": "d1",
@@ -257,11 +258,12 @@
             "intro",
             "exact"
           ],
+          "altAnswers": [["intro", "apply"]],
           "choices": [
+            "apply",
             "intro",
             "exact",
             "rfl",
-            "apply",
             "def"
           ]
         },
@@ -308,6 +310,14 @@
           "explanation": "`apply hpq` matches the conclusion `Q` with the current goal and leaves its premise `P` as the new goal.",
           "stateBefore": {
             "hypotheses": [
+              {
+                "name": "P",
+                "type": "Prop"
+              },
+              {
+                "name": "Q",
+                "type": "Prop"
+              },
               {
                 "name": "hp",
                 "type": "P"
@@ -364,7 +374,7 @@
           "id": "u2-l2-e2",
           "kind": "tactic_step",
           "prompt": "Prove modus ponens using `apply`",
-          "theoremSignature": "theorem mp (hp : P) (hpq : P → Q) : Q := by",
+          "theoremSignature": "theorem mp (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by",
           "hint": "Apply `hpq` to reduce the goal from `Q` to `P`, then close with `exact hp`.",
           "explanation": "Chaining `apply` backward from the goal is one of the most idiomatic Lean 4 workflows.",
           "steps": [
@@ -457,7 +467,7 @@
           "id": "u2-l2-e3",
           "kind": "order_lines",
           "prompt": "Order the proof of implication transitivity",
-          "theoremSignature": "theorem imp_trans (hpq : P → Q) (hqr : Q → R) : P → R := by",
+          "theoremSignature": "theorem imp_trans (P Q R : Prop) (hpq : P → Q) (hqr : Q → R) : P → R := by",
           "hint": "Assume `hp : P`, work backward from `R` via `hqr`, then via `hpq`, then close with `hp`.",
           "explanation": "Working backward: `R` ← `Q` (via `hqr`) ← `P` (via `hpq`) ← `hp`!",
           "correctLines": [
@@ -496,7 +506,7 @@
           "prompt": "Pick the right order of `apply` steps",
           "hint": "Start from the final goal `C`: which hypothesis ends in `C`?",
           "explanation": "`h2 : B → C` matches goal `C` first, leaving `B`; then `h1 : A → B` leaves `A`.",
-          "codeTemplate": "theorem chain (h1 : A → B) (h2 : B → C) (ha : A) : C := by\n  apply ___0___\n  apply ___1___\n  exact ha",
+          "codeTemplate": "theorem chain (A B C : Prop) (h1 : A → B) (h2 : B → C) (ha : A) : C := by\n  apply ___0___\n  apply ___1___\n  exact ha",
           "answers": [
             "h2",
             "h1"
@@ -561,6 +571,18 @@
           "stateBefore": {
             "hypotheses": [
               {
+                "name": "P",
+                "type": "Prop"
+              },
+              {
+                "name": "Q",
+                "type": "Prop"
+              },
+              {
+                "name": "R",
+                "type": "Prop"
+              },
+              {
                 "name": "hp",
                 "type": "P"
               },
@@ -619,6 +641,7 @@
         },
         {
           "id": "u2-l3-e2",
+          "editorTemplate": "example (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  {{answer}}\n  exact hq",
           "kind": "assemble",
           "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
           "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
@@ -642,7 +665,7 @@
           "id": "u2-l3-e3",
           "kind": "tactic_step",
           "prompt": "Solve a 2-step chain using forward reasoning",
-          "theoremSignature": "theorem fwd (hp : P) (hpq : P → Q) (hqr : Q → R) : R := by",
+          "theoremSignature": "theorem fwd (P Q R : Prop) (hp : P) (hpq : P → Q) (hqr : Q → R) : R := by",
           "hint": "First build `hq : Q`, then pass `hq` to `hqr`.",
           "explanation": "`have` reads just like a human math proof: establish an intermediate fact, then use it.",
           "steps": [
@@ -764,7 +787,7 @@
           "id": "u2-l3-e4",
           "kind": "order_lines",
           "prompt": "Order the forward proof from A to C",
-          "theoremSignature": "theorem two_steps (ha : A) (hab : A → B) (hbc : B → C) : C := by",
+          "theoremSignature": "theorem two_steps (A B C : Prop) (ha : A) (hab : A → B) (hbc : B → C) : C := by",
           "hint": "First build `hb : B`, next `hc : C`, finally `exact hc`.",
           "explanation": "Forward proofs grow the context one derived hypothesis at a time.",
           "correctLines": [
@@ -798,7 +821,7 @@
           "prompt": "Patch the forward proof",
           "hint": "Use `have` to name `hq`, then `exact` to finish.",
           "explanation": "Combining `have` with direct term application makes proofs crystal clear.",
-          "codeTemplate": "theorem use_have (hp : P) (hpq : P → Q) : Q := by\n  ___0___ hq : Q := hpq hp\n  ___1___ hq",
+          "codeTemplate": "theorem use_have (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  ___0___ hq : Q := hpq hp\n  ___1___ hq",
           "answers": [
             "have",
             "exact"

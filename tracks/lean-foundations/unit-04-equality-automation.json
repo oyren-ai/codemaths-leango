@@ -27,7 +27,7 @@
       "mathMeaning": "Substitute using equation (or equivalence) h.",
       "summary": "Replaces occurrences of the left side of `h : a = b` (or `h : P ↔ Q`) with the right side in the goal. You can chain multiple rewrites in one list: `rw [h1, h2]`.",
       "whenToUse": "Whenever you have an equality `a = b` or iff `P ↔ Q` and want to substitute one side for the other in the goal.",
-      "example": "-- Given h1 : a = b, h2 : b = c, goal ⊢ a = c:\nrw [h1, h2]   -- turns goal into c = c and closes by rfl"
+      "example": "example (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1, h2]   -- turns the goal into c = c and closes it"
     },
     {
       "tactic": "rw [← h]",
@@ -247,7 +247,7 @@
           "prompt": "Combine two rewrites in a single `rw [...]` call",
           "hint": "List `h1` and `h2` separated by a comma inside `rw [...]`.",
           "explanation": "`rw [h1, h2]` applies `h1` and then `h2` in sequence, turning `a + x = c + x` into `c + x = c + x`.",
-          "codeTemplate": "theorem add_chain (h1 : a = b) (h2 : b = c) : a + x = c + x := by\n  ___0___ [___1___, h2]",
+          "codeTemplate": "theorem add_chain (a b c x : Nat) (h1 : a = b) (h2 : b = c) : a + x = c + x := by\n  ___0___ [___1___, h2]",
           "answers": [
             "rw",
             "h1"
@@ -525,11 +525,12 @@
           "answers": [
             "h.mp"
           ],
+          "altAnswers": [["h.1"]],
           "choices": [
+            "h.1",
             "h.mp",
             "h.mpr",
-            "h.symm",
-            "h.1"
+            "h.symm"
           ]
         }
       ]
@@ -668,7 +669,6 @@
             "]"
           ],
           "distractors": [
-            "omega",
             "rfl",
             "intro"
           ]

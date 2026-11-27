@@ -27,28 +27,28 @@
       "mathMeaning": "To prove P ∧ Q, prove P and prove Q.",
       "summary": "`constructor` splits a goal `⊢ P ∧ Q` into two subgoals (`⊢ P` and `⊢ Q`). If you already have proofs `hp : P` and `hq : Q`, angle brackets `exact ⟨hp, hq⟩` close it in one line.",
       "whenToUse": "Use `constructor` when `P` and `Q` each need multi-step proofs; use `exact ⟨hp, hq⟩` when both proofs are already in hand.",
-      "example": "-- Multi-step:\nconstructor\n· exact hp\n· exact hq\n-- Or one-liner:\nexact ⟨hp, hq⟩"
+      "example": "example (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by\n  constructor\n  · exact hp\n  · exact hq\n\nexample (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := ⟨hp, hq⟩"
     },
     {
       "tactic": "h.1 / h.2",
       "mathMeaning": "From P ∧ Q, deduce P (h.1) or Q (h.2).",
       "summary": "Dot projections extract the left component (`h.1 : P`) or right component (`h.2 : Q`) from a conjunction hypothesis `h : P ∧ Q`.",
       "whenToUse": "Whenever you have `h : P ∧ Q` above `⊢` and only need one half (or want to swap them).",
-      "example": "theorem and_comm (h : P ∧ Q) : Q ∧ P := by\n  exact ⟨h.2, h.1⟩"
+      "example": "theorem my_and_comm (h : P ∧ Q) : Q ∧ P := by\n  exact ⟨h.2, h.1⟩"
     },
     {
       "tactic": "left / right / cases h",
       "mathMeaning": "Pick a disjunct to prove, or do proof by cases.",
       "summary": "To **prove** `⊢ P ∨ Q`, use `left` (prove `P`) or `right` (prove `Q`), or term forms `Or.inl hp` / `Or.inr hq`. To **use** `h : P ∨ Q`, use `cases h with` to handle both branches.",
       "whenToUse": "`left`/`right` when `∨` is in the goal; `cases h with` when `∨` is in a hypothesis.",
-      "example": "cases h with\n| inl hp => exact Or.inr hp\n| inr hq => exact Or.inl hq"
+      "example": "example (P Q : Prop) (h : P ∨ Q) : Q ∨ P := by\n  cases h with\n  | inl hp => exact Or.inr hp\n  | inr hq => exact Or.inl hq"
     },
     {
       "tactic": "¬ P  ≡  P → False",
       "mathMeaning": "Reductio ad absurdum & explosion (ex falso).",
       "summary": "Negation `¬ P` is defined as `P → False`. Use `intro hp` to assume `P` and aim for `⊢ False`; use `exfalso` to turn any goal into `⊢ False`; or use `contradiction` when hypotheses directly clash.",
       "whenToUse": "`intro hp` when proving `⊢ ¬ P`; `contradiction` when you already have `hp : P` and `hnp : ¬ P`.",
-      "example": "-- Prove ¬ P from hnp : ¬ Q and hpq : P → Q:\nintro hp\nexact hnp (hpq hp)"
+      "example": "example (P Q : Prop) (hnq : ¬ Q) (hpq : P → Q) : ¬ P := by\n  intro hp\n  exact hnp (hpq hp)"
     }
   ],
   "lessons": [
@@ -143,7 +143,7 @@
           "id": "u3-l1-e3",
           "kind": "tactic_step",
           "prompt": "Prove that conjunction is commutative: `P ∧ Q → Q ∧ P`",
-          "theoremSignature": "theorem and_comm (P Q : Prop) : P ∧ Q → Q ∧ P := by",
+          "theoremSignature": "theorem my_and_comm (P Q : Prop) : P ∧ Q → Q ∧ P := by",
           "hint": "Introduce `h : P ∧ Q`, then construct `Q ∧ P` using `h.2` and `h.1`.",
           "explanation": "Dot projections `h.1` and `h.2` grab the left and right components of `h : P ∧ Q`!",
           "steps": [
@@ -407,7 +407,7 @@
           "id": "u3-l2-e3",
           "kind": "order_lines",
           "prompt": "Assemble the proof of `P ∨ Q → Q ∨ P`",
-          "theoremSignature": "theorem or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
+          "theoremSignature": "theorem my_or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
           "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
           "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
           "correctLines": [
@@ -446,7 +446,7 @@
           "prompt": "Eliminate `h : P ∨ Q` when both imply `R`",
           "hint": "In the `inl` branch you have `hp : P`; in `inr` you have `hq : Q`.",
           "explanation": "Each branch applies the matching implication (`hpr` or `hqr`) to prove `R`.",
-          "codeTemplate": "theorem or_elim (h : P ∨ Q) (hpr : P → R) (hqr : Q → R) : R := by\n  cases h with\n  | inl hp => exact ___0___ hp\n  | inr hq => exact ___1___ hq",
+          "codeTemplate": "theorem or_elim (P Q R : Prop) (h : P ∨ Q) (hpr : P → R) (hqr : Q → R) : R := by\n  cases h with\n  | inl hp => exact ___0___ hp\n  | inr hq => exact ___1___ hq",
           "answers": [
             "hpr",
             "hqr"
@@ -712,7 +712,7 @@
           "prompt": "Close a goal from conflicting hypotheses",
           "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
           "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
-          "codeTemplate": "theorem boom (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+          "codeTemplate": "theorem boom (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
           "answers": [
             "contradiction"
           ],
@@ -727,7 +727,7 @@
           "id": "u3-l3-e4",
           "kind": "order_lines",
           "prompt": "Prove anything from `P` and `¬ P` using `exfalso`",
-          "theoremSignature": "theorem ex_falso_demo (hp : P) (hnp : ¬ P) : Q := by",
+          "theoremSignature": "theorem ex_falso_demo (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by",
           "hint": "Turn `⊢ Q` into `⊢ False` with `exfalso`, then feed `hp` to `hnp`.",
           "explanation": "`exfalso` implements the principle of explosion: proving `False` suffices to prove any `Q`.",
           "correctLines": [

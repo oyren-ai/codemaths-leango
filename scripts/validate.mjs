@@ -35,11 +35,28 @@ function readJson(relPath) {
   if (!fs.existsSync(full)) {
     throw new Error(`Missing referenced file: ${relPath}`);
   }
-  return JSON.parse(fs.readFileSync(full, 'utf8'));
+  const resolved = fs.realpathSync(full);
+  assert(resolved.startsWith(ROOT + path.sep), `Referenced file outside content root: ${relPath}`);
+  return JSON.parse(fs.readFileSync(resolved, 'utf8'));
 }
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
+}
+
+function checkAlternatives(ex, bank, holeCount) {
+  if (ex.altAnswers === undefined) return;
+  assert(Array.isArray(ex.altAnswers), `${ex.id}: altAnswers must be an array`);
+  for (const answer of ex.altAnswers) {
+    assert(Array.isArray(answer) && answer.length > 0 &&
+      (holeCount === undefined || answer.length === holeCount), `${ex.id}: invalid alternate length`);
+    const available = [...bank];
+    for (const token of answer) {
+      const index = available.indexOf(token);
+      assert(index >= 0, `${ex.id}: alternate answer unavailable: ${token}`);
+      if (holeCount === undefined) available.splice(index, 1);
+    }
+  }
 }
 
 export function loadAndValidateContent() {
@@ -142,6 +159,11 @@ export function loadAndValidateContent() {
         if (ex.kind === 'assemble') {
           assert(Array.isArray(ex.answerTokens) && ex.answerTokens.length > 0, `${ex.id}: empty answerTokens`);
           assert(Array.isArray(ex.distractors), `${ex.id}: distractors must be array`);
+          if (ex.editorTemplate !== undefined) {
+            assert(typeof ex.editorTemplate === 'string' && ex.editorTemplate.split('{{answer}}').length === 2,
+              `${ex.id}: editorTemplate must contain {{answer}} once`);
+          }
+          checkAlternatives(ex, [...ex.answerTokens, ...ex.distractors]);
         } else if (ex.kind === 'tactic_step') {
           assert(Array.isArray(ex.steps) && ex.steps.length > 0, `${ex.id}: empty steps`);
           for (const [idx, st] of ex.steps.entries()) {
@@ -152,12 +174,16 @@ export function loadAndValidateContent() {
           }
         } else if (ex.kind === 'order_lines') {
           assert(Array.isArray(ex.correctLines) && ex.correctLines.length >= 2, `${ex.id}: need >=2 correctLines`);
+          const pool = [...ex.correctLines, ...(ex.distractorLines ?? [])];
+          assert(new Set(pool.map((line) => line.id)).size === pool.length, `${ex.id}: duplicate line ID`);
+          checkAlternatives(ex, pool.map((line) => line.code));
         } else if (ex.kind === 'fill_sorry') {
           assert(Array.isArray(ex.answers) && ex.answers.length > 0, `${ex.id}: empty answers`);
           for (let i = 0; i < ex.answers.length; i++) {
             assert(ex.codeTemplate.includes(`___${i}___`), `${ex.id}: codeTemplate missing ___${i}___`);
             assert(ex.choices.includes(ex.answers[i]), `${ex.id}: choices missing answer "${ex.answers[i]}"`);
           }
+          checkAlternatives(ex, ex.choices, ex.answers.length);
         } else if (ex.kind === 'predict_goal') {
           assert(
             Number.isInteger(ex.correctIndex) && ex.correctIndex >= 0 && ex.correctIndex < ex.options.length,
@@ -165,6 +191,11 @@ export function loadAndValidateContent() {
           );
         } else if (ex.kind === 'match_pairs') {
           assert(Array.isArray(ex.pairs) && ex.pairs.length >= 2, `${ex.id}: need >=2 pairs`);
+          for (const field of ['id', 'left', 'right']) {
+            const values = ex.pairs.map((pair) => pair[field]);
+            assert(values.every((v) => typeof v === 'string' && v.trim()) && new Set(values).size === values.length,
+              `${ex.id}: missing or duplicate pair ${field}`);
+          }
         }
       }
 

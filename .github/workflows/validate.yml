@@ -15,3 +15,31 @@ jobs:
           node-version: 20
       - name: Validate manifest DAG, schemas & build bundle
         run: npm run build
+      - name: Check out Mathlib v4.24.0
+        uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+          path: mathlib4
+      - name: Set up Lean
+        uses: leanprover/lean-action@f807b338d95de7813c5c50d018f1c23c9b93b4ec
+        with:
+          lake-package-directory: mathlib4
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Check every starter, solution, alternate proof and reference with Lean
+        working-directory: mathlib4
+        run: |
+          lake exe cache get
+          lake env node ../scripts/verify-lean.mjs
+      - name: Save verified bundles for the learner app and web editor
+        uses: actions/upload-artifact@v4
+        with:
+          name: leango-bundles
+          path: |
+            dist/content.bundle.json
+            dist/editor-exercises.json
+          retention-days: 3
+      - name: Check that committed bundles are up to date
+        run: git diff --exit-code -- dist

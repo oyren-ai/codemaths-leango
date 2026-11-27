@@ -121,8 +121,7 @@
           "distractors": [
             "3,",
             "7,",
-            "intro",
-            "simp"
+            "intro"
           ]
         },
         {
@@ -323,7 +322,7 @@
                   "type": "0 + n = n"
                 }
               ],
-              "goal": "(0 + n) + 1 = n + 1"
+              "goal": "(0 + n).succ = n + 1"
             },
             {
               "hypotheses": [
@@ -663,6 +662,13 @@
               "code": "| inl hp => rfl",
               "indent": 1
             }
+          ],
+          "altAnswers": [
+            [
+              "induction n with",
+              "| succ n ih => rw [Nat.add_succ, ih]",
+              "| zero => rfl"
+            ]
           ]
         },
         {
@@ -701,7 +707,8 @@
             "intro",
             "a",
             "rfl"
-          ]
+          ],
+          "suffix": "\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih"
         }
       ]
     }

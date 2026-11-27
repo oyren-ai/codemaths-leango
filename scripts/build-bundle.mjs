@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildExerciseEntry } from './editor-exercises.mjs';
 import { loadAndValidateContent } from './validate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,6 +21,11 @@ fs.mkdirSync(path.join(DIST, 'tracks'), { recursive: true });
 const { generatedAt: _ts, ...deterministicBundle } = bundle;
 const outFile = path.join(DIST, 'content.bundle.json');
 fs.writeFileSync(outFile, JSON.stringify(deterministicBundle, null, 2) + '\n');
+
+const exercises = bundle.units.flatMap((unit) =>
+  unit.lessons.flatMap((lesson) => lesson.exercises.map((ex) => buildExerciseEntry(unit, lesson, ex)))
+);
+fs.writeFileSync(path.join(DIST, 'editor-exercises.json'), JSON.stringify(exercises, null, 2) + '\n');
 
 for (const track of deterministicBundle.tracks) {
   const trackUnits = deterministicBundle.units.filter((u) => u.trackId === track.id);

@@ -56,6 +56,7 @@
       "description": "Searches for a linear combination of local hypotheses that proves an inequality goal or derives a contradiction.",
       "before": {
         "hypotheses": [
+          { "name": "x y z", "type": "ℝ" },
           {
             "name": "h1",
             "type": "x ≤ y"
@@ -140,7 +141,7 @@
         ],
         "goal": "(x + 1) / x = 1 + 1 / x"
       },
-      "code": "field_simp; ring",
+      "code": "field_simp",
       "after": {
         "hypotheses": [],
         "goal": "No goals",

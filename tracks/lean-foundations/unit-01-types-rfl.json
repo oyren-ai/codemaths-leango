@@ -163,7 +163,7 @@
             "false",
             "Nat",
             "String",
-            "Prop"
+            "Int"
           ]
         }
       ]
@@ -346,7 +346,7 @@
           "id": "u1-l3-e2",
           "kind": "assemble",
           "prompt": "Complete the proof that every n equals itself",
-          "prefix": "theorem eq_self (n : Nat) :",
+          "prefix": "theorem my_eq_self (n : Nat) :",
           "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
           "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
           "answerTokens": [
