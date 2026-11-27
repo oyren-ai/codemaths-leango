@@ -93,7 +93,7 @@
           "id": "u1-l1-e2",
           "kind": "assemble",
           "prompt": "Define a natural number x equal to 7",
-          "subtitle": "Tap tokens in order to build the definition.",
+          "subtitle": "Give `x` an explicit type annotation in the definition.",
           "hint": "Start with def, then the name, colon, type, :=, and value.",
           "explanation": "In Lean 4, `def x : Nat := 7` binds the name `x` with type `Nat` to the value `7`.",
           "answerTokens": [
@@ -214,6 +214,7 @@
           "id": "u1-l2-e2",
           "kind": "assemble",
           "prompt": "Build the identity map x ↦ x on Nat",
+          "subtitle": "Use a `fun` expression whose body is the input variable.",
           "prefix": "def idNat : Nat → Nat :=",
           "hint": "Start with `fun`, name the input `x`, write `=>`, and return `x`.",
           "explanation": "`fun x => x` is Lean's way of writing the map x ↦ x (called a lambda expression).",
@@ -272,9 +273,13 @@
           "id": "u1-l2-e5",
           "kind": "assemble",
           "prompt": "Write a lambda that ignores its second input",
+          "subtitle": "Use a `fun` expression with two named inputs and a variable as its body.",
           "prefix": "def first (A B : Type) : A → B → A :=",
           "hint": "Take `a` and `b`, then return `a`.",
           "explanation": "`fun a b => a` accepts two arguments in sequence and returns the first.",
+          "altAnswers": [
+            ["fun", "b", "a", "=>", "b"]
+          ],
           "answerTokens": [
             "fun",
             "a",
