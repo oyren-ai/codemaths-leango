@@ -15,6 +15,14 @@ jobs:
           node-version: 20
       - name: Validate manifest DAG, schemas & build bundle
         run: npm run build
+      - name: Save compiled bundles for the learner app and web editor
+        uses: actions/upload-artifact@v4
+        with:
+          name: leango-bundles
+          path: |
+            dist/content.bundle.json
+            dist/editor-exercises.json
+          retention-days: 3
       - name: Check out Mathlib v4.24.0
         uses: actions/checkout@v4
         with:
@@ -33,13 +41,5 @@ jobs:
         run: |
           lake exe cache get
           lake env node ../scripts/verify-lean.mjs
-      - name: Save verified bundles for the learner app and web editor
-        uses: actions/upload-artifact@v4
-        with:
-          name: leango-bundles
-          path: |
-            dist/content.bundle.json
-            dist/editor-exercises.json
-          retention-days: 3
       - name: Check that committed bundles are up to date
         run: git diff --exit-code -- dist

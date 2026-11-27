@@ -48,7 +48,7 @@
       "mathMeaning": "Reductio ad absurdum & explosion (ex falso).",
       "summary": "Negation `¬ P` is defined as `P → False`. Use `intro hp` to assume `P` and aim for `⊢ False`; use `exfalso` to turn any goal into `⊢ False`; or use `contradiction` when hypotheses directly clash.",
       "whenToUse": "`intro hp` when proving `⊢ ¬ P`; `contradiction` when you already have `hp : P` and `hnp : ¬ P`.",
-      "example": "example (P Q : Prop) (hnq : ¬ Q) (hpq : P → Q) : ¬ P := by\n  intro hp\n  exact hnp (hpq hp)"
+      "example": "example (P Q : Prop) (hnq : ¬ Q) (hpq : P → Q) : ¬ P := by\n  intro hp\n  exact hnq (hpq hp)"
     }
   ],
   "lessons": [
