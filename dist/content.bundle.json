@@ -1029,8 +1029,8 @@
                       "note": "Introduce an implication premise"
                     },
                     {
-                      "code": "constructor",
-                      "note": "Split a conjunction"
+                      "code": "exact False.elim",
+                      "note": "Needs a proof of False"
                     }
                   ],
                   "correctIndex": 0,
@@ -2481,6 +2481,14 @@
               "theoremSignature": "theorem my_or_comm (P Q : Prop) : P ∨ Q → Q ∨ P := by",
               "hint": "Introduce `h`, split `h` with `cases h with`, then map `inl` to `Or.inr` and `inr` to `Or.inl`.",
               "explanation": "Case analysis on `h : P ∨ Q` produces `| inl hp =>` and `| inr hq =>` branches.",
+              "altAnswers": [
+                [
+                  "intro h",
+                  "cases h with",
+                  "| inr hq => exact Or.inl hq",
+                  "| inl hp => exact Or.inr hp"
+                ]
+              ],
               "correctLines": [
                 {
                   "id": "l1",
@@ -2784,6 +2792,11 @@
               "hint": "When both `P` and `¬ P` are in context, `contradiction` closes any goal.",
               "explanation": "`contradiction` automatically spots clashes like `hp : P` and `hnp : ¬ P` (or `hf : False`).",
               "codeTemplate": "theorem boom (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  ___0___",
+              "altAnswers": [
+                [
+                  "trivial"
+                ]
+              ],
               "answers": [
                 "contradiction"
               ],
@@ -2816,7 +2829,7 @@
               "distractorLines": [
                 {
                   "id": "d1",
-                  "code": "trivial",
+                  "code": "rw [hnp]",
                   "indent": 1
                 }
               ]
@@ -4083,7 +4096,7 @@
                       "code": "rw [Nat.add_succ]"
                     },
                     {
-                      "code": "constructor"
+                      "code": "exact Nat.add_comm"
                     }
                   ],
                   "correctIndex": 0,
@@ -4716,7 +4729,7 @@
             {
               "id": "u6-l2-e4",
               "kind": "order_lines",
-              "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step",
+              "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using the two hypotheses",
               "hint": "First introduce the variables and hypotheses, then conclude with `linarith`.",
               "explanation": "Combining `intro` with `linarith` scales cleanly to multi-premise real inequalities.",
               "theoremSignature": "theorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by",
@@ -4733,7 +4746,7 @@
               "distractorLines": [
                 {
                   "id": "d1",
-                  "code": "ring"
+                  "code": "exact ha"
                 }
               ]
             },
@@ -4834,6 +4847,12 @@
               "hint": "Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.",
               "explanation": "`calc` blocks mirror textbook multi-line derivations while Lean verifies every single step.",
               "theoremSignature": "theorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by",
+              "altAnswers": [
+                [
+                  "calc (a + 1) ^ 2 - a ^ 2",
+                  "_ = 2 * a + 1 := by ring"
+                ]
+              ],
               "correctLines": [
                 {
                   "id": "c1",

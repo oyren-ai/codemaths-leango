@@ -1694,12 +1694,12 @@
     "lessonOrder": 20,
     "lessonTitle": "linarith, nlinarith & positivity",
     "kind": "order_lines",
-    "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step",
+    "prompt": "Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using the two hypotheses",
     "hint": "First introduce the variables and hypotheses, then conclude with `linarith`.",
     "explanation": "Combining `intro` with `linarith` scales cleanly to multi-premise real inequalities.",
     "filename": "u6_l2_e4.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l2-e4\n-- Unit 7: Mathlib Algebra & Solvers — linarith, nlinarith & positivity\n-- Prompt: Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step\n-- Hint: First introduce the variables and hypotheses, then conclude with `linarith`.\n\ntheorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by\n  sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l2-e4\n-- Unit 7: Mathlib Algebra & Solvers — linarith, nlinarith & positivity\n-- Prompt: Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using a forward `have` step\n-- Hint: First introduce the variables and hypotheses, then conclude with `linarith`.\n\ntheorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by\n  intro a b ha hb\n  linarith\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l2-e4\n-- Unit 7: Mathlib Algebra & Solvers — linarith, nlinarith & positivity\n-- Prompt: Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using the two hypotheses\n-- Hint: First introduce the variables and hypotheses, then conclude with `linarith`.\n\ntheorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by\n  sorry\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l2-e4\n-- Unit 7: Mathlib Algebra & Solvers — linarith, nlinarith & positivity\n-- Prompt: Order the proof showing `a + b < 10` from `a ≤ 4` and `b < 6` using the two hypotheses\n-- Hint: First introduce the variables and hypotheses, then conclude with `linarith`.\n\ntheorem sum_lt_ten : ∀ a b : ℝ, a ≤ 4 → b < 6 → a + b < 10 := by\n  intro a b ha hb\n  linarith\n",
     "needsMathlib": true
   },
   {
