@@ -45,11 +45,15 @@ for (const math of [false,true]) {
       }
     }
   }
-  const file='/tmp/LeanGoCandidates'+(math?'Math':'Core')+'.lean';fs.writeFileSync(file,sections.join('\n')+'\n');
-  const result=spawnSync('lean',['-j1',file],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:240000});
+  const file='/tmp/LeanGoCandidates'+(math?'Math':'Core')+'.lean';fs.writeFileSync(file,sections.join('\n')+'\n#eval IO.println "LeanGo_Audit_Finished"\n');
+  const result=spawnSync('lean',['-j1','-DmaxErrors=0','--json',file],{encoding:'utf8',maxBuffer:64*1024*1024,timeout:240000});
   const output=(result.stdout??'')+(result.stderr??'');fs.writeFileSync(file+'.log',output);
   if(result.error)throw result.error;
-  const errors=[...output.matchAll(/\.lean:(\d+):\d+: (?:error:|warning: declaration uses 'sorry')/g)].map(m=>Number(m[1]));
+  if (!output.includes('LeanGo_Audit_Finished')) throw new Error('Compiler stopped before final audit marker: '+output.slice(-1200));
+  const messages = output.split('\n').filter(line=>line.startsWith('{')).map(JSON.parse);
+  if (!messages.length) throw new Error('Missing Lean diagnostics');
+  const errors = messages.filter(m => m.severity === 'error' ||
+    (m.severity === 'warning' && String(m.data).includes("declaration uses 'sorry'"))).map(m=>m.pos.line);
   if(!errors.length)throw new Error('No errors found in intentionally invalid candidates!');
   const valid=cases.filter((c,i)=>!errors.some(line=>line>=c.start&&line<(cases[i+1]?.start??Infinity)));
   console.log(file,cases.length,'rejected candidates,',valid.length,'compile:');
