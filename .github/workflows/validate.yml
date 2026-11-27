@@ -19,9 +19,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: leango-bundles
-          path: |
-            dist/content.bundle.json
-            dist/editor-exercises.json
+          path: dist/
           retention-days: 3
       - name: Check out Mathlib v4.24.0
         uses: actions/checkout@v4
