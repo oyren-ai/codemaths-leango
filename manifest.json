@@ -1,10 +1,19 @@
 {
   "$schema": "./schemas/manifest.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "1.2.1",
+  "contentVersion": "1.3.0",
   "name": "codemaths-leango",
-  "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Foundations and Mathlib 4.",
+  "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Programming Basics, Lean 4 Foundations, and Mathlib 4.",
   "tracks": [
+    {
+      "id": "programming-foundations",
+      "title": "Programming",
+      "field": "Programming & Lean 4 Basics",
+      "badge": "Lean 4 Basics",
+      "accentColor": "#10b981",
+      "description": "Absolute beginner programming in Lean 4: values, #eval, variables, types, functions, conditionals, boolean logic, pattern matching, recursion, lists, options, and structures.",
+      "entryUnitIds": ["unit-8"]
+    },
     {
       "id": "lean-foundations",
       "title": "Lean 4 Foundations",
@@ -27,6 +36,24 @@
   ],
   "graph": {
     "nodes": [
+      {
+        "id": "unit-8",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-08-values-variables-types.json",
+        "requires": []
+      },
+      {
+        "id": "unit-9",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-09-functions-booleans-control.json",
+        "requires": ["unit-8"]
+      },
+      {
+        "id": "unit-10",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-10-patterns-recursion-data.json",
+        "requires": ["unit-9"]
+      },
       {
         "id": "unit-0",
         "trackId": "lean-foundations",
@@ -78,6 +105,7 @@
     ]
   },
   "tacticFiles": [
+    "tactics/programming-basics.json",
     "tactics/core-tactics.json",
     "tactics/mathlib-tactics.json"
   ]

@@ -4,9 +4,9 @@ Human-readable, schema-validated, graph-structured curriculum repository for **L
 
 ## How the Graph Works
 A single root graph file — [`manifest.json`](./manifest.json) — declares:
-- **`tracks`**: Distinct fields of mathematics (`lean-foundations`, `mathlib-essentials`, and future tracks like Linear Algebra, Group Theory, Topology, Analytic Number Theory).
-- **`graph.nodes`**: Every unit JSON file and its prerequisite edges (`requires: ["unit-4"]`), forming an acyclic DAG so learners can branch into different Mathlib fields in parallel.
-- **`tacticFiles`**: Modular tactic reference decks (`tactics/core-tactics.json`, `tactics/mathlib-tactics.json`).
+- **`tracks`**: Distinct tracks (`programming-foundations`, `lean-foundations`, `mathlib-essentials`, and future tracks like Linear Algebra, Group Theory, Topology, Analytic Number Theory).
+- **`graph.nodes`**: Every unit JSON file and its prerequisite edges (`requires: ["unit-4"]`), forming an acyclic DAG so learners can start with Programming Basics or Lean 4 Foundations right away and branch into Mathlib fields in parallel.
+- **`tacticFiles`**: Modular syntax and tactic reference decks (`tactics/programming-basics.json`, `tactics/core-tactics.json`, `tactics/mathlib-tactics.json`).
 
 Units can inline their lessons in `"lessons": [...]` **or** split large courses into per-lesson JSON files via `"lessonFiles": ["lessons/l1.json", ...]`.
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "../schemas/tactics.schema.json",
+  "tactics": [
+    {
+      "id": "eval-check",
+      "name": "#eval / #check",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Run an expression or inspect its type",
+      "description": "`#eval expr` computes and prints a concrete value (numbers, strings, booleans, lists); `#check expr` asks Lean for the type of `expr` without executing it.",
+      "code": "#eval 2 + 3 * 4\n#eval \"Hello, \" ++ \"Lean\"\n#check (-7 : Int)"
+    },
+    {
+      "id": "def-let",
+      "name": "def / let",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Define reusable values, functions, and local helpers",
+      "description": "`def` creates a top-level constant or function with explicit `: Type` annotations; `let` binds a temporary helper variable inside an expression.",
+      "code": "def double (n : Nat) : Nat :=\n  let twice := n + n\n  twice\n#eval double 6"
+    },
+    {
+      "id": "if-then-else",
+      "name": "if ... then ... else",
+      "category": "Core",
+      "unitNumber": 2,
+      "tagline": "Branch between two values of the same type",
+      "description": "Evaluates a condition and returns the `then` expression if true or the `else` expression if false. Combine `Bool` checks with `&&` (AND), `||` (OR), and `!` (NOT).",
+      "code": "def maxNat (a b : Nat) : Nat :=\n  if a ≥ b then a else b\n#eval maxNat 7 12"
+    },
+    {
+      "id": "match-with",
+      "name": "match x with",
+      "category": "Core",
+      "unitNumber": 3,
+      "tagline": "Exhaustive pattern matching & recursion",
+      "description": "Branches on the shape of a value (`Nat`, `Bool`, `List`, `Option`). Lean verifies that every case is covered and that recursive calls shrink toward a base case.",
+      "code": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\n#eval fact 5"
+    },
+    {
+      "id": "structure-list-option",
+      "name": "List / Option / structure",
+      "category": "Core",
+      "unitNumber": 3,
+      "tagline": "Collections, safe optional results, and custom records",
+      "description": "`List` represents ordered sequences (`[]`, `x :: xs`), `Option` safely models present (`some v`) or missing (`none`) results, and `structure` bundles named fields into a custom type.",
+      "code": "structure Point where\n  x : Nat\n  y : Nat\ndef safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x"
+    }
+  ]
+}

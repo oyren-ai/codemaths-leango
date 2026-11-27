@@ -1,7 +1,18 @@
 {
   "schemaVersion": 1,
-  "contentVersion": "1.2.1",
+  "contentVersion": "1.3.0",
   "tracks": [
+    {
+      "id": "programming-foundations",
+      "title": "Programming",
+      "field": "Programming & Lean 4 Basics",
+      "badge": "Lean 4 Basics",
+      "accentColor": "#10b981",
+      "description": "Absolute beginner programming in Lean 4: values, #eval, variables, types, functions, conditionals, boolean logic, pattern matching, recursion, lists, options, and structures.",
+      "entryUnitIds": [
+        "unit-8"
+      ]
+    },
     {
       "id": "lean-foundations",
       "title": "Lean 4 Foundations",
@@ -30,6 +41,28 @@
   ],
   "graph": {
     "nodes": [
+      {
+        "id": "unit-8",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-08-values-variables-types.json",
+        "requires": []
+      },
+      {
+        "id": "unit-9",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-09-functions-booleans-control.json",
+        "requires": [
+          "unit-8"
+        ]
+      },
+      {
+        "id": "unit-10",
+        "trackId": "programming-foundations",
+        "file": "tracks/programming-foundations/unit-10-patterns-recursion-data.json",
+        "requires": [
+          "unit-9"
+        ]
+      },
       {
         "id": "unit-0",
         "trackId": "lean-foundations",
@@ -95,8 +128,11 @@
       }
     ],
     "topologicalOrder": [
+      "unit-8",
       "unit-0",
+      "unit-9",
       "unit-1",
+      "unit-10",
       "unit-2",
       "unit-3",
       "unit-4",
@@ -106,6 +142,1674 @@
     ]
   },
   "units": [
+    {
+      "id": "unit-8",
+      "number": 1,
+      "title": "Values, Variables & Types",
+      "description": "Brand new to coding? Start from scratch with values, expressions, #eval, def, let, #check, and Lean 4's core types.",
+      "accentColor": "#10b981",
+      "intro": {
+        "overview": "Every computer program starts with **values** (numbers like `42`, text like `\"Lean\"`, and yes/no flags like `true`), **expressions** that combine values to compute new results, and **variables** that give those values reusable names. Lean 4 checks the **type** of every expression before your code ever runs, catching mismatched text and numbers automatically.",
+        "mathToLean": [
+          {
+            "math": "Run an expression & see its output",
+            "lean": "#eval 2 + 3 * 4",
+            "note": "Prints `14` in the Lean Infoview"
+          },
+          {
+            "math": "Define a reusable named value",
+            "lean": "def score : Nat := 100",
+            "note": "`:` gives the type; `:=` gives the value"
+          },
+          {
+            "math": "Create a local helper variable",
+            "lean": "let tax : Nat := 3",
+            "note": "Lives only inside the current definition"
+          },
+          {
+            "math": "Ask Lean for an expression's type",
+            "lean": "#check \"hello\"",
+            "note": "Reports `\"hello\" : String`"
+          },
+          {
+            "math": "Join two pieces of text",
+            "lean": "\"Hi, \" ++ \"Lean\"",
+            "note": "Strings join with `++`, not `+`"
+          },
+          {
+            "math": "Whole numbers ≥ 0 vs signed integers",
+            "lean": "Nat vs Int",
+            "note": "`Nat` is 0, 1, 2, …; `Int` also includes -1, -2, …"
+          }
+        ],
+        "watchOut": [
+          "`Nat` has no negative numbers: subtracting past zero clamps at `0` (so `(3 : Nat) - 5 = 0`). Use `Int` whenever you need negatives like `-2`.",
+          "Do not mix up `:=`, `=`, and `==`: `:=` defines a name (`def x : Nat := 5`), `=` writes a mathematical claim (`2 + 2 = 4`), and `==` tests whether two values are equal (`true`/`false`).",
+          "Text values (`String`) always use double quotes like `\"Lean\"` and combine with `++`, never `+`."
+        ]
+      },
+      "guidebook": [
+        {
+          "tactic": "#eval expr",
+          "mathMeaning": "Compute and display the result of expr",
+          "summary": "The `#eval` command runs any concrete Lean 4 expression immediately and prints its value. It is the quickest way to experiment with arithmetic, string joining (`++`), and booleans.",
+          "whenToUse": "Use `#eval` whenever you want to run an expression or test a function on sample inputs.",
+          "example": "#eval 2 + 3 * 4\n#eval \"Hello, \" ++ \"Lean!\"\n#eval 10 % 3"
+        },
+        {
+          "tactic": "def name : Type := value",
+          "mathMeaning": "Create a reusable top-level definition",
+          "summary": "A `def` binds a name permanently in your file. Writing `: Type` explicitly tells Lean (and human readers) what kind of value the name holds, and `:=` supplies its value.",
+          "whenToUse": "Use `def` for constants and functions that other parts of your program will reuse.",
+          "example": "def score : Nat := 100\ndef player : String := \"Ada\"\n#eval score + 25"
+        },
+        {
+          "tactic": "let name : Type := value",
+          "mathMeaning": "Bind a local helper variable inside an expression",
+          "summary": "Inside a `def`, `let` names an intermediate result so you can break a bigger calculation into clear, readable steps without polluting the whole file.",
+          "whenToUse": "Use `let` inside a definition to avoid repeating a sub-calculation or to give a formula clear step-by-step names.",
+          "example": "def totalCost : Nat :=\n  let price : Nat := 12\n  let tax : Nat := 3\n  price + tax\n#eval totalCost"
+        },
+        {
+          "tactic": "#check expr & Core Types",
+          "mathMeaning": "Inspect an expression's type (Nat, Int, Bool, String)",
+          "summary": "`#check` asks Lean what type an expression has without running it. Lean's four everyday data types are `Nat` (0, 1, 2, …), `Int` (…, -2, -1, 0, 1, …), `Bool` (`true`/`false`), and `String` (text in quotes).",
+          "whenToUse": "Use `#check` whenever you are unsure what type a value or expression has.",
+          "example": "#check (42 : Nat)\n#check (-7 : Int)\n#check true\n#check \"Lean 4\""
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u8-l1",
+          "unitId": "unit-8",
+          "order": 1,
+          "title": "Values, Expressions & #eval",
+          "subtitle": "Numbers, strings, booleans & running code",
+          "icon": "terminal-outline",
+          "xpReward": 20,
+          "tacticsIntroduced": [
+            "#eval",
+            "++",
+            "%",
+            "rfl"
+          ],
+          "exercises": [
+            {
+              "id": "u8-l1-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 expression to the value `#eval` prints",
+              "subtitle": "Lean follows standard arithmetic order of operations and joins strings with `++`.",
+              "hint": "Multiplication `*` runs before `+`, `/` drops remainders on `Nat`, and `%` gives the remainder.",
+              "explanation": "Expressions compute values: `2 + 3 * 4` evaluates to `14`, `\"Hi, \" ++ \"Lean\"` concatenates text, `10 / 3` gives quotient `3`, and `10 % 3` gives remainder `1`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "2 + 3 * 4",
+                  "right": "14 (multiplication happens first)"
+                },
+                {
+                  "id": "p2",
+                  "left": "\"Hi, \" ++ \"Lean\"",
+                  "right": "\"Hi, Lean\" (joined text)"
+                },
+                {
+                  "id": "p3",
+                  "left": "10 / 3",
+                  "right": "3 (whole-number quotient)"
+                },
+                {
+                  "id": "p4",
+                  "left": "10 % 3",
+                  "right": "1 (remainder after dividing)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e2",
+              "kind": "assemble",
+              "prompt": "Use `#eval` to compute `10 - 4`",
+              "subtitle": "Commands that ask Lean to run or inspect code begin with `#`.",
+              "hint": "Put `#eval` first, followed by `10`, `-`, and `4`.",
+              "explanation": "`#eval 10 - 4` evaluates the arithmetic expression and prints `6` in the Infoview.",
+              "answerTokens": [
+                "#eval",
+                "10",
+                "-",
+                "4"
+              ],
+              "distractors": [
+                "#check",
+                "def",
+                "+",
+                ":="
+              ]
+            },
+            {
+              "id": "u8-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Fill in the string-joining operator and multiplication operator",
+              "subtitle": "Strings combine with `++`, and numbers multiply with `*`.",
+              "hint": "Use `++` between the two quoted strings, and `*` between `(2 + 3)` and `4`.",
+              "explanation": "In Lean 4, `++` appends two strings (producing `\"Hello, Lean\"`), while `(2 + 3) * 4` evaluates the parentheses first to get `20`.",
+              "codeTemplate": "#eval \"Hello, \" ___0___ \"Lean\"\n#eval (2 + 3) ___1___ 4",
+              "answers": [
+                "++",
+                "*"
+              ],
+              "choices": [
+                "++",
+                "*",
+                "def",
+                ":=",
+                "→"
+              ]
+            },
+            {
+              "id": "u8-l1-e4",
+              "kind": "tactic_step",
+              "prompt": "Check a computed result permanently with `rfl`",
+              "subtitle": "Besides printing with `#eval`, Lean can permanently verify that `(2 + 3) * 4 = 20`.",
+              "theoremSignature": "theorem eval_check : (2 + 3) * 4 = 20 := by",
+              "hint": "Pick `rfl` so Lean evaluates both sides of `=` and confirms they match.",
+              "explanation": "`rfl` asks Lean to evaluate both sides of an equality and verify that they compute to the exact same value (`20`).",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(2 + 3) * 4 = 20"
+                  },
+                  "prompt": "Choose the tactic that verifies both sides compute to 20:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluate both sides and confirm equality"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Only used for → or ∀ goals"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Skips checking the equation"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e5",
+              "kind": "assemble",
+              "prompt": "Use `#eval` to join `\"Code\"` followed by `\"Maths\"`",
+              "subtitle": "Combine two `String` literals in order using `++`.",
+              "hint": "Start with `#eval`, then `\"Code\"`, `++`, and `\"Maths\"`.",
+              "explanation": "`#eval \"Code\" ++ \"Maths\"` joins the two strings in order and prints `\"CodeMaths\"`.",
+              "answerTokens": [
+                "#eval",
+                "\"Code\"",
+                "++",
+                "\"Maths\""
+              ],
+              "distractors": [
+                "+",
+                "#check",
+                ":="
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u8-l2",
+          "unitId": "unit-8",
+          "order": 2,
+          "title": "Variables, def & let",
+          "subtitle": "Naming values & local helper steps",
+          "icon": "cube-outline",
+          "xpReward": 20,
+          "tacticsIntroduced": [
+            "def",
+            "let",
+            ":",
+            ":="
+          ],
+          "exercises": [
+            {
+              "id": "u8-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each definition keyword or symbol with its job",
+              "subtitle": "Lean separates declaring a type (`:`) from assigning a value (`:=`).",
+              "hint": "`def` creates a reusable definition, while `let` creates a local helper inside a block.",
+              "explanation": "Every Lean variable binding has the same rhythm: keyword (`def` or `let`), name, optional `: Type`, and `:= value`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "def",
+                  "right": "Starts a reusable top-level definition"
+                },
+                {
+                  "id": "p2",
+                  "left": "let",
+                  "right": "Creates a local helper inside a block"
+                },
+                {
+                  "id": "p3",
+                  "left": ": Nat",
+                  "right": "Annotates the variable's type"
+                },
+                {
+                  "id": "p4",
+                  "left": ":= 42",
+                  "right": "Assigns the value 42 to the name"
+                }
+              ]
+            },
+            {
+              "id": "u8-l2-e2",
+              "kind": "assemble",
+              "prompt": "Define a natural number named `score` with value `100`",
+              "subtitle": "Include the explicit `: Nat` type annotation.",
+              "hint": "Follow the pattern `def <name> : <Type> := <value>`.",
+              "explanation": "`def score : Nat := 100` declares a constant `score` of type `Nat` whose value is `100`.",
+              "answerTokens": [
+                "def",
+                "score",
+                ":",
+                "Nat",
+                ":=",
+                "100"
+              ],
+              "distractors": [
+                "let",
+                "=",
+                "String",
+                "#eval"
+              ]
+            },
+            {
+              "id": "u8-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Use `let` to define a local `price` and add `tax`",
+              "subtitle": "Local `let` bindings keep multi-step calculations easy to read.",
+              "hint": "Start the local binding with `let`, then add `tax` on the final line.",
+              "explanation": "`let price : Nat := 12` and `let tax : Nat := 3` exist only inside `totalCost`, and the final expression `price + tax` is the returned value (`15`).",
+              "codeTemplate": "def totalCost : Nat :=\n  ___0___ price : Nat := 12\n  let tax : Nat := 3\n  price + ___1___",
+              "answers": [
+                "let",
+                "tax"
+              ],
+              "choices": [
+                "let",
+                "tax",
+                "def",
+                "Nat",
+                "String"
+              ]
+            },
+            {
+              "id": "u8-l2-e4",
+              "kind": "predict_goal",
+              "prompt": "What does `dsimp` turn `(let x := n; x + 1) = 1 + n` into?",
+              "subtitle": "`dsimp` substitutes a local `let` variable's value directly into its body.",
+              "hint": "Replace `x` with `n` inside `x + 1` while leaving the right side `1 + n` unchanged.",
+              "explanation": "A `let` expression `let x := n; x + 1` is just a readable name for `n + 1`. Running `dsimp` expands `x` to `n`, leaving `n + 1 = 1 + n`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(let x := n; x + 1) = 1 + n"
+              },
+              "appliedTactic": "dsimp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n + 1 = 1 + n"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "x + 1 = 1 + x"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u8-l2-e5",
+              "kind": "fill_sorry",
+              "prompt": "Compute a rectangle's perimeter using a `let` helper",
+              "subtitle": "Bind `half := w + h`, then multiply `half` by `2`.",
+              "hint": "Use `:=` after `half` and return `half * 2` on the last line.",
+              "explanation": "Using `let half := w + h` lets you name an intermediate value once and reuse it in `half * 2`.",
+              "codeTemplate": "def perimeter (w h : Nat) : Nat :=\n  let half ___0___ w + h\n  ___1___ * 2",
+              "answers": [
+                ":=",
+                "half"
+              ],
+              "choices": [
+                ":=",
+                "half",
+                "=",
+                "def",
+                "Nat"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u8-l3",
+          "unitId": "unit-8",
+          "order": 3,
+          "title": "Types & #check",
+          "subtitle": "Nat, Int, Bool, String & type safety",
+          "icon": "layers-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "#check",
+            "Nat",
+            "Int",
+            "Bool",
+            "String"
+          ],
+          "exercises": [
+            {
+              "id": "u8-l3-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 value with its core data type",
+              "subtitle": "Every value in Lean belongs to a specific type.",
+              "hint": "Negative numbers require `Int`, non-negative whole numbers use `Nat`, and quoted text uses `String`.",
+              "explanation": "`Nat` stores 0, 1, 2, …; `Int` stores signed integers including negatives; `Bool` stores `true` or `false`; and `String` stores quoted text.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "(0 : Nat)",
+                  "right": "Nat (non-negative whole number)"
+                },
+                {
+                  "id": "p2",
+                  "left": "(-5 : Int)",
+                  "right": "Int (signed integer, allows negatives)"
+                },
+                {
+                  "id": "p3",
+                  "left": "false",
+                  "right": "Bool (yes/no truth value)"
+                },
+                {
+                  "id": "p4",
+                  "left": "\"Lean 4\"",
+                  "right": "String (quoted text)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l3-e2",
+              "kind": "assemble",
+              "prompt": "Ask Lean to show the type of `\"hello\"` using `#check`",
+              "subtitle": "`#check` inspects types without running any computation.",
+              "hint": "Write `#check` followed by the string literal `\"hello\"`.",
+              "explanation": "`#check \"hello\"` prints `\"hello\" : String` in the Infoview.",
+              "answerTokens": [
+                "#check",
+                "\"hello\""
+              ],
+              "distractors": [
+                "#eval",
+                "String",
+                "def",
+                ":="
+              ]
+            },
+            {
+              "id": "u8-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Annotate a negative temperature (`Int`) and its scale label (`String`)",
+              "subtitle": "Choose the type that matches each literal value.",
+              "hint": "`-4` is negative so it needs `Int`; `\"C\"` is in quotes so it needs `String`.",
+              "explanation": "`Nat` cannot represent `-4`, so `temp` must have type `Int`. Quoted text like `\"C\"` always has type `String`.",
+              "codeTemplate": "def temp : ___0___ := -4\ndef scale : ___1___ := \"C\"",
+              "answers": [
+                "Int",
+                "String"
+              ],
+              "choices": [
+                "Int",
+                "String",
+                "Nat",
+                "Bool",
+                "Prop"
+              ]
+            },
+            {
+              "id": "u8-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Contrast `Nat` subtraction with `Int` subtraction",
+              "subtitle": "On `Nat`, subtraction never goes below `0`; on `Int`, negative results work normally.",
+              "hint": "`(3 : Nat) - 5` clamps at `0`, while `(3 : Int) - 5` equals `-2`.",
+              "explanation": "Truncating subtraction on `Nat` (`3 - 5 = 0`) is one of Lean's biggest surprises for beginners. Switch to `Int` whenever you expect negative answers!",
+              "codeTemplate": "theorem nat_trunc : (3 : Nat) - 5 = ___0___ := by rfl\ntheorem int_sub : (3 : Int) - 5 = ___1___ := by rfl",
+              "answers": [
+                "0",
+                "-2"
+              ],
+              "choices": [
+                "0",
+                "-2",
+                "2",
+                "5",
+                "-5"
+              ]
+            },
+            {
+              "id": "u8-l3-e5",
+              "kind": "tactic_step",
+              "prompt": "Verify signed `Int` arithmetic with `rfl`",
+              "subtitle": "Adding two negative `Int` values computes directly inside Lean.",
+              "theoremSignature": "theorem freezing_drop : (-3 : Int) + (-4) = -7 := by",
+              "hint": "Both sides evaluate to `-7`, so `rfl` closes the goal immediately.",
+              "explanation": "`rfl` works on `Int`, `Nat`, `Bool`, and `String` equalities whenever both sides compute to the same value.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(-3 : Int) + (-4) = -7"
+                  },
+                  "prompt": "Pick the tactic that verifies `(-3 : Int) + (-4) = -7`:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Both sides reduce to -7"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Needs an implication or ∀ goal"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves the check unproven"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "programming-foundations",
+      "requires": []
+    },
+    {
+      "id": "unit-9",
+      "number": 2,
+      "title": "Functions, Conditionals & Booleans",
+      "description": "Write reusable functions with parameters and lambdas, branch with if/then/else, and combine conditions with &&, ||, and !.",
+      "accentColor": "#0d9488",
+      "intro": {
+        "overview": "A **function** is a reusable recipe that turns input parameters into an output value. **Conditionals** (`if ... then ... else ...`) let your code choose between two results based on a test, and **boolean operators** (`&&`, `||`, `!`) combine true/false checks cleanly.",
+        "mathToLean": [
+          {
+            "math": "Named function f(x) = x + 1",
+            "lean": "def inc (x : Nat) : Nat := x + 1"
+          },
+          {
+            "math": "Inline anonymous function x ↦ x * 2",
+            "lean": "fun x => x * 2",
+            "note": "Also called a lambda expression"
+          },
+          {
+            "math": "Call f with two arguments",
+            "lean": "add 3 5",
+            "note": "Separate arguments with spaces, not commas"
+          },
+          {
+            "math": "Choose based on a condition",
+            "lean": "if n ≥ 60 then \"pass\" else \"retry\"",
+            "note": "Both branches must return the same type"
+          },
+          {
+            "math": "Boolean equality test (returns Bool)",
+            "lean": "n % 2 == 0",
+            "note": "Use `==` for Bool checks, `=` for Prop claims"
+          },
+          {
+            "math": "Boolean AND / OR / NOT",
+            "lean": "a && b, a || b, !a",
+            "note": "Operates on `Bool` values (`true`/`false`)"
+          }
+        ],
+        "watchOut": [
+          "Every `if` in Lean 4 is an expression that returns a value, so it MUST have both `then` and `else` branches of the **same type**.",
+          "Function calls use spaces, not parentheses: write `add 2 3`, NOT `add(2, 3)`. Use parentheses only to group a compound argument like `double (1 + 2)`.",
+          "Boolean operators `&&`, `||`, and `!` take `Bool` values (such as `true`, `false`, or `n % 2 == 0`), not propositions (`Prop`)."
+        ]
+      },
+      "guidebook": [
+        {
+          "tactic": "def f (x : A) : B := body",
+          "mathMeaning": "Define a named function taking x : A and returning B",
+          "summary": "List each parameter in parentheses with its type, then `: ReturnType := body`. Call the function by writing its name followed by its arguments separated by spaces.",
+          "whenToUse": "Use `def` whenever a calculation needs to be called repeatedly with different inputs.",
+          "example": "def double (n : Nat) : Nat := n * 2\ndef add (a b : Nat) : Nat := a + b\n#eval add (double 3) 4"
+        },
+        {
+          "tactic": "fun x => expr",
+          "mathMeaning": "Write an anonymous function inline (x ↦ expr)",
+          "summary": "`fun` creates a function value without giving it a separate parameter list on the left. Notice `→` appears in the function's **type** (`Nat → Nat`), while `=>` appears in the function's **body** (`fun n => n * 3`).",
+          "whenToUse": "Use `fun` for quick one-line functions or when passing a function as an argument to another function.",
+          "example": "def triple : Nat → Nat := fun n => n * 3\n#eval (fun x => x + 10) 5"
+        },
+        {
+          "tactic": "if cond then a else b",
+          "mathMeaning": "Evaluate to a when cond holds, otherwise b",
+          "summary": "An `if ... then ... else ...` expression tests a condition (like `a ≥ b` or `n % 2 == 0`) and returns either the `then` value or the `else` value. Both branches must share the same type.",
+          "whenToUse": "Use `if ... then ... else ...` to pick between two outcomes based on a comparison or boolean flag.",
+          "example": "def maxNat (a b : Nat) : Nat :=\n  if a ≥ b then a else b\n#eval maxNat 7 12"
+        },
+        {
+          "tactic": "&&, ||, ! (Boolean Logic)",
+          "mathMeaning": "Combine or negate Bool values (AND, OR, NOT)",
+          "summary": "`a && b` is `true` only when both `a` and `b` are `true`; `a || b` is `true` when at least one is `true`; `!a` flips `true` to `false` and `false` to `true`.",
+          "whenToUse": "Combine multiple `Bool` flags or `==` checks inside functions and conditionals.",
+          "example": "def canEnter (hasTicket isOpen : Bool) : Bool :=\n  hasTicket && isOpen\n#eval canEnter true false\n#eval !false"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u9-l1",
+          "unitId": "unit-9",
+          "order": 4,
+          "title": "Functions & Parameters",
+          "subtitle": "def f (x : T), fun lambdas & calls",
+          "icon": "git-branch-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "def f (x : T)",
+            "fun",
+            "f x y"
+          ],
+          "exercises": [
+            {
+              "id": "u9-l1-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean 4 function snippet with what it does",
+              "subtitle": "Lean calls functions with spaces (`add 3 5`) and groups compound inputs with parentheses.",
+              "hint": "`fun x => ...` writes an anonymous function; `def sq ...` creates a named function.",
+              "explanation": "Named functions (`def`), inline lambdas (`fun`), and space-separated function calls (`add 3 5`) are the core building blocks of Lean programming.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "def sq (n : Nat) : Nat := n * n",
+                  "right": "Defines a named squaring function"
+                },
+                {
+                  "id": "p2",
+                  "left": "fun x => x + 1",
+                  "right": "Anonymous function that adds 1"
+                },
+                {
+                  "id": "p3",
+                  "left": "add 3 5",
+                  "right": "Calls add with arguments 3 and 5"
+                },
+                {
+                  "id": "p4",
+                  "left": "double (2 + 1)",
+                  "right": "Computes 2 + 1 first, then doubles it"
+                }
+              ]
+            },
+            {
+              "id": "u9-l1-e2",
+              "kind": "assemble",
+              "prompt": "Complete `inc` so it returns `n + 1`",
+              "subtitle": "The parameter `n : Nat` is already declared in the header above.",
+              "prefix": "def inc (n : Nat) : Nat :=",
+              "hint": "Combine the input `n`, `+`, and `1`.",
+              "explanation": "`def inc (n : Nat) : Nat := n + 1` defines a function that adds `1` to any natural number `n`.",
+              "answerTokens": [
+                "n",
+                "+",
+                "1"
+              ],
+              "altAnswers": [
+                [
+                  "1",
+                  "+",
+                  "n"
+                ]
+              ],
+              "distractors": [
+                "Nat",
+                "fun",
+                ":=",
+                "by"
+              ]
+            },
+            {
+              "id": "u9-l1-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete the two-parameter `area` function for a rectangle",
+              "subtitle": "Annotate width `w` with `Nat` and multiply width by height.",
+              "hint": "`w` has type `Nat`, and rectangle area multiplies `w * h`.",
+              "explanation": "Multiple parameters simply sit side by side: `(w : Nat) (h : Nat)` lets you call `area 4 5` to get `20`.",
+              "codeTemplate": "def area (w : ___0___) (h : Nat) : Nat :=\n  w ___1___ h",
+              "answers": [
+                "Nat",
+                "*"
+              ],
+              "choices": [
+                "Nat",
+                "*",
+                "String",
+                "Bool",
+                "++"
+              ]
+            },
+            {
+              "id": "u9-l1-e4",
+              "kind": "assemble",
+              "prompt": "Write a `fun` lambda that triples `n` (`n * 3`)",
+              "subtitle": "Use `fun` and `=>` to match the function type `Nat → Nat`.",
+              "prefix": "def triple : Nat → Nat :=",
+              "hint": "Start with `fun n =>`, then write `n * 3`.",
+              "explanation": "Notice `→` appears in the type `Nat → Nat`, while `=>` separates the input `n` from the formula `n * 3` inside `fun n => n * 3`.",
+              "answerTokens": [
+                "fun",
+                "n",
+                "=>",
+                "n",
+                "*",
+                "3"
+              ],
+              "altAnswers": [
+                [
+                  "fun",
+                  "n",
+                  "=>",
+                  "3",
+                  "*",
+                  "n"
+                ]
+              ],
+              "distractors": [
+                "→",
+                "def",
+                "by"
+              ]
+            },
+            {
+              "id": "u9-l1-e5",
+              "kind": "tactic_step",
+              "prompt": "Verify what `(fun n => n * 2 + 1) 4` returns",
+              "subtitle": "Passing `4` to the anonymous function substitutes `4` for `n`.",
+              "theoremSignature": "theorem apply_lambda : (fun n => n * 2 + 1) 4 = 9 := by",
+              "hint": "Evaluating `4 * 2 + 1` gives `9`, so `rfl` verifies it immediately.",
+              "explanation": "Lean reduces `(fun n => n * 2 + 1) 4` to `4 * 2 + 1 = 9`, which `rfl` confirms automatically.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(fun n => n * 2 + 1) 4 = 9"
+                  },
+                  "prompt": "Choose the tactic to verify this function call:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Substitute 4 for n and check 9 = 9"
+                    },
+                    {
+                      "code": "intro n",
+                      "note": "Goal is an equality, not a function type"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves the test unverified"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u9-l2",
+          "unitId": "unit-9",
+          "order": 5,
+          "title": "Conditionals & Comparisons",
+          "subtitle": "if ... then ... else & <, ≥, ==",
+          "icon": "git-compare-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "if ... then ... else",
+            "==",
+            "<",
+            "≥"
+          ],
+          "exercises": [
+            {
+              "id": "u9-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each comparison or conditional to its result",
+              "subtitle": "Comparisons test values, and `if` picks between the `then` and `else` expressions.",
+              "hint": "`if true` takes the `then` branch; `if false` takes the `else` branch.",
+              "explanation": "`5 == 5` evaluates to `true`, `7 < 3` is false, and `if cond then a else b` evaluates to `a` when `cond` is true and `b` when `cond` is false.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "5 == 5",
+                  "right": "true (both values are equal)"
+                },
+                {
+                  "id": "p2",
+                  "left": "7 == 3",
+                  "right": "false (values differ)"
+                },
+                {
+                  "id": "p3",
+                  "left": "if true then 10 else 20",
+                  "right": "10 (takes the then branch)"
+                },
+                {
+                  "id": "p4",
+                  "left": "if false then 10 else 20",
+                  "right": "20 (takes the else branch)"
+                }
+              ]
+            },
+            {
+              "id": "u9-l2-e2",
+              "kind": "assemble",
+              "prompt": "Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`",
+              "subtitle": "Both branches return a `String`, matching the function's return type.",
+              "prefix": "def grade (score : Nat) : String :=",
+              "hint": "Follow the pattern `if <cond> then <yes> else <no>`.",
+              "explanation": "`if score ≥ 60 then \"pass\" else \"retry\"` checks the score and returns the matching `String`.",
+              "answerTokens": [
+                "if",
+                "score ≥ 60",
+                "then",
+                "\"pass\"",
+                "else",
+                "\"retry\""
+              ],
+              "distractors": [
+                "match",
+                "=>",
+                "def"
+              ]
+            },
+            {
+              "id": "u9-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete `maxNat` to return the larger of `a` and `b`",
+              "subtitle": "Fill in the three keywords of a Lean 4 conditional expression.",
+              "hint": "Conditionals always use `if`, `then`, and `else` in that order.",
+              "explanation": "`if a ≥ b then a else b` evaluates `a ≥ b` and returns `a` if true, or `b` otherwise.",
+              "codeTemplate": "def maxNat (a b : Nat) : Nat :=\n  ___0___ a ≥ b ___1___ a ___2___ b",
+              "answers": [
+                "if",
+                "then",
+                "else"
+              ],
+              "choices": [
+                "if",
+                "then",
+                "else",
+                "match",
+                "let"
+              ]
+            },
+            {
+              "id": "u9-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Write `isEven` returning a `Bool` using `%` and `==`",
+              "subtitle": "A natural number is even when its remainder modulo 2 equals 0.",
+              "hint": "The return type is `Bool`, and boolean equality is written `==`.",
+              "explanation": "`n % 2 == 0` computes a `Bool` (`true` for even numbers like `4`, `false` for odd numbers like `5`).",
+              "codeTemplate": "def isEven (n : Nat) : ___0___ :=\n  n % 2 ___1___ 0",
+              "answers": [
+                "Bool",
+                "=="
+              ],
+              "choices": [
+                "Bool",
+                "==",
+                "Nat",
+                ":=",
+                "String"
+              ]
+            },
+            {
+              "id": "u9-l2-e5",
+              "kind": "predict_goal",
+              "prompt": "What does `simp` simplify `(if true then x + 1 else 0) = 1 + x` to?",
+              "subtitle": "Because the condition is `true`, Lean discards the `else` branch.",
+              "hint": "`if true then x + 1 else 0` simplifies directly to `x + 1`.",
+              "explanation": "`simp` knows that `if true then a else b` reduces to `a`, leaving `x + 1 = 1 + x`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(if true then x + 1 else 0) = 1 + x"
+              },
+              "appliedTactic": "simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "x + 1 = 1 + x"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "0 = 1 + x"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            }
+          ]
+        },
+        {
+          "id": "u9-l3",
+          "unitId": "unit-9",
+          "order": 6,
+          "title": "Boolean Logic (&&, ||, !)",
+          "subtitle": "Combining conditions & truth tables",
+          "icon": "flash-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "&&",
+            "||",
+            "!",
+            "cases"
+          ],
+          "exercises": [
+            {
+              "id": "u9-l3-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each boolean expression with its evaluated result",
+              "subtitle": "`&&` is AND, `||` is OR, and `!` is NOT.",
+              "hint": "`&&` requires both inputs to be `true`; `||` only needs one to be `true`.",
+              "explanation": "Boolean operators combine `Bool` values according to standard truth tables: `true && false` is `false`, `true || false` is `true`, `!false` is `true`, and `!true || false` is `false`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "true && false",
+                  "right": "false (AND needs both true)"
+                },
+                {
+                  "id": "p2",
+                  "left": "true || false",
+                  "right": "true (OR needs at least one true)"
+                },
+                {
+                  "id": "p3",
+                  "left": "!false",
+                  "right": "true (NOT flips false to true)"
+                },
+                {
+                  "id": "p4",
+                  "left": "!true || false",
+                  "right": "false (both sides are false)"
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e2",
+              "kind": "assemble",
+              "prompt": "Return `true` only when `hasTicket` AND `isOpen` are both `true`",
+              "subtitle": "Combine the two `Bool` parameters using `&&`.",
+              "prefix": "def canEnter (hasTicket isOpen : Bool) : Bool :=",
+              "hint": "Put `&&` between `hasTicket` and `isOpen`.",
+              "explanation": "`hasTicket && isOpen` evaluates to `true` only when both flags are `true`.",
+              "answerTokens": [
+                "hasTicket",
+                "&&",
+                "isOpen"
+              ],
+              "altAnswers": [
+                [
+                  "isOpen",
+                  "&&",
+                  "hasTicket"
+                ]
+              ],
+              "distractors": [
+                "||",
+                "!",
+                "=="
+              ]
+            },
+            {
+              "id": "u9-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Define `isWeekend` (OR) and `isWorkday` (NOT weekend)",
+              "subtitle": "Notice how one function (`isWorkday`) can call another (`isWeekend`).",
+              "hint": "Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.",
+              "explanation": "Building small helper functions like `isWeekend` and reusing them inside `isWorkday` keeps programs modular and readable.",
+              "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)",
+              "answers": [
+                "||",
+                "!"
+              ],
+              "choices": [
+                "||",
+                "!",
+                "&&",
+                "==",
+                "++"
+              ]
+            },
+            {
+              "id": "u9-l3-e4",
+              "kind": "order_lines",
+              "prompt": "Prove that flipping any `Bool` twice returns the original value",
+              "subtitle": "Check both rows of the truth table (`false` and `true`) with `cases b with`.",
+              "theoremSignature": "theorem not_not_bool (b : Bool) : (!(!b)) = b := by",
+              "hint": "Split `b` with `cases b with`, then verify each case with `rfl`.",
+              "explanation": "Because `Bool` has only two values (`false` and `true`), checking both cases with `rfl` proves `!(!b) = b` for every boolean `b`!",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases b with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| false => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| true => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases b with",
+                  "| true => rfl",
+                  "| false => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact b",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e5",
+              "kind": "tactic_step",
+              "prompt": "Prove `(b && false) = false` by checking both boolean cases",
+              "subtitle": "`cases b` splits the goal into `false` and `true`, just like a truth table.",
+              "theoremSignature": "theorem and_false_bool (b : Bool) : (b && false) = false := by",
+              "hint": "First split `b` with `cases b`, then close each concrete case with `rfl`.",
+              "explanation": "Case-splitting `b : Bool` turns a symbolic check into two concrete evaluations (`false && false = false` and `true && false = false`), both closed by `rfl`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "b",
+                        "type": "Bool"
+                      }
+                    ],
+                    "goal": "(b && false) = false"
+                  },
+                  "prompt": "Split `b` into its two possible values (`false` and `true`):",
+                  "options": [
+                    {
+                      "code": "cases b",
+                      "note": "Check false and true separately"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Cannot reduce unknown b yet"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Not an implication"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case false",
+                    "hypotheses": [],
+                    "goal": "(false && false) = false"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case false",
+                    "hypotheses": [],
+                    "goal": "(false && false) = false"
+                  },
+                  "prompt": "Close the `false` case by computation:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates false && false to false"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves case false unproven"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case true",
+                    "hypotheses": [],
+                    "goal": "(true && false) = false"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case true",
+                    "hypotheses": [],
+                    "goal": "(true && false) = false"
+                  },
+                  "prompt": "Close the `true` case by computation:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates true && false to false"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves case true unproven"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "programming-foundations",
+      "requires": [
+        "unit-8"
+      ]
+    },
+    {
+      "id": "unit-10",
+      "number": 3,
+      "title": "Pattern Matching, Recursion & Data",
+      "description": "Inspect values cleanly with match, solve repeating problems with recursion, and model real data with List, Option, and structure.",
+      "accentColor": "#059669",
+      "intro": {
+        "overview": "Real programs inspect structured data, repeat work without loops via **recursion**, and bundle related fields into custom types. In Lean 4, `match ... with` branches exhaustively on a value's shape, recursive functions shrink an input toward a base case, and `List`, `Option`, and `structure` let you represent collections, optional values, and custom records safely.",
+        "mathToLean": [
+          {
+            "math": "Branch on a value's cases",
+            "lean": "match n with | 0 => ... | k + 1 => ...",
+            "note": "Lean checks that no case is missed"
+          },
+          {
+            "math": "Wildcard catch-all branch",
+            "lean": "| _ => ...",
+            "note": "Matches any remaining value without naming it"
+          },
+          {
+            "math": "Recursive step on n = k + 1",
+            "lean": "def fact (n : Nat) : Nat := ...",
+            "note": "Base case `0` stops the recursion"
+          },
+          {
+            "math": "Empty list & head :: tail",
+            "lean": "[]  and  x :: xs",
+            "note": "Shorthand `[1, 2, 3]` means `1 :: 2 :: 3 :: []`"
+          },
+          {
+            "math": "Optional result (may be absent)",
+            "lean": "Option Nat  (none | some x)",
+            "note": "Prevents null-pointer crashes"
+          },
+          {
+            "math": "Custom record with named fields",
+            "lean": "structure Point where x : Nat; y : Nat",
+            "note": "Access fields with dot notation: `p.x`"
+          }
+        ],
+        "watchOut": [
+          "Lean 4 enforces **exhaustiveness** on `match` (you must cover every possible case) and **termination** on recursion (recursive calls must shrink the input toward the base case).",
+          "Always place a wildcard branch `| _ => ...` **last** — putting it first swallows every later pattern.",
+          "On `List`, `::` prepends a single element (`1 :: [2, 3] = [1, 2, 3]`), while `++` joins two lists (`[1] ++ [2, 3] = [1, 2, 3]`)."
+        ]
+      },
+      "guidebook": [
+        {
+          "tactic": "match x with | pat => body",
+          "mathMeaning": "Inspect x and run the matching branch",
+          "summary": "Pattern matching compares a value against patterns from top to bottom. For `Nat`, you can match `0`, `1`, `k + 1` (any positive number, binding its predecessor to `k`), or `_` (catch-all wildcard).",
+          "whenToUse": "Use `match` whenever a value has multiple cases (`Bool`, `Nat`, `List`, `Option`) — it is clearer and safer than nested `if` chains.",
+          "example": "def describe (n : Nat) : String :=\n  match n with\n  | 0 => \"zero\"\n  | 1 => \"one\"\n  | _ => \"many\"\n#eval describe 0\n#eval describe 4"
+        },
+        {
+          "tactic": "Recursive def (Base Case + Step)",
+          "mathMeaning": "Solve a problem of size k + 1 using the answer for k",
+          "summary": "A recursive function calls itself on a strictly smaller input (`k` instead of `k + 1`) until it hits the base case (`0`). Lean checks automatically that your recursion always terminates.",
+          "whenToUse": "Use recursion for sums (`sumTo`), products (`fact`), countdowns, and walking through lists.",
+          "example": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\n#eval fact 5"
+        },
+        {
+          "tactic": "List α & Option α",
+          "mathMeaning": "Ordered sequences (`[]`, `x :: xs`) & safe optional values (`none`, `some v`)",
+          "summary": "A `List α` is either empty (`[]`) or a first element `x` prepended to a smaller list `xs` (`x :: xs`). An `Option α` is either `none` (missing) or `some v` (present), letting functions like `safeHead` handle empty lists without crashing.",
+          "whenToUse": "Use `List` for ordered collections and `Option` whenever a lookup or computation might have no result.",
+          "example": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x\n#eval safeHead [10, 20]\n#eval safeHead []"
+        },
+        {
+          "tactic": "structure Name where",
+          "mathMeaning": "Define a custom record type with named fields",
+          "summary": "`structure` bundles related fields into a single type. Construct a value with `{ field := val, ... }` and read any field with dot notation (`p.x`).",
+          "whenToUse": "Use `structure` whenever you want to group related data—like coordinates, user profiles, or settings—under one clear name.",
+          "example": "structure Point where\n  x : Nat\n  y : Nat\ndef p : Point := { x := 3, y := 4 }\n#eval p.x + p.y"
+        }
+      ],
+      "lessons": [
+        {
+          "id": "u10-l1",
+          "unitId": "unit-10",
+          "order": 7,
+          "title": "Pattern Matching (match)",
+          "subtitle": "Exhaustive branches & wildcard _",
+          "icon": "git-merge-outline",
+          "xpReward": 25,
+          "tacticsIntroduced": [
+            "match ... with",
+            "| pat =>",
+            "_"
+          ],
+          "exercises": [
+            {
+              "id": "u10-l1-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each pattern-matching piece to its meaning",
+              "subtitle": "`match` inspects a value by shape from top to bottom.",
+              "hint": "`_` is the wildcard catching any value not matched above it.",
+              "explanation": "Pattern matching makes branching explicit: `match x with` begins the branches, `| 0 =>` handles zero, `| k + 1 =>` splits off 1 from any positive `Nat`, and `| _ =>` catches all other cases.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "match x with",
+                  "right": "Starts inspecting the value of x"
+                },
+                {
+                  "id": "p2",
+                  "left": "| 0 => \"zero\"",
+                  "right": "Branch taken when input equals 0"
+                },
+                {
+                  "id": "p3",
+                  "left": "| _ => \"other\"",
+                  "right": "Wildcard catching all remaining cases"
+                },
+                {
+                  "id": "p4",
+                  "left": "| k + 1 => k",
+                  "right": "Matches a positive Nat and binds k"
+                }
+              ]
+            },
+            {
+              "id": "u10-l1-e2",
+              "kind": "fill_sorry",
+              "prompt": "Complete a `match` that turns a `Bool` into `\"yes\"` or `\"no\"`",
+              "subtitle": "Fill in the `match ... with` keywords and the missing `Bool` pattern.",
+              "hint": "Start with `match b with`, and pair `true` with `false`.",
+              "explanation": "`match b with` checks every constructor of `Bool` (`true` and `false`), guaranteeing no case is forgotten.",
+              "codeTemplate": "def yesNo (b : Bool) : String :=\n  ___0___ b ___1___\n  | true => \"yes\"\n  | ___2___ => \"no\"",
+              "answers": [
+                "match",
+                "with",
+                "false"
+              ],
+              "choices": [
+                "match",
+                "with",
+                "false",
+                "if",
+                "then",
+                "none"
+              ]
+            },
+            {
+              "id": "u10-l1-e3",
+              "kind": "assemble",
+              "prompt": "Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`",
+              "subtitle": "Remember: the specific case `| 0 => true` must come before the wildcard `| _ => false`.",
+              "prefix": "def isZero (n : Nat) : Bool :=",
+              "hint": "Start with `match n with`, then `| 0 => true`, then `| _ => false`.",
+              "explanation": "Lean checks patterns top-to-bottom, so `0` matches the first branch and every positive `Nat` falls through to `| _ => false`.",
+              "answerTokens": [
+                "match",
+                "n",
+                "with",
+                "| 0 => true",
+                "| _ => false"
+              ],
+              "distractors": [
+                "if",
+                "then",
+                "else"
+              ]
+            },
+            {
+              "id": "u10-l1-e4",
+              "kind": "fill_sorry",
+              "prompt": "Complete `predNat` to return `0` for `0` and `k` for `k + 1`",
+              "subtitle": "Matching `| k + 1 =>` unpacks a positive natural number into its predecessor `k`.",
+              "hint": "Return `0` in the base branch and `k` in the `k + 1` branch.",
+              "explanation": "`| k + 1 => k` safely extracts the predecessor of any positive natural number (e.g., `predNat 5 = 4`) while `| 0 => 0` keeps `0` at `0`.",
+              "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___",
+              "answers": [
+                "0",
+                "k"
+              ],
+              "choices": [
+                "0",
+                "k",
+                "true",
+                "none",
+                "false"
+              ]
+            },
+            {
+              "id": "u10-l1-e5",
+              "kind": "order_lines",
+              "prompt": "Prove that a constant `match` on any `n : Nat` always returns `0`",
+              "subtitle": "Case-split `n` into `zero` and `succ k` (just like `0` and `k + 1` in `match`).",
+              "theoremSignature": "theorem match_const_zero (n : Nat) : (match n with | 0 => 0 | _ + 1 => 0) = 0 := by",
+              "hint": "Start with `cases n with`, then close both `zero` and `succ k` with `rfl`.",
+              "explanation": "`cases n with` mirrors `match n with`: once `n` is split into `zero` (0) and `succ k` (`k + 1`), the `match` evaluates to `0` in both branches!",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases n with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| zero => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| succ k => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases n with",
+                  "| succ k => rfl",
+                  "| zero => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u10-l2",
+          "unitId": "unit-10",
+          "order": 8,
+          "title": "Recursion in Lean 4",
+          "subtitle": "Base cases, sum, factorial & countdown",
+          "icon": "infinite-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "base case",
+            "recursion",
+            "k + 1"
+          ],
+          "exercises": [
+            {
+              "id": "u10-l2-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each recursive function call to its result or role",
+              "subtitle": "Every recursive function combines a base case (`0`) with a smaller recursive call (`k`).",
+              "hint": "`sumTo 4 = 4 + 3 + 2 + 1 = 10`, and `fact 3 = 3 * 2 * 1 = 6`.",
+              "explanation": "Recursion repeats work cleanly without mutable loop counters: each step reduces `k + 1` to `k` until the base case `| 0 =>` stops it.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "sumTo 4 (1 + 2 + 3 + 4)",
+                  "right": "10 (triangular sum)"
+                },
+                {
+                  "id": "p2",
+                  "left": "fact 3 (3 × 2 × 1)",
+                  "right": "6 (3 factorial)"
+                },
+                {
+                  "id": "p3",
+                  "left": "countdown 2",
+                  "right": "[2, 1, 0]"
+                },
+                {
+                  "id": "p4",
+                  "left": "| 0 => base",
+                  "right": "Base case that stops recursion"
+                }
+              ]
+            },
+            {
+              "id": "u10-l2-e2",
+              "kind": "fill_sorry",
+              "prompt": "Complete recursive `sumTo` (`0 + 1 + … + n`)",
+              "subtitle": "Base case `sumTo 0` is `0`, and `sumTo (k + 1)` adds `(k + 1)` to `sumTo k`.",
+              "hint": "Put `0` for the base case and call `sumTo` recursively on `k`.",
+              "explanation": "Because `sumTo` calls itself on the strictly smaller number `k`, Lean automatically verifies that `sumTo` terminates for every `n : Nat`.",
+              "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k",
+              "answers": [
+                "0",
+                "sumTo"
+              ],
+              "choices": [
+                "0",
+                "sumTo",
+                "1",
+                "fact",
+                "none"
+              ]
+            },
+            {
+              "id": "u10-l2-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)",
+              "subtitle": "For multiplication, the base case must be `1` (not `0`!).",
+              "hint": "Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.",
+              "explanation": "If the base case were `0`, multiplying by `0` would collapse every factorial to `0`! With `| 0 => 1`, `fact 4` evaluates to `4 * 3 * 2 * 1 * 1 = 24`.",
+              "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k",
+              "answers": [
+                "1",
+                "*"
+              ],
+              "choices": [
+                "1",
+                "*",
+                "0",
+                "+",
+                "++"
+              ]
+            },
+            {
+              "id": "u10-l2-e4",
+              "kind": "fill_sorry",
+              "prompt": "Complete `countdown` returning `[n, n - 1, …, 0]`",
+              "subtitle": "Stop at `[0]` when `n = 0`, and prepend `k + 1` onto `countdown k` using `::`.",
+              "hint": "Use `[0]` as the base list and `::` to prepend a single element to a list.",
+              "explanation": "`(k + 1) :: countdown k` places `k + 1` at the front of the smaller countdown, so `countdown 3` produces `[3, 2, 1, 0]`.",
+              "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k",
+              "answers": [
+                "[0]",
+                "::"
+              ],
+              "choices": [
+                "[0]",
+                "::",
+                "[]",
+                "+",
+                "++"
+              ]
+            },
+            {
+              "id": "u10-l2-e5",
+              "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}",
+              "kind": "assemble",
+              "prompt": "Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`",
+              "subtitle": "Inside `def pow2 (n : Nat) : Nat`, complete the `| k + 1 =>` branch.",
+              "hint": "Multiply `2` by the recursive call `pow2 k`.",
+              "explanation": "With base case `| 0 => 1` and recursive step `| k + 1 => 2 * pow2 k`, `pow2 4` computes `2 * 2 * 2 * 2 * 1 = 16`.",
+              "answerTokens": [
+                "2",
+                "*",
+                "pow2",
+                "k"
+              ],
+              "altAnswers": [
+                [
+                  "pow2",
+                  "k",
+                  "*",
+                  "2"
+                ]
+              ],
+              "distractors": [
+                "+",
+                "n",
+                "1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "u10-l3",
+          "unitId": "unit-10",
+          "order": 9,
+          "title": "Lists, Options & Structures",
+          "subtitle": "[], ::, Option (some/none) & structure",
+          "icon": "grid-outline",
+          "xpReward": 30,
+          "tacticsIntroduced": [
+            "List",
+            "Option",
+            "some / none",
+            "structure"
+          ],
+          "exercises": [
+            {
+              "id": "u10-l3-e1",
+              "kind": "match_pairs",
+              "prompt": "Match each `List` or `Option` expression with its meaning",
+              "subtitle": "`List` holds ordered items; `Option` safely represents a present or missing value.",
+              "hint": "`[]` is the empty list, `::` prepends one item, and `Option` uses `some` or `none`.",
+              "explanation": "Together, `List` (`[]`, `::`) and `Option` (`none`, `some`) are two of the most common data types in every Lean 4 program.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "[]",
+                  "right": "Empty list (0 elements)"
+                },
+                {
+                  "id": "p2",
+                  "left": "1 :: [2, 3]",
+                  "right": "Prepends 1 to make [1, 2, 3]"
+                },
+                {
+                  "id": "p3",
+                  "left": "some 42",
+                  "right": "An Option carrying the value 42"
+                },
+                {
+                  "id": "p4",
+                  "left": "none",
+                  "right": "An empty Option (no value)"
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e2",
+              "kind": "fill_sorry",
+              "prompt": "Count the elements of a `List Nat` recursively",
+              "subtitle": "Match the empty list `[]` (length `0`) and a non-empty list `_ :: rest`.",
+              "hint": "Use `[]` for the empty branch and `::` to split off the first element from `rest`.",
+              "explanation": "Pattern matching on a list mirrors its two constructors: empty (`[]`) or head-and-tail (`x :: rest`). Using `_` ignores the element's value since we only count it.",
+              "codeTemplate": "def listLen (xs : List Nat) : Nat :=\n  match xs with\n  | ___0___ => 0\n  | _ ___1___ rest => 1 + listLen rest",
+              "answers": [
+                "[]",
+                "::"
+              ],
+              "choices": [
+                "[]",
+                "::",
+                "none",
+                "++",
+                "some"
+              ]
+            },
+            {
+              "id": "u10-l3-e3",
+              "kind": "fill_sorry",
+              "prompt": "Complete `safeHead` returning `none` on `[]` and `some x` on `x :: _`",
+              "subtitle": "`Option Nat` lets you return the first element safely without crashing on empty lists.",
+              "hint": "Return `none` for an empty list and wrap `x` in `some` when the list is non-empty.",
+              "explanation": "Instead of throwing an exception on an empty list, `safeHead []` returns `none` and `safeHead [10, 20]` returns `some 10`.",
+              "codeTemplate": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => ___0___\n  | x :: _ => ___1___ x",
+              "answers": [
+                "none",
+                "some"
+              ],
+              "choices": [
+                "none",
+                "some",
+                "0",
+                "[]",
+                "false"
+              ]
+            },
+            {
+              "id": "u10-l3-e4",
+              "kind": "fill_sorry",
+              "prompt": "Define a `Point` record with fields `x : Nat` and `y : Nat`",
+              "subtitle": "Custom record types use `structure <Name> where` followed by indented fields.",
+              "hint": "Start with `structure`, followed by `Point` and `where`.",
+              "explanation": "`structure Point where` defines a new record type whose values look like `{ x := 3, y := 4 }` with field access `p.x` and `p.y`.",
+              "codeTemplate": "___0___ Point ___1___\n  x : Nat\n  y : Nat",
+              "answers": [
+                "structure",
+                "where"
+              ],
+              "choices": [
+                "structure",
+                "where",
+                "def",
+                "match",
+                "with"
+              ]
+            },
+            {
+              "id": "u10-l3-e5",
+              "kind": "order_lines",
+              "prompt": "Prove that every `Option Nat` is either `some` or `none`",
+              "subtitle": "Case-split `o : Option Nat` with `cases o with` and verify both constructors with `rfl`.",
+              "theoremSignature": "theorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by",
+              "hint": "Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.",
+              "explanation": "You just finished the Programming track! In Lean 4, the exact same `Option`, `List`, and `Bool` values you program with can also be verified mathematically—continue to **Foundations** whenever you are ready to write full proofs.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases o with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| none => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| some n => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases o with",
+                  "| some n => rfl",
+                  "| none => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "trackId": "programming-foundations",
+      "requires": [
+        "unit-9"
+      ]
+    },
     {
       "id": "unit-0",
       "number": 1,
@@ -5626,6 +7330,51 @@
     }
   ],
   "tactics": [
+    {
+      "id": "eval-check",
+      "name": "#eval / #check",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Run an expression or inspect its type",
+      "description": "`#eval expr` computes and prints a concrete value (numbers, strings, booleans, lists); `#check expr` asks Lean for the type of `expr` without executing it.",
+      "code": "#eval 2 + 3 * 4\n#eval \"Hello, \" ++ \"Lean\"\n#check (-7 : Int)"
+    },
+    {
+      "id": "def-let",
+      "name": "def / let",
+      "category": "Core",
+      "unitNumber": 1,
+      "tagline": "Define reusable values, functions, and local helpers",
+      "description": "`def` creates a top-level constant or function with explicit `: Type` annotations; `let` binds a temporary helper variable inside an expression.",
+      "code": "def double (n : Nat) : Nat :=\n  let twice := n + n\n  twice\n#eval double 6"
+    },
+    {
+      "id": "if-then-else",
+      "name": "if ... then ... else",
+      "category": "Core",
+      "unitNumber": 2,
+      "tagline": "Branch between two values of the same type",
+      "description": "Evaluates a condition and returns the `then` expression if true or the `else` expression if false. Combine `Bool` checks with `&&` (AND), `||` (OR), and `!` (NOT).",
+      "code": "def maxNat (a b : Nat) : Nat :=\n  if a ≥ b then a else b\n#eval maxNat 7 12"
+    },
+    {
+      "id": "match-with",
+      "name": "match x with",
+      "category": "Core",
+      "unitNumber": 3,
+      "tagline": "Exhaustive pattern matching & recursion",
+      "description": "Branches on the shape of a value (`Nat`, `Bool`, `List`, `Option`). Lean verifies that every case is covered and that recursive calls shrink toward a base case.",
+      "code": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\n#eval fact 5"
+    },
+    {
+      "id": "structure-list-option",
+      "name": "List / Option / structure",
+      "category": "Core",
+      "unitNumber": 3,
+      "tagline": "Collections, safe optional results, and custom records",
+      "description": "`List` represents ordered sequences (`[]`, `x :: xs`), `Option` safely models present (`some v`) or missing (`none`) results, and `structure` bundles named fields into a custom type.",
+      "code": "structure Point where\n  x : Nat\n  y : Nat\ndef safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x"
+    },
     {
       "id": "colon-turnstile",
       "name": "x : T  /  :=  /  ⊢",
