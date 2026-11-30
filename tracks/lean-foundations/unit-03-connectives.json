@@ -279,6 +279,679 @@
               "indent": 1
             }
           ]
+        },
+        {
+          "id": "u3-l1-e6",
+          "kind": "match_pairs",
+          "prompt": "Match each conjunction tool with what it does",
+          "hint": "`rcases` and `obtain` unpack `h : P ∧ Q` into named proofs; `h.left` projects the first component.",
+          "explanation": "Lean 4 gives you projections (`h.1`/`h.left`), pattern-splitting (`rcases`/`obtain`), and angle brackets `⟨hp, hq⟩` for `∧`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "rcases h with ⟨hp, hq⟩",
+              "right": "Split h : P ∧ Q into hp : P and hq : Q"
+            },
+            {
+              "id": "p2",
+              "left": "obtain ⟨hp, hq⟩ := h",
+              "right": "Destructure h : P ∧ Q using := syntax"
+            },
+            {
+              "id": "p3",
+              "left": "h.left",
+              "right": "Named projection extracting P from P ∧ Q"
+            },
+            {
+              "id": "p4",
+              "left": "⟨hp, hq⟩",
+              "right": "Anonymous pair proving P ∧ Q"
+            }
+          ]
+        },
+        {
+          "id": "u3-l1-e7",
+          "kind": "predict_goal",
+          "prompt": "What does `rcases h with ⟨hp, hq⟩` change in the Infoview?",
+          "hint": "`rcases` destructures the hypothesis `h : P ∧ Q`, leaving the goal itself unchanged.",
+          "explanation": "`rcases h with ⟨hp, hq⟩` replaces `h : P ∧ Q` with its two components `hp : P` and `hq : Q` while keeping `⊢ Q ∧ P` intact.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "h",
+                "type": "P ∧ Q"
+              }
+            ],
+            "goal": "Q ∧ P"
+          },
+          "appliedTactic": "rcases h with ⟨hp, hq⟩",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                },
+                {
+                  "name": "hq",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q ∧ P"
+            },
+            {
+              "caseLabel": "case left (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ∧ Q"
+                }
+              ],
+              "goal": "Q   -- followed by ⊢ P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u3-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Transform the left side of `P ∧ Q` using `f : P → R`",
+          "hint": "Unpack `h` with `rcases h with ⟨hp, hq⟩`, then apply `f` to `hp`.",
+          "explanation": "Unpacking `h : P ∧ Q` into `hp` and `hq` lets you build `⟨f hp, hq⟩ : R ∧ Q` directly.",
+          "codeTemplate": "theorem and_map_left (P Q R : Prop) (h : P ∧ Q) (f : P → R) : R ∧ Q := by\n  ___0___ h with ⟨hp, hq⟩\n  exact ⟨___1___ hp, hq⟩",
+          "answers": [
+            "rcases",
+            "f"
+          ],
+          "choices": [
+            "rcases",
+            "f",
+            "constructor",
+            "hq",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u3-l1-e9",
+          "kind": "assemble",
+          "prompt": "Unpack `h : P ∧ Q` using `obtain` so the final line can swap them",
+          "editorTemplate": "theorem swap_obtain (P Q : Prop) (h : P ∧ Q) : Q ∧ P := by\n  {{answer}}\n  exact ⟨hq, hp⟩",
+          "hint": "`obtain` uses the pattern `obtain ⟨hp, hq⟩ := h`.",
+          "explanation": "`obtain ⟨hp, hq⟩ := h` reads like \"from `h`, obtain `hp` and `hq`\"—just like mathematical prose.",
+          "answerTokens": [
+            "obtain",
+            "⟨",
+            "hp,",
+            "hq",
+            "⟩",
+            ":=",
+            "h"
+          ],
+          "distractors": [
+            "rcases",
+            "with",
+            "exact"
+          ]
+        },
+        {
+          "id": "u3-l1-e10",
+          "kind": "tactic_step",
+          "prompt": "Prove `P → Q → P ∧ (Q ∧ P)` using `constructor` and `⟨ , ⟩`",
+          "theoremSignature": "theorem nested_pair (P Q : Prop) : P → Q → P ∧ (Q ∧ P) := by",
+          "hint": "Introduce `hp` and `hq`, split the outer `∧` with `constructor`, then close each subgoal.",
+          "explanation": "Combining `constructor` for the outer split with `⟨hq, hp⟩` for the inner pair keeps proofs short and readable.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P → Q → P ∧ (Q ∧ P)"
+              },
+              "prompt": "Assume both `hp : P` and `hq : Q`:",
+              "options": [
+                {
+                  "code": "intro hp hq"
+                },
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P ∧ (Q ∧ P)"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∧ (Q ∧ P)"
+              },
+              "prompt": "Split the outer conjunction `P ∧ (Q ∧ P)`:",
+              "options": [
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "exact hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Close the first subgoal `⊢ P`:",
+              "options": [
+                {
+                  "code": "· exact hp"
+                },
+                {
+                  "code": "· exact hq"
+                },
+                {
+                  "code": "· rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q ∧ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q ∧ P"
+              },
+              "prompt": "Close the second subgoal `⊢ Q ∧ P`:",
+              "options": [
+                {
+                  "code": "· exact ⟨hp, hq⟩"
+                },
+                {
+                  "code": "· exact ⟨hq, hp⟩"
+                },
+                {
+                  "code": "· exact hq"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l1-e11",
+          "kind": "order_lines",
+          "prompt": "Prove associativity `(P ∧ Q) ∧ R → P ∧ (Q ∧ R)` with nested `rcases`",
+          "theoremSignature": "theorem and_assoc_fwd (P Q R : Prop) : (P ∧ Q) ∧ R → P ∧ (Q ∧ R) := by",
+          "hint": "Introduce `h`, destructure `⟨⟨hp, hq⟩, hr⟩`, split with `constructor`, then prove `P` and `Q ∧ R`.",
+          "explanation": "Nested patterns like `⟨⟨hp, hq⟩, hr⟩` unpack left-nested conjunctions in a single line!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rcases h with ⟨⟨hp, hq⟩, hr⟩",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact hp",
+              "indent": 1
+            },
+            {
+              "id": "l5",
+              "code": "· exact ⟨hq, hr⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact hr",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l1-e12",
+          "kind": "fill_sorry",
+          "prompt": "Regroup `P ∧ Q ∧ R` into `(P ∧ Q) ∧ R` using chained projections",
+          "hint": "In Lean 4, `∧` associates to the right: `P ∧ Q ∧ R` means `P ∧ (Q ∧ R)`, so `Q` is `h.2.1`!",
+          "explanation": "Because `h : P ∧ (Q ∧ R)`, `h.1 : P`, `h.2.1 : Q`, and `h.2.2 : R` let you regroup in one line.",
+          "codeTemplate": "theorem and_assoc_bwd (P Q R : Prop) (h : P ∧ Q ∧ R) : (P ∧ Q) ∧ R := by\n  exact ⟨⟨___0___, ___1___⟩, h.2.2⟩",
+          "answers": [
+            "h.1",
+            "h.2.1"
+          ],
+          "choices": [
+            "h.1",
+            "h.2.1",
+            "h.1.2",
+            "h.2",
+            "h.2.2"
+          ]
+        },
+        {
+          "id": "u3-l1-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove currying: `((P ∧ Q) → R) → P → Q → R`",
+          "theoremSignature": "theorem curry_prop (P Q R : Prop) : ((P ∧ Q) → R) → P → Q → R := by",
+          "hint": "Introduce `h`, `hp`, `hq`, apply `h` to reduce `⊢ R` to `⊢ P ∧ Q`, then pair `hp` and `hq`.",
+          "explanation": "Currying shows that assuming `P ∧ Q` together is logically equivalent to assuming `P` and `Q` separately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "((P ∧ Q) → R) → P → Q → R"
+              },
+              "prompt": "Introduce all three premises:",
+              "options": [
+                {
+                  "code": "intro h hp hq"
+                },
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Reason backward from `⊢ R` using `h`:",
+              "options": [
+                {
+                  "code": "apply h"
+                },
+                {
+                  "code": "apply hp"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∧ Q"
+              },
+              "prompt": "Close `⊢ P ∧ Q` with `hp` and `hq`:",
+              "options": [
+                {
+                  "code": "exact ⟨hp, hq⟩"
+                },
+                {
+                  "code": "exact ⟨hq, hp⟩"
+                },
+                {
+                  "code": "exact hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l1-e14",
+          "kind": "assemble",
+          "prompt": "Introduce and unpack `P ∧ Q` in one step with `rintro` to prove uncurrying",
+          "editorTemplate": "theorem uncurry_prop (P Q R : Prop) (f : P → Q → R) : P ∧ Q → R := by\n  {{answer}}\n  exact f hp hq",
+          "hint": "`rintro` combines `intro` and `rcases`: write `rintro ⟨hp, hq⟩`.",
+          "explanation": "`rintro ⟨hp, hq⟩` assumes `P ∧ Q` and immediately splits it into `hp : P` and `hq : Q`.",
+          "answerTokens": [
+            "rintro",
+            "⟨",
+            "hp,",
+            "hq",
+            "⟩"
+          ],
+          "distractors": [
+            "rcases",
+            "constructor",
+            "with"
+          ]
+        },
+        {
+          "id": "u3-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "Because `P ∧ Q ∧ R` is right-associative, what does `rcases h with ⟨hp, hq, hr⟩` produce?",
+          "hint": "Right-associative `P ∧ (Q ∧ R)` unpacks cleanly with a flat 3-tuple `⟨hp, hq, hr⟩`!",
+          "explanation": "Since `P ∧ Q ∧ R` parses as `P ∧ (Q ∧ R)`, Lean 4’s `⟨hp, hq, hr⟩` unpacks all three components at once.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R",
+                "type": "Prop"
+              },
+              {
+                "name": "h",
+                "type": "P ∧ Q ∧ R"
+              }
+            ],
+            "goal": "R ∧ P"
+          },
+          "appliedTactic": "rcases h with ⟨hp, hq, hr⟩",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                },
+                {
+                  "name": "hq",
+                  "type": "Q",
+                  "highlight": true
+                },
+                {
+                  "name": "hr",
+                  "type": "R",
+                  "highlight": true
+                }
+              ],
+              "goal": "R ∧ P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P ∧ Q",
+                  "highlight": true
+                },
+                {
+                  "name": "hr",
+                  "type": "R",
+                  "highlight": true
+                }
+              ],
+              "goal": "R ∧ P"
+            },
+            {
+              "caseLabel": "case left (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "R   -- followed by ⊢ P"
+            }
+          ],
+          "correctIndex": 0
         }
       ]
     },
@@ -478,6 +1151,601 @@
             "Or.inr",
             "left",
             "intro"
+          ]
+        },
+        {
+          "id": "u3-l2-e6",
+          "kind": "predict_goal",
+          "prompt": "What does `rcases h with hp | hq` do to `h : P ∨ Q`?",
+          "hint": "The vertical bar `|` splits a disjunction into two separate case-analysis subgoals.",
+          "explanation": "`rcases h with hp | hq` splits the proof into branch 1 (`hp : P ⊢ Q ∨ P`) and branch 2 (`hq : Q ⊢ Q ∨ P`), ready for `·` bullets.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "h",
+                "type": "P ∨ Q"
+              }
+            ],
+            "goal": "Q ∨ P"
+          },
+          "appliedTactic": "rcases h with hp | hq",
+          "options": [
+            {
+              "caseLabel": "case inl (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q ∨ P   -- followed by case inr with hq : Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P",
+                  "highlight": true
+                },
+                {
+                  "name": "hq",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q ∨ P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ∨ Q"
+                }
+              ],
+              "goal": "Q"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u3-l2-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove idempotence of disjunction: `P ∨ P → P`",
+          "theoremSignature": "theorem or_idemp (P : Prop) : P ∨ P → P := by",
+          "hint": "Introduce `h : P ∨ P`, split it with `rcases h with hp | hp`, then close both branches with `hp`.",
+          "explanation": "Whether the left `P` or the right `P` holds, you have `hp : P`, so `P ∨ P` collapses to `P`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∨ P → P"
+              },
+              "prompt": "Assume `h : P ∨ P`:",
+              "options": [
+                {
+                  "code": "intro h"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∨ P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∨ P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Split `h : P ∨ P` into its two cases:",
+              "options": [
+                {
+                  "code": "rcases h with hp | hp"
+                },
+                {
+                  "code": "right"
+                },
+                {
+                  "code": "exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Close the first branch (`inl`):",
+              "options": [
+                {
+                  "code": "· exact hp"
+                },
+                {
+                  "code": "· rfl"
+                },
+                {
+                  "code": "· left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case inr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Close the second branch (`inr`):",
+              "options": [
+                {
+                  "code": "· exact hp"
+                },
+                {
+                  "code": "· constructor"
+                },
+                {
+                  "code": "· right"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e8",
+          "kind": "assemble",
+          "prompt": "Inject `hq : Q` into the middle of `P ∨ (Q ∨ R)` in one line",
+          "prefix": "theorem or_middle (P Q R : Prop) (hq : Q) : P ∨ (Q ∨ R) := by",
+          "hint": "`Q ∨ R` is the RIGHT side of `P ∨ (Q ∨ R)`, and `Q` is the LEFT side of `Q ∨ R`.",
+          "explanation": "`Or.inr (Or.inl hq)` wraps `hq : Q` first into `Q ∨ R`, then into `P ∨ (Q ∨ R)`.",
+          "answerTokens": [
+            "exact",
+            "Or.inr",
+            "(",
+            "Or.inl",
+            "hq",
+            ")"
+          ],
+          "distractors": [
+            "left",
+            "right",
+            "intro"
+          ]
+        },
+        {
+          "id": "u3-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Map `f : P → R` and `g : Q → S` across `P ∨ Q` to prove `R ∨ S`",
+          "hint": "In the `hp` branch prove the `left` disjunct `R`; in the `hq` branch prove the `right` disjunct `S`.",
+          "explanation": "Branching on `P ∨ Q` lets you map `P` to `R` on the left and `Q` to `S` on the right.",
+          "codeTemplate": "theorem or_map (P Q R S : Prop) (f : P → R) (g : Q → S) (h : P ∨ Q) : R ∨ S := by\n  rcases h with hp | hq\n  · ___0___; exact f hp\n  · ___1___; exact g hq",
+          "answers": [
+            "left",
+            "right"
+          ],
+          "choices": [
+            "left",
+            "right",
+            "intro",
+            "exact",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u3-l2-e10",
+          "kind": "order_lines",
+          "prompt": "Navigate into `(P ∨ Q) ∨ R` to prove `Q` from `hq : Q`",
+          "theoremSignature": "theorem or_left_then_right (P Q R : Prop) (hq : Q) : (P ∨ Q) ∨ R := by",
+          "hint": "First choose the left side (`P ∨ Q`), then choose the right side (`Q`), then close with `exact hq`.",
+          "explanation": "Order matters with nested disjunctions: `left` selects `P ∨ Q`, and only then does `right` select `Q`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "left",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "right",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "intro h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each advanced disjunction pattern with its effect",
+          "hint": "Trace parentheses from the outside in: `(P ∨ Q) ∨ R` vs `P ∨ (Q ∨ R)`.",
+          "explanation": "Knowing both tactic paths (`left; right`) and term eliminators (`Or.elim`) makes nested `∨` goals effortless.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "rcases h with hp | hq",
+              "right": "Split h : P ∨ Q into two bulleted subgoals"
+            },
+            {
+              "id": "p2",
+              "left": "left; right",
+              "right": "Target Q inside ⊢ (P ∨ Q) ∨ R"
+            },
+            {
+              "id": "p3",
+              "left": "right; left",
+              "right": "Target Q inside ⊢ P ∨ (Q ∨ R)"
+            },
+            {
+              "id": "p4",
+              "left": "Or.elim h f g",
+              "right": "Term-mode elimination of h : P ∨ Q"
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e12",
+          "kind": "order_lines",
+          "prompt": "Prove disjunction associativity `(P ∨ Q) ∨ R → P ∨ (Q ∨ R)`",
+          "theoremSignature": "theorem or_assoc_fwd (P Q R : Prop) : (P ∨ Q) ∨ R → P ∨ (Q ∨ R) := by",
+          "hint": "Introduce `h`, split all three cases with `rcases h with (hp | hq) | hr`, then inject `hp`, `hq`, and `hr` in order.",
+          "explanation": "Nested `rcases` patterns `(hp | hq) | hr` flatten nested disjunctions into three clean subgoals.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rcases h with (hp | hq) | hr",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact Or.inl hp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact Or.inr (Or.inl hq)",
+              "indent": 1
+            },
+            {
+              "id": "l5",
+              "code": "· exact Or.inr (Or.inr hr)",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact Or.inl hr",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e13",
+          "kind": "fill_sorry",
+          "prompt": "Distribute `∧` over `∨`: `P ∧ (Q ∨ R) → (P ∧ Q) ∨ (P ∧ R)`",
+          "hint": "`rcases h with ⟨hp, hq | hr⟩` unpacks `∧` and splits `∨` simultaneously!",
+          "explanation": "Combining `⟨..., ...⟩` and `|` in one `rcases` pattern gives you `hp` alongside `hq` in branch 1 and `hr` in branch 2.",
+          "codeTemplate": "theorem and_or_distrib (P Q R : Prop) (h : P ∧ (Q ∨ R)) : (P ∧ Q) ∨ (P ∧ R) := by\n  rcases h with ⟨hp, hq | hr⟩\n  · ___0___; exact ⟨hp, hq⟩\n  · ___1___; exact ⟨hp, hr⟩",
+          "answers": [
+            "left",
+            "right"
+          ],
+          "choices": [
+            "left",
+            "right",
+            "intro",
+            "exfalso",
+            "cases"
+          ]
+        },
+        {
+          "id": "u3-l2-e14",
+          "kind": "tactic_step",
+          "prompt": "Factor out `P` from `(P ∧ Q) ∨ (P ∧ R)` to prove `P ∧ (Q ∨ R)`",
+          "theoremSignature": "theorem or_and_factor (P Q R : Prop) (h : (P ∧ Q) ∨ (P ∧ R)) : P ∧ (Q ∨ R) := by",
+          "hint": "Split `h` into `⟨hp, hq⟩ | ⟨hp, hr⟩`, then pair `hp` with `Or.inl hq` or `Or.inr hr`.",
+          "explanation": "This proves the converse direction of distributivity: whichever pair holds, `P` holds and either `Q` or `R` holds.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P ∧ Q) ∨ (P ∧ R)"
+                  }
+                ],
+                "goal": "P ∧ (Q ∨ R)"
+              },
+              "prompt": "Case-split and unpack both conjunctions at once:",
+              "options": [
+                {
+                  "code": "rcases h with ⟨hp, hq⟩ | ⟨hp, hr⟩"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P ∧ (Q ∨ R)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "P ∧ (Q ∨ R)"
+              },
+              "prompt": "Prove `P ∧ (Q ∨ R)` in the first case (`hp`, `hq`):",
+              "options": [
+                {
+                  "code": "· exact ⟨hp, Or.inl hq⟩"
+                },
+                {
+                  "code": "· exact ⟨hp, Or.inr hq⟩"
+                },
+                {
+                  "code": "· exact ⟨hq, hp⟩"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case inr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P ∧ (Q ∨ R)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "P ∧ (Q ∨ R)"
+              },
+              "prompt": "Prove `P ∧ (Q ∨ R)` in the second case (`hp`, `hr`):",
+              "options": [
+                {
+                  "code": "· exact ⟨hp, Or.inl hr⟩"
+                },
+                {
+                  "code": "· exact ⟨hp, Or.inr hr⟩"
+                },
+                {
+                  "code": "· exact hr"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l2-e15",
+          "kind": "assemble",
+          "prompt": "Split `h : P ∨ Q` to complete disjunctive syllogism (`P ∨ Q`, `¬ P` ⊢ `Q`)",
+          "editorTemplate": "theorem disj_syllogism (P Q : Prop) (h : P ∨ Q) (hnp : ¬ P) : Q := by\n  {{answer}}\n  · contradiction\n  · exact hq",
+          "hint": "Split `h` into `hp` and `hq` with `rcases h with hp | hq`.",
+          "explanation": "In the `hp : P` branch, `hp` clashes with `hnp : ¬ P` (`contradiction`); in the `hq : Q` branch, `exact hq` finishes immediately.",
+          "answerTokens": [
+            "rcases",
+            "h",
+            "with",
+            "hp",
+            "|",
+            "hq"
+          ],
+          "distractors": [
+            "∧",
+            "⟨",
+            "⟩",
+            ","
           ]
         }
       ]
@@ -782,6 +2050,537 @@
               "id": "p4",
               "left": "¬ P",
               "right": "Defined as P → False"
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e6",
+          "kind": "tactic_step",
+          "prompt": "Prove double negation introduction: `P → ¬ ¬ P`",
+          "theoremSignature": "theorem double_neg_intro (P : Prop) : P → ¬ ¬ P := by",
+          "hint": "Remember `¬ ¬ P` is `(P → False) → False`, so introduce `hp : P` and then `hnp : ¬ P`!",
+          "explanation": "Assuming `hp : P` and `hnp : P → False` immediately yields `hnp hp : False`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P → ¬ ¬ P"
+              },
+              "prompt": "Assume `hp : P`:",
+              "options": [
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "exfalso"
+                },
+                {
+                  "code": "trivial"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬ ¬ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "¬ ¬ P"
+              },
+              "prompt": "Unfold the outer `¬` by assuming `hnp : ¬ P`:",
+              "options": [
+                {
+                  "code": "intro hnp"
+                },
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "exact hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬ P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬ P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Apply `hnp : P → False` to `hp : P`:",
+              "options": [
+                {
+                  "code": "exact hnp hp"
+                },
+                {
+                  "code": "exact hp hnp"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬ P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e7",
+          "kind": "assemble",
+          "prompt": "Prove the law of non-contradiction `¬ (P ∧ ¬ P)` by unpacking the premise with `rintro`",
+          "editorTemplate": "theorem not_and_self_not (P : Prop) : ¬ (P ∧ ¬ P) := by\n  {{answer}}\n  exact hnp hp",
+          "hint": "Since `¬ (P ∧ ¬ P)` means `(P ∧ ¬ P) → False`, `rintro ⟨hp, hnp⟩` assumes and unpacks both halves.",
+          "explanation": "`rintro ⟨hp, hnp⟩` gives `hp : P` and `hnp : ¬ P` with goal `⊢ False`, closed immediately by `exact hnp hp`.",
+          "answerTokens": [
+            "rintro",
+            "⟨",
+            "hp,",
+            "hnp",
+            "⟩"
+          ],
+          "distractors": [
+            "constructor",
+            "exfalso",
+            "left"
+          ]
+        },
+        {
+          "id": "u3-l3-e8",
+          "kind": "fill_sorry",
+          "prompt": "Eliminate `hf : False` by empty case analysis, and prove `¬ False`",
+          "hint": "`False` has zero constructors, so `cases hf` leaves zero subgoals; for `¬ False`, `intro hf` puts `hf : False` in context.",
+          "explanation": "Doing `cases hf` on an impossible hypothesis closes any goal immediately, and `intro hf; exact hf` proves `False → False`.",
+          "codeTemplate": "theorem false_elim_demo (P : Prop) (hf : False) : P := by\n  ___0___ hf\ntheorem not_false_demo : ¬ False := by\n  intro hf\n  exact ___1___",
+          "answers": [
+            "cases",
+            "hf"
+          ],
+          "choices": [
+            "cases",
+            "hf",
+            "constructor",
+            "rfl",
+            "True.intro"
+          ]
+        },
+        {
+          "id": "u3-l3-e9",
+          "kind": "predict_goal",
+          "prompt": "What does `exfalso` do when your goal is an arbitrary proposition `⊢ Q`?",
+          "hint": "`exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.",
+          "explanation": "`exfalso` keeps all hypotheses unchanged and replaces any goal `⊢ Q` with `⊢ False`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hnp",
+                "type": "¬ P"
+              }
+            ],
+            "goal": "Q"
+          },
+          "appliedTactic": "exfalso",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hnp",
+                  "type": "¬ P"
+                }
+              ],
+              "goal": "False"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hnp",
+                  "type": "¬ P"
+                }
+              ],
+              "goal": "¬ Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u3-l3-e10",
+          "kind": "order_lines",
+          "prompt": "Prove `¬ (P → Q)` when `hp : P` and `hnq : ¬ Q`",
+          "theoremSignature": "theorem not_imp_of_and (P Q : Prop) (hp : P) (hnq : ¬ Q) : ¬ (P → Q) := by",
+          "hint": "Assume `hpq : P → Q` to aim for `⊢ False`, apply `hnq : Q → False`, then supply `hpq hp`.",
+          "explanation": "If `P` holds and `Q` fails, any hypothetical proof `hpq : P → Q` would force `Q`, contradicting `hnq`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hpq",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "apply hnq",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hpq hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hpq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e11",
+          "kind": "tactic_step",
+          "prompt": "Prove De Morgan’s Law (forward): `¬ (P ∨ Q) → ¬ P ∧ ¬ Q`",
+          "theoremSignature": "theorem not_or_to_and_not (P Q : Prop) (h : ¬ (P ∨ Q)) : ¬ P ∧ ¬ Q := by",
+          "hint": "Split `¬ P ∧ ¬ Q` with `constructor`; in each branch, inject `hp` or `hq` into `P ∨ Q` and feed it to `h`.",
+          "explanation": "If `P ∨ Q` is false, then neither `P` (via `Or.inl hp`) nor `Q` (via `Or.inr hq`) can hold.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "¬ P ∧ ¬ Q"
+              },
+              "prompt": "Split the conjunction `¬ P ∧ ¬ Q`:",
+              "options": [
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "intro hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "¬ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "¬ P"
+              },
+              "prompt": "Prove `⊢ ¬ P` by contradicting `h : ¬ (P ∨ Q)`:",
+              "options": [
+                {
+                  "code": "· intro hp; exact h (Or.inl hp)"
+                },
+                {
+                  "code": "· intro hp; exact h (Or.inr hp)"
+                },
+                {
+                  "code": "· exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "¬ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "¬ Q"
+              },
+              "prompt": "Prove `⊢ ¬ Q` symmetrically:",
+              "options": [
+                {
+                  "code": "· intro hq; exact h (Or.inl hq)"
+                },
+                {
+                  "code": "· intro hq; exact h (Or.inr hq)"
+                },
+                {
+                  "code": "· trivial"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬ (P ∨ Q)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e12",
+          "kind": "order_lines",
+          "prompt": "Prove De Morgan’s Law (converse): `¬ P ∧ ¬ Q → ¬ (P ∨ Q)`",
+          "theoremSignature": "theorem and_not_to_not_or (P Q : Prop) (h : ¬ P ∧ ¬ Q) : ¬ (P ∨ Q) := by",
+          "hint": "Assume `hpq : P ∨ Q`, split it with `rcases hpq with hp | hq`, then refute each branch with `h.1` and `h.2`.",
+          "explanation": "Each branch of `P ∨ Q` directly contradicts the matching half of `h : ¬ P ∧ ¬ Q`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hpq",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rcases hpq with hp | hq",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact h.1 hp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact h.2 hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact h.1 hq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u3-l3-e13",
+          "kind": "fill_sorry",
+          "prompt": "Prove the constructive De Morgan direction `¬ P ∨ ¬ Q → ¬ (P ∧ Q)`",
+          "hint": "After unpacking `⟨hp, hq⟩` and splitting `h`, apply `hnp` to `hp` and `hnq` to `hq`.",
+          "explanation": "If either `P` is false or `Q` is false, then assuming `P ∧ Q` leads to `False` in both cases.",
+          "codeTemplate": "theorem or_not_to_not_and (P Q : Prop) (h : ¬ P ∨ ¬ Q) : ¬ (P ∧ Q) := by\n  rintro ⟨hp, hq⟩\n  rcases h with hnp | hnq\n  · exact ___0___ hp\n  · exact ___1___ hq",
+          "answers": [
+            "hnp",
+            "hnq"
+          ],
+          "choices": [
+            "hnp",
+            "hnq",
+            "hp",
+            "hq",
+            "h"
+          ]
+        },
+        {
+          "id": "u3-l3-e14",
+          "kind": "assemble",
+          "prompt": "Finish proving triple negation collapse `¬ ¬ ¬ P → ¬ P` constructively",
+          "editorTemplate": "theorem triple_neg (P : Prop) (h : ¬ ¬ ¬ P) : ¬ P := by\n  intro hp\n  apply h\n  {{answer}}",
+          "hint": "After `apply h`, your goal is `⊢ ¬ ¬ P`, i.e. `(P → False) → False`—build that function with `fun hnp => hnp hp`!",
+          "explanation": "While `¬ ¬ P → P` requires classical logic, `¬ ¬ ¬ P → ¬ P` is completely constructive via `fun hnp => hnp hp`!",
+          "answerTokens": [
+            "exact",
+            "fun",
+            "hnp",
+            "=>",
+            "hnp",
+            "hp"
+          ],
+          "distractors": [
+            "intro",
+            "rfl",
+            "h"
+          ]
+        },
+        {
+          "id": "u3-l3-e15",
+          "kind": "match_pairs",
+          "prompt": "Match constructive vs. classical negation principles in Lean 4",
+          "hint": "`Classical.em` is the Law of Excluded Middle; `by_cases` splits any goal into `P` and `¬ P`.",
+          "explanation": "Lean 4 is constructive by default (`¬ ¬ ¬ P → ¬ P` needs no axioms) and provides `Classical.*` and `by_cases` when classical reasoning is needed.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "¬ ¬ ¬ P → ¬ P",
+              "right": "Provable constructively without classical axioms"
+            },
+            {
+              "id": "p2",
+              "left": "Classical.byContradiction",
+              "right": "Proves P from ¬ P → False (classical)"
+            },
+            {
+              "id": "p3",
+              "left": "Classical.em P",
+              "right": "Law of excluded middle: P ∨ ¬ P"
+            },
+            {
+              "id": "p4",
+              "left": "by_cases hp : P",
+              "right": "Split any goal into cases hp : P and hp : ¬ P"
             }
           ]
         }

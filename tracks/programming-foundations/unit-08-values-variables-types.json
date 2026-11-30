@@ -193,6 +193,327 @@
             "#check",
             ":="
           ]
+        },
+        {
+          "id": "u8-l1-e6",
+          "kind": "fill_sorry",
+          "prompt": "Convert `135` minutes into whole hours and leftover minutes",
+          "subtitle": "Use integer division `/` for whole hours and modulo `%` for the remaining minutes.",
+          "hint": "`135 / 60` gives `2` whole hours, and `135 % 60` gives `15` leftover minutes.",
+          "explanation": "On `Nat`, `/` returns the quotient (`135 / 60 = 2`) and `%` returns the remainder (`135 % 60 = 15`), a classic pair for time, grids, and clock arithmetic.",
+          "codeTemplate": "#eval 135 ___0___ 60\n#eval 135 ___1___ 60",
+          "answers": [
+            "/",
+            "%"
+          ],
+          "choices": [
+            "/",
+            "%",
+            "*",
+            "++",
+            "-"
+          ]
+        },
+        {
+          "id": "u8-l1-e7",
+          "kind": "assemble",
+          "prompt": "Use `#eval` to compute `2` to the power of `5`",
+          "subtitle": "Lean uses `^` for exponentiation (`base ^ exponent`).",
+          "hint": "Start with `#eval`, then write `2`, `^`, and `5`.",
+          "explanation": "`#eval 2 ^ 5` evaluates `2 * 2 * 2 * 2 * 2` and prints `32` in the Infoview.",
+          "answerTokens": [
+            "#eval",
+            "2",
+            "^",
+            "5"
+          ],
+          "distractors": [
+            "*",
+            "#check",
+            "def",
+            "++"
+          ]
+        },
+        {
+          "id": "u8-l1-e8",
+          "kind": "match_pairs",
+          "prompt": "Match each expression to the value `#eval` prints",
+          "subtitle": "Lean includes built-in helpers like `.length` on strings and `toString` for numbers.",
+          "hint": "`\"Lean\".length` counts characters, `^` computes powers, and `toString 7` turns `7` into `\"7\"`.",
+          "explanation": "Expressions can mix operators and built-in methods: `\"Lean\".length` is `4`, `2 ^ 4` is `16`, `(10 - 2) / 4` is `2`, and `\"Lv \" ++ toString 7` produces `\"Lv 7\"`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "\"Lean\".length",
+              "right": "4 (number of characters)"
+            },
+            {
+              "id": "p2",
+              "left": "2 ^ 4",
+              "right": "16 (2 raised to the 4th power)"
+            },
+            {
+              "id": "p3",
+              "left": "(10 - 2) / 4",
+              "right": "2 (parentheses run before /)"
+            },
+            {
+              "id": "p4",
+              "left": "\"Lv \" ++ toString 7",
+              "right": "\"Lv 7\" (number converted to text)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e9",
+          "kind": "tactic_step",
+          "prompt": "Verify a string concatenation result permanently with `rfl`",
+          "subtitle": "`rfl` checks `String` equalities just like `Nat` arithmetic.",
+          "theoremSignature": "theorem greet_check : \"Hi, \" ++ \"Ada!\" = \"Hi, Ada!\" := by",
+          "hint": "Choose `rfl` so Lean computes `\"Hi, \" ++ \"Ada!\"` and confirms it equals `\"Hi, Ada!\"`.",
+          "explanation": "Both sides evaluate to the exact same `String` (`\"Hi, Ada!\"`), so `rfl` verifies the equality with zero extra work.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "\"Hi, \" ++ \"Ada!\" = \"Hi, Ada!\""
+              },
+              "prompt": "Choose the tactic that computes both sides and checks equality:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Evaluate both strings and confirm they match"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Only for → or ∀ goals"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Skips verification"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e10",
+          "kind": "order_lines",
+          "prompt": "Order the step-by-step evaluation of `(2 + 3) * 4 + 1 = 21` from parentheses to `rfl`",
+          "subtitle": "`show` lets you write an equivalent intermediate form of the goal before closing with `rfl`.",
+          "theoremSignature": "theorem step_by_step : (2 + 3) * 4 + 1 = 21 := by",
+          "hint": "Evaluate `(2 + 3)` first (`5 * 4 + 1`), then multiply (`20 + 1`), then close with `rfl`.",
+          "explanation": "Following order of operations, `(2 + 3) * 4 + 1` simplifies to `5 * 4 + 1`, then `20 + 1`, and finally `rfl` confirms `21 = 21`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "show 5 * 4 + 1 = 21",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "show 20 + 1 = 21",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rfl",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "show 2 + 12 + 1 = 21",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each tricky `Nat` or `String` edge case to its Lean 4 result",
+          "subtitle": "Lean functions are total—even dividing by `0` or subtracting past `0` returns a defined value.",
+          "hint": "On `Nat`, `5 - 9` clamps at `0`, `7 / 0` is defined as `0`, and `7 % 0` returns `7`.",
+          "explanation": "To keep every operation crash-free, Lean defines `Nat` subtraction to clamp at `0` (`5 - 9 = 0`), division by zero to return `0` (`7 / 0 = 0`), modulo zero to return the original number (`7 % 0 = 7`), and `\"\" ++ s = s`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "5 - 9",
+              "right": "0 (Nat subtraction clamps at 0)"
+            },
+            {
+              "id": "p2",
+              "left": "7 / 0",
+              "right": "0 (Lean defines division by 0 as 0)"
+            },
+            {
+              "id": "p3",
+              "left": "7 % 0",
+              "right": "7 (remainder mod 0 returns the dividend)"
+            },
+            {
+              "id": "p4",
+              "left": "\"\" ++ \"Lean\"",
+              "right": "\"Lean\" (empty string leaves text unchanged)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l1-e12",
+          "kind": "fill_sorry",
+          "prompt": "Predict how parentheses change `Nat` subtraction (`10 - 3 - 4` vs `10 - (3 - 4)`)",
+          "subtitle": "Subtraction groups left-to-right, and `Nat` subtraction clamps at `0`.",
+          "hint": "`10 - 3 - 4` means `(10 - 3) - 4 = 3`, while `3 - 4` clamps to `0` so `10 - (3 - 4) = 10`.",
+          "explanation": "Because `-` is left-associative, `10 - 3 - 4 = 7 - 4 = 3`. Adding parentheses around `(3 - 4)` forces `3 - 4 = 0` first, giving `10 - 0 = 10`!",
+          "codeTemplate": "theorem left_sub : 10 - 3 - 4 = ___0___ := by rfl\ntheorem paren_sub : 10 - (3 - 4) = ___1___ := by rfl",
+          "answers": [
+            "3",
+            "10"
+          ],
+          "choices": [
+            "3",
+            "10",
+            "11",
+            "0",
+            "7"
+          ]
+        },
+        {
+          "id": "u8-l1-e13",
+          "kind": "assemble",
+          "prompt": "Use `#eval` to join `\"Score: \"` with `toString (3 + 4 * 2)`",
+          "subtitle": "You must convert a `Nat` to a `String` with `toString` before joining with `++`.",
+          "hint": "Put `#eval`, then `\"Score: \"`, `++`, `toString`, and `(3 + 4 * 2)`.",
+          "explanation": "`#eval \"Score: \" ++ toString (3 + 4 * 2)` computes `3 + 8 = 11`, converts it to `\"11\"`, and prints `\"Score: 11\"`.",
+          "answerTokens": [
+            "#eval",
+            "\"Score: \"",
+            "++",
+            "toString",
+            "(3 + 4 * 2)"
+          ],
+          "distractors": [
+            "+",
+            "#check",
+            "def",
+            ":="
+          ]
+        },
+        {
+          "id": "u8-l1-e14",
+          "kind": "predict_goal",
+          "prompt": "What does `simp` turn `n + (2 + 3 * 4) = 14 + n` into?",
+          "subtitle": "`simp` evaluates concrete sub-expressions like `2 + 3 * 4` even when a variable `n` is present.",
+          "hint": "`2 + 3 * 4` evaluates to `14` (multiplication first), while `n` stays symbolic.",
+          "explanation": "`simp` folds the constant arithmetic `2 + 3 * 4` into `14`, simplifying the goal to `n + 14 = 14 + n` without solving commutativity on its own.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "n + (2 + 3 * 4) = 14 + n"
+          },
+          "appliedTactic": "simp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "n + 14 = 14 + n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "n + 20 = 14 + n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u8-l1-e15",
+          "kind": "tactic_step",
+          "prompt": "Verify the division-remainder identity `(17 / 5) * 5 + 17 % 5 = 17` in two steps",
+          "subtitle": "First reveal the quotient (`3`) and remainder (`2`) with `show`, then confirm with `rfl`.",
+          "theoremSignature": "theorem div_mod_identity : (17 / 5) * 5 + 17 % 5 = 17 := by",
+          "hint": "`17 / 5 = 3` and `17 % 5 = 2`, so rewrite the view to `3 * 5 + 2 = 17` and close with `rfl`.",
+          "explanation": "For every positive divisor, `(a / b) * b + a % b = a`. Here `17 / 5 = 3` and `17 % 5 = 2`, giving `3 * 5 + 2 = 17`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "(17 / 5) * 5 + 17 % 5 = 17"
+              },
+              "prompt": "Replace `17 / 5` and `17 % 5` with their evaluated values:",
+              "options": [
+                {
+                  "code": "show 3 * 5 + 2 = 17",
+                  "note": "17 / 5 is 3 and 17 % 5 is 2"
+                },
+                {
+                  "code": "show 3 * 5 + 3 = 17",
+                  "note": "Remainder of 17 ÷ 5 is 2, not 3"
+                },
+                {
+                  "code": "show 4 * 5 + 2 = 17",
+                  "note": "17 / 5 rounds down to 3, not 4"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "3 * 5 + 2 = 17"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "3 * 5 + 2 = 17"
+              },
+              "prompt": "Confirm `3 * 5 + 2 = 17` by computation:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Both sides compute to 17"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Leaves the check unproven"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -351,6 +672,376 @@
             "def",
             "Nat"
           ]
+        },
+        {
+          "id": "u8-l2-e6",
+          "kind": "assemble",
+          "prompt": "Define a `String` constant named `greeting` with value `\"Welcome\"`",
+          "subtitle": "Use `def`, the type annotation `: String`, and `:=`.",
+          "hint": "Follow `def <name> : <Type> := <value>` with `greeting`, `String`, and `\"Welcome\"`.",
+          "explanation": "`def greeting : String := \"Welcome\"` creates a reusable top-level `String` value.",
+          "answerTokens": [
+            "def",
+            "greeting",
+            ":",
+            "String",
+            ":=",
+            "\"Welcome\""
+          ],
+          "distractors": [
+            "let",
+            "=",
+            "Nat",
+            "#eval"
+          ]
+        },
+        {
+          "id": "u8-l2-e7",
+          "kind": "fill_sorry",
+          "prompt": "Reuse `baseFee` and `shipping` inside `orderTotal`",
+          "subtitle": "Top-level `def` names can be referenced directly in later definitions.",
+          "hint": "Add `baseFee` and `shipping` on the last line.",
+          "explanation": "Once `baseFee` (`20`) and `shipping` (`5`) are defined with `def`, `orderTotal` can add them directly to get `25`.",
+          "codeTemplate": "def baseFee : Nat := 20\ndef shipping : Nat := 5\ndef orderTotal : Nat :=\n  ___0___ + ___1___",
+          "answers": [
+            "baseFee",
+            "shipping"
+          ],
+          "altAnswers": [
+            [
+              "shipping",
+              "baseFee"
+            ]
+          ],
+          "choices": [
+            "baseFee",
+            "shipping",
+            "Nat",
+            "let",
+            "def"
+          ]
+        },
+        {
+          "id": "u8-l2-e8",
+          "kind": "match_pairs",
+          "prompt": "Match each `def` or `let` snippet with its behavior",
+          "subtitle": "Lean can chain multiple `let` bindings and even infer types automatically when omitted.",
+          "hint": "Look for chained `let` values (`a := 3`, then `b := a + 1`) and omitted `: Nat` annotations.",
+          "explanation": "You can write inline `let` with semicolons, chain local helpers that depend on earlier ones, and omit `: Nat` when Lean can infer the type from the value.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "def piApprox : Nat := 3",
+              "right": "Top-level constant reusable anywhere in the file"
+            },
+            {
+              "id": "p2",
+              "left": "let sub := 4 * 5; sub + 2",
+              "right": "Evaluates to 22 using a local helper"
+            },
+            {
+              "id": "p3",
+              "left": "let a := 3; let b := a + 1; a * b",
+              "right": "Chains two local variables to compute 12"
+            },
+            {
+              "id": "p4",
+              "left": "def x := 10",
+              "right": "Infers type Nat automatically without `: Nat`"
+            }
+          ]
+        },
+        {
+          "id": "u8-l2-e9",
+          "kind": "tactic_step",
+          "prompt": "Expand a chained `let` expression with `dsimp` and substitute `h : n = 4`",
+          "subtitle": "`dsimp` replaces local `let` names with their definitions so `rw [h]` can finish the check.",
+          "theoremSignature": "theorem let_calc (n : Nat) (h : n = 4) : (let a := n; let b := a + 3; a * b) = 28 := by",
+          "hint": "First run `dsimp` to expand `a` and `b`, then use `rw [h]` to substitute `n = 4`.",
+          "explanation": "`dsimp` expands `a` to `n` and `b` to `n + 3`, turning the goal into `n * (n + 3) = 28`. Then `rw [h]` replaces `n` with `4` and automatically checks `4 * (4 + 3) = 28`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "(let a := n; let b := a + 3; a * b) = 28"
+              },
+              "prompt": "Expand both local `let` bindings into the expression:",
+              "options": [
+                {
+                  "code": "dsimp",
+                  "note": "Substitutes a := n and b := n + 3"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Cannot close while n is still symbolic"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h has type n = 4, not the full goal"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "n * (n + 3) = 28"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "n * (n + 3) = 28"
+              },
+              "prompt": "Substitute `n = 4` using `h` to finish the check:",
+              "options": [
+                {
+                  "code": "rw [h]",
+                  "note": "Replaces n with 4 and verifies 4 * 7 = 28"
+                },
+                {
+                  "code": "dsimp",
+                  "note": "No more let bindings left to expand"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Skips verification"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u8-l2-e10",
+          "kind": "fill_sorry",
+          "prompt": "Complete `finalPrice` by returning the discounted price plus the flat `fee`",
+          "subtitle": "Combine the two local `let` bindings on the final line.",
+          "hint": "Add `afterDiscount` and `fee` on the return line.",
+          "explanation": "`afterDiscount` holds `price - discount` and `fee` holds `2`; returning `afterDiscount + fee` keeps each step self-documenting.",
+          "codeTemplate": "def finalPrice (price discount : Nat) : Nat :=\n  let afterDiscount : Nat := price - discount\n  let fee : Nat := 2\n  ___0___ + ___1___",
+          "answers": [
+            "afterDiscount",
+            "fee"
+          ],
+          "altAnswers": [
+            [
+              "fee",
+              "afterDiscount"
+            ]
+          ],
+          "choices": [
+            "afterDiscount",
+            "fee",
+            "price",
+            "discount",
+            "Nat"
+          ]
+        },
+        {
+          "id": "u8-l2-e11",
+          "kind": "predict_goal",
+          "prompt": "What does `dsimp` produce when an inner `let x` shadows an outer `let x`?",
+          "subtitle": "The second `let x := x + 1` reads the outer `x` (`n`), then binds `x` to `n + 1` for the rest.",
+          "hint": "First `x` is `n`, then the shadowed `x` becomes `n + 1`, so `x * 2` becomes `(n + 1) * 2`.",
+          "explanation": "Shadowing creates a fresh local binding without mutating the old one: `let x := x + 1` computes `n + 1`, so `x * 2` expands to `(n + 1) * 2`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "(let x := n; let x := x + 1; x * 2) = 2 * (n + 1)"
+          },
+          "appliedTactic": "dsimp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "(n + 1) * 2 = 2 * (n + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "n * 2 = 2 * (n + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u8-l2-e12",
+          "kind": "fill_sorry",
+          "prompt": "Predict the values of scoped shadowing vs sequential shadowing in `let`",
+          "subtitle": "In Lean 4, `let` never mutates an outer variable—a parenthesized `let` only lives inside those parentheses.",
+          "hint": "In `let_shadow`, `(let x := 3; x)` is `3` while the outer `x` is still `10` (`3 + 10 = 13`). In `let_chain`, `x` becomes `10 + 5 = 15`.",
+          "explanation": "Variables in Lean are immutable! Inside `(let x := 3; x) + x`, the inner `x` disappears after `)`, so the second `x` is still `10` (`3 + 10 = 13`). Without parentheses, `let x := x + 5; x` evaluates to `15`.",
+          "codeTemplate": "theorem let_shadow :\n    ___0___ = (let x := 10; (let x := 3; x) + x) := by rfl\ntheorem let_chain :\n    ___1___ = (let x := 10; let x := x + 5; x) := by rfl",
+          "answers": [
+            "13",
+            "15"
+          ],
+          "choices": [
+            "13",
+            "15",
+            "6",
+            "20",
+            "10"
+          ]
+        },
+        {
+          "id": "u8-l2-e13",
+          "kind": "assemble",
+          "prompt": "Use an inline `let` with `;` to bind `sq := n * n` and return `sq + 1`",
+          "subtitle": "On a single line, a semicolon `;` separates a `let` binding from its body.",
+          "prefix": "def squarePlusOne (n : Nat) : Nat :=",
+          "hint": "Write `let sq := n * n ; sq + 1`.",
+          "explanation": "When writing `let` on one line instead of across indented lines, `;` marks where the binding ends and the body begins.",
+          "answerTokens": [
+            "let",
+            "sq",
+            ":=",
+            "n * n",
+            ";",
+            "sq + 1"
+          ],
+          "distractors": [
+            "def",
+            "=",
+            "Nat",
+            "by"
+          ]
+        },
+        {
+          "id": "u8-l2-e14",
+          "kind": "order_lines",
+          "prompt": "Order the tactics to prove `(let x := 0 + a; x) = b` given `h : a = b`",
+          "subtitle": "Expand the `let`, simplify `0 + a` using `Nat.zero_add`, and finish with `exact h`.",
+          "theoremSignature": "theorem let_step_proof (a b : Nat) (h : a = b) : (let x := 0 + a; x) = b := by",
+          "hint": "Use `dsimp` and `rw [Nat.zero_add]` to reduce the goal to `a = b`, then close with `exact h`.",
+          "explanation": "`dsimp` substitutes `x` with `0 + a`, `rw [Nat.zero_add]` simplifies `0 + a` to `a`, and `exact h` closes `a = b`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "dsimp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [Nat.zero_add]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact h",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "rw [Nat.zero_add]",
+              "dsimp",
+              "exact h"
+            ],
+            [
+              "rw [Nat.zero_add]",
+              "exact h"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u8-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "Match each Lean binding or equality symbol with its exact meaning",
+          "subtitle": "Keeping `def`, `let`, `=`, and `==` straight prevents the most common beginner syntax errors.",
+          "hint": "`:=` binds a value, `=` writes a mathematical claim (`Prop`), and `==` computes a `Bool`.",
+          "explanation": "Lean separates defining names (`def`/`let` with `:=`), stating mathematical equations (`=`), and testing runtime equality (`==`).",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "def x : Nat := 5",
+              "right": "Permanent top-level binding visible across the file"
+            },
+            {
+              "id": "p2",
+              "left": "let x : Nat := 5; x + 1",
+              "right": "Local binding scoped only to the expression after it"
+            },
+            {
+              "id": "p3",
+              "left": "x = 5",
+              "right": "Mathematical proposition claiming x equals 5"
+            },
+            {
+              "id": "p4",
+              "left": "x == 5",
+              "right": "Runtime boolean check producing true or false"
+            }
+          ]
         }
       ]
     },
@@ -495,6 +1186,459 @@
               }
             }
           ]
+        },
+        {
+          "id": "u8-l3-e6",
+          "kind": "assemble",
+          "prompt": "Define a `Bool` flag named `isReady` with value `true`",
+          "subtitle": "Boolean values (`true` and `false`) are unquoted keywords of type `Bool`.",
+          "hint": "Follow `def isReady : Bool := true` (do not put quotes around `true`).",
+          "explanation": "`def isReady : Bool := true` defines a boolean constant. Putting quotes around `\"true\"` would make it a `String` instead of a `Bool`.",
+          "answerTokens": [
+            "def",
+            "isReady",
+            ":",
+            "Bool",
+            ":=",
+            "true"
+          ],
+          "distractors": [
+            "Nat",
+            "String",
+            "\"true\"",
+            "="
+          ]
+        },
+        {
+          "id": "u8-l3-e7",
+          "kind": "fill_sorry",
+          "prompt": "Annotate each definition with the exact type that matches its value",
+          "subtitle": "Match joined text (`String`), a negative number (`Int`), and a truth flag (`Bool`).",
+          "hint": "`\"Hi \" ++ \"Maya\"` is a `String`, `-12` requires `Int`, and `true` has type `Bool`.",
+          "explanation": "Lean checks every annotation against the expression on the right of `:=`: text uses `String`, negative integers require `Int`, and `true`/`false` use `Bool`.",
+          "codeTemplate": "def banner : ___0___ := \"Hi \" ++ \"Maya\"\ndef tempDrop : ___1___ := -12\ndef loggedIn : ___2___ := true",
+          "answers": [
+            "String",
+            "Int",
+            "Bool"
+          ],
+          "choices": [
+            "String",
+            "Int",
+            "Bool",
+            "Nat",
+            "Char"
+          ]
+        },
+        {
+          "id": "u8-l3-e8",
+          "kind": "match_pairs",
+          "prompt": "Match each `#check` command to the type Lean reports",
+          "subtitle": "Unannotated non-negative numerals default to `Nat`, while quotes produce `String` and `==` produces `Bool`.",
+          "hint": "Compare `42` (default `Nat`), `\"42\"` (`String`), `(42 : Int)` (`Int`), and `3 == 3` (`Bool`).",
+          "explanation": "`#check` reveals how Lean types literals and operators: `42` defaults to `Nat`, adding `: Int` forces `Int`, quotes always mean `String`, and `==` always produces `Bool`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "#check 42",
+              "right": "Nat (default type for non-negative numerals)"
+            },
+            {
+              "id": "p2",
+              "left": "#check \"42\"",
+              "right": "String (quotes turn digits into text)"
+            },
+            {
+              "id": "p3",
+              "left": "#check (42 : Int)",
+              "right": "Int (explicit annotation overrides default Nat)"
+            },
+            {
+              "id": "p4",
+              "left": "#check (3 == 3)",
+              "right": "Bool (boolean equality check)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l3-e9",
+          "kind": "predict_goal",
+          "prompt": "What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?",
+          "subtitle": "`dsimp` substitutes the typed `Int` binding `d := -2` into `z + d`.",
+          "hint": "Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.",
+          "explanation": "`dsimp` unfolds the `let` binding `d` to `-2`, producing `z + -2 = z - 2` (it does not automatically rewrite addition of a negative into subtraction).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "z",
+                "type": "Int"
+              }
+            ],
+            "goal": "(let d : Int := -2; z + d) = z - 2"
+          },
+          "appliedTactic": "dsimp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "z",
+                  "type": "Int"
+                }
+              ],
+              "goal": "z + -2 = z - 2"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "z",
+                  "type": "Int"
+                }
+              ],
+              "goal": "z + 2 = z - 2"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "z",
+                  "type": "Int"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u8-l3-e10",
+          "kind": "tactic_step",
+          "prompt": "Verify a signed `Int` balance calculation in three steps",
+          "subtitle": "Unfold `spend` with `dsimp`, substitute `h : z = 5` with `rw [h]`, and finish with `rfl`.",
+          "theoremSignature": "theorem int_balance (z : Int) (h : z = 5) : (let spend : Int := 12; z - spend) = -7 := by",
+          "hint": "Use `dsimp`, then `rw [h]`, then `rfl` to compute `(5 : Int) - 12 = -7`.",
+          "explanation": "On `Int`, `rw [h]` substitutes `5` for `z` leaving `5 - 12 = -7`, and `rfl` evaluates the signed subtraction to confirm `-7 = -7`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "(let spend : Int := 12; z - spend) = -7"
+              },
+              "prompt": "Expand the local `let` binding `spend`:",
+              "options": [
+                {
+                  "code": "dsimp",
+                  "note": "Replaces spend with 12"
+                },
+                {
+                  "code": "rfl",
+                  "note": "z is still symbolic"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h has type z = 5"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "z - 12 = -7"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "z - 12 = -7"
+              },
+              "prompt": "Substitute `z = 5` into the goal:",
+              "options": [
+                {
+                  "code": "rw [h]",
+                  "note": "Rewrites z to 5"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Cannot evaluate unknown z"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "5 - 12 = -7"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "5 - 12 = -7"
+              },
+              "prompt": "Close the concrete `Int` equality:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Evaluates (5 : Int) - 12 to -7"
+                },
+                {
+                  "code": "sorry",
+                  "note": "Leaves the proof incomplete"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "z = 5"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u8-l3-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each subtle Lean 4 expression to its exact type",
+          "subtitle": "Single quotes (`Char`) differ from double quotes (`String`), and `=` (`Prop`) differs from `==` (`Bool`).",
+          "hint": "`'a'` is a single `Char`, `\"a\"` is a `String`, `=` creates a `Prop`, and `==` returns a `Bool`.",
+          "explanation": "Lean's type system distinguishes single characters (`Char`) from strings (`String`), and mathematical propositions (`Prop`, built with `=`) from computable booleans (`Bool`, built with `==`).",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "'a'",
+              "right": "Char (single quotes hold one character)"
+            },
+            {
+              "id": "p2",
+              "left": "\"a\"",
+              "right": "String (double quotes hold text of any length)"
+            },
+            {
+              "id": "p3",
+              "left": "2 + 2 = 4",
+              "right": "Prop (a mathematical claim, not a Bool)"
+            },
+            {
+              "id": "p4",
+              "left": "2 + 2 == 4",
+              "right": "Bool (evaluates to true)"
+            }
+          ]
+        },
+        {
+          "id": "u8-l3-e12",
+          "kind": "fill_sorry",
+          "prompt": "Catch the chained `Nat` vs `Int` subtraction trap in `2 - 5 + 4`",
+          "subtitle": "Because `-` and `+` evaluate left-to-right, intermediate clamping on `Nat` changes the final sum!",
+          "hint": "On `Nat`, `(2 - 5) + 4 = 0 + 4 = 4`. On `Int`, `(2 - 5) + 4 = (-3) + 4 = 1`.",
+          "explanation": "Even when the mathematical answer (`1`) is positive, intermediate `Nat` underflow (`2 - 5 = 0`) silently shifts the result to `4`. Use `Int` whenever an intermediate step can dip below zero!",
+          "codeTemplate": "theorem nat_chain : (2 : Nat) - 5 + 4 = ___0___ := by rfl\ntheorem int_chain : (2 : Int) - 5 + 4 = ___1___ := by rfl",
+          "answers": [
+            "4",
+            "1"
+          ],
+          "choices": [
+            "4",
+            "1",
+            "0",
+            "-1",
+            "3"
+          ]
+        },
+        {
+          "id": "u8-l3-e13",
+          "kind": "assemble",
+          "prompt": "Use `#eval` with an explicit `: Int` annotation to compute `(3 : Int) - 5`",
+          "subtitle": "Annotating `3` as `(3 : Int)` tells Lean to perform signed `Int` subtraction (returning `-2` instead of `0`).",
+          "hint": "Start with `#eval`, then `(3 : Int)`, `-`, and `5`.",
+          "explanation": "Without `(3 : Int)`, `#eval 3 - 5` defaults to `Nat` and prints `0`. Annotating one operand as `Int` tells Lean to treat the whole subtraction as `Int` and print `-2`.",
+          "answerTokens": [
+            "#eval",
+            "(3 : Int)",
+            "-",
+            "5"
+          ],
+          "distractors": [
+            "(3 : Nat)",
+            "#check",
+            "*",
+            ":="
+          ]
+        },
+        {
+          "id": "u8-l3-e14",
+          "kind": "order_lines",
+          "prompt": "Prove `(let w := -z; -w + 0) = z` for any signed integer `z : Int`",
+          "subtitle": "Unfold `w` with `dsimp`, then cancel `+ 0` (`Int.add_zero`) and double negation (`Int.neg_neg`).",
+          "theoremSignature": "theorem int_let_cancel (z : Int) : (let w := -z; -w + 0) = z := by",
+          "hint": "Start with `dsimp` to get `- -z + 0 = z`, then rewrite with `Int.add_zero` and `Int.neg_neg`.",
+          "explanation": "After `dsimp` turns `-w + 0` into `- -z + 0`, `rw [Int.add_zero]` drops `+ 0` and `rw [Int.neg_neg]` cancels the two minus signs, closing `z = z`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "dsimp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [Int.add_zero]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [Int.neg_neg]",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "dsimp",
+              "rw [Int.neg_neg]",
+              "rw [Int.add_zero]"
+            ],
+            [
+              "rw [Int.add_zero]",
+              "rw [Int.neg_neg]"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u8-l3-e15",
+          "kind": "predict_goal",
+          "prompt": "What does `simp` turn `0 + a = b + 0` (for `a b : Int`) into?",
+          "subtitle": "`simp` applies `Int.zero_add` and `Int.add_zero` automatically, without using local hypothesis `h`.",
+          "hint": "Drop `0 +` on the left and `+ 0` on the right; `simp` alone does not use `h : a = b`.",
+          "explanation": "Because `a` and `b` have type `Int`, Lean infers `0 : Int` on both sides. `simp` removes both additive zeros to leave `a = b`, ready for `exact h`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a",
+                "type": "Int"
+              },
+              {
+                "name": "b",
+                "type": "Int"
+              },
+              {
+                "name": "h",
+                "type": "a = b"
+              }
+            ],
+            "goal": "0 + a = b + 0"
+          },
+          "appliedTactic": "simp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Int"
+                },
+                {
+                  "name": "b",
+                  "type": "Int"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "a = b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Int"
+                },
+                {
+                  "name": "b",
+                  "type": "Int"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "0 + a = b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Int"
+                },
+                {
+                  "name": "b",
+                  "type": "Int"
+                },
+                {
+                  "name": "h",
+                  "type": "a = b"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
         }
       ]
     }

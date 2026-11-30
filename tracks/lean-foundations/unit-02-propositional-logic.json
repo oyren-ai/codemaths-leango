@@ -290,6 +290,673 @@
             "intro",
             "exact"
           ]
+        },
+        {
+          "id": "u2-l1-e6",
+          "kind": "match_pairs",
+          "prompt": "Match each Infoview line with how to read it",
+          "hint": "Lines above `⊢` are things you already have; the line after `⊢` is what you still owe.",
+          "explanation": "`P : Prop` only names a statement, `hp : P` is a proof of it, and `⊢` marks the goal — so `hpq : P → Q` is a known fact while `⊢ P → Q` is a task.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "P : Prop",
+              "right": "P is a statement (not yet proved)"
+            },
+            {
+              "id": "p2",
+              "left": "hp : P",
+              "right": "hp is a proof that P holds"
+            },
+            {
+              "id": "p3",
+              "left": "hpq : P → Q",
+              "right": "Known fact: P implies Q"
+            },
+            {
+              "id": "p4",
+              "left": "⊢ P → Q",
+              "right": "Still to prove: P implies Q"
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e7",
+          "kind": "predict_goal",
+          "prompt": "Two arrows, one `intro`: what does the Infoview show after `intro ha hb`?",
+          "hint": "Each name grabs one premise, left to right. Whatever is left after the last arrow stays as the goal.",
+          "explanation": "`intro ha hb` assumes `ha : A` and then `hb : B`, so only the final conclusion `A` remains after `⊢`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "A B",
+                "type": "Prop"
+              }
+            ],
+            "goal": "A → B → A"
+          },
+          "appliedTactic": "intro ha hb",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "A B",
+                  "type": "Prop"
+                },
+                {
+                  "name": "ha",
+                  "type": "A",
+                  "highlight": true
+                },
+                {
+                  "name": "hb",
+                  "type": "B",
+                  "highlight": true
+                }
+              ],
+              "goal": "A"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "A B",
+                  "type": "Prop"
+                },
+                {
+                  "name": "ha",
+                  "type": "A",
+                  "highlight": true
+                }
+              ],
+              "goal": "B → A"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "A B",
+                  "type": "Prop"
+                },
+                {
+                  "name": "ha",
+                  "type": "B",
+                  "highlight": true
+                },
+                {
+                  "name": "hb",
+                  "type": "A",
+                  "highlight": true
+                }
+              ],
+              "goal": "A"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l1-e8",
+          "kind": "tactic_step",
+          "prompt": "Prove `P → Q → R → Q` step by step",
+          "theoremSignature": "theorem pick_middle (P Q R : Prop) : P → Q → R → Q := by",
+          "hint": "Introduce every premise first; then look for the hypothesis whose type is exactly the goal.",
+          "explanation": "After the three premises are assumed, the goal is `Q` — and only `hq : Q` matches it. The other two hypotheses are simply never used.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P → Q → R → Q"
+              },
+              "prompt": "The goal starts with `P →`. Assume the first premise:",
+              "options": [
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q → R → Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q → R → Q"
+              },
+              "prompt": "Two arrows are left. Assume both remaining premises in one line:",
+              "options": [
+                {
+                  "code": "intro hq hr"
+                },
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "intro hq hr hs"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Three hypotheses, one goal `⊢ Q`. Which one closes it?",
+              "options": [
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "exact hr"
+                },
+                {
+                  "code": "exact hq"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e9",
+          "kind": "fill_sorry",
+          "prompt": "Assume all three premises, then use the right one",
+          "hint": "One tactic can name several premises at once. Afterwards the goal is `A`, so pick the proof of `A`.",
+          "explanation": "`intro ha hb hc` assumes `A`, `B` and `C` in order, and `exact ha` closes `⊢ A`. `hb` and `hc` are never used — that is perfectly fine.",
+          "codeTemplate": "theorem keep_first (A B C : Prop) : A → B → C → A := by\n  ___0___ ha hb hc\n  exact ___1___",
+          "answers": [
+            "intro",
+            "ha"
+          ],
+          "choices": [
+            "intro",
+            "exact",
+            "ha",
+            "hb",
+            "hc"
+          ]
+        },
+        {
+          "id": "u2-l1-e10",
+          "kind": "order_lines",
+          "prompt": "Order the proof of `(P → Q) → P → Q`",
+          "subtitle": "Tap each proof line in order. Two lines do not belong — leave them out!",
+          "theoremSignature": "theorem use_the_arrow (P Q : Prop) : (P → Q) → P → Q := by",
+          "hint": "The first premise is itself an implication. Once you hold `hpq : P → Q` and `hp : P`, feeding `hp` to `hpq` produces `Q`.",
+          "explanation": "`hpq hp` applies the implication to the proof of `P` (just like `f x`), giving a proof of `Q`. `exact Q` fails because `Q` is the statement, not a proof of it.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hpq",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hpq hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact Q",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "intro hq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e11",
+          "kind": "assemble",
+          "prompt": "Prove `P → (P → Q) → Q` in term mode (no `by`)",
+          "prefix": "theorem mp_term (P Q : Prop) : P → (P → Q) → Q :=",
+          "hint": "The proof is a function of two arguments: first a proof of `P`, then the implication. Its body applies one to the other.",
+          "explanation": "`fun hp hpq => hpq hp` receives `hp : P` and `hpq : P → Q` in the order of the arrows and returns `hpq hp : Q` — modus ponens written as a function.",
+          "answerTokens": [
+            "fun",
+            "hp",
+            "hpq",
+            "=>",
+            "hpq",
+            "hp"
+          ],
+          "altAnswers": [
+            [
+              "fun",
+              "hpq",
+              "hp",
+              "=>",
+              "hp",
+              "hpq"
+            ]
+          ],
+          "distractors": [
+            "by",
+            "intro",
+            "→"
+          ]
+        },
+        {
+          "id": "u2-l1-e12",
+          "kind": "predict_goal",
+          "prompt": "Mind the parentheses: what does `intro h` do to `⊢ (P → Q) → R`?",
+          "hint": "`intro` moves everything to the left of the *main* arrow. Here that is the whole bracket `(P → Q)`.",
+          "explanation": "The goal `(P → Q) → R` has ONE premise: the implication `P → Q`. So `intro h` gives `h : P → Q` and leaves `⊢ R` — unlike `P → Q → R`, where `intro h` would give `h : P`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R",
+                "type": "Prop"
+              }
+            ],
+            "goal": "(P → Q) → R"
+          },
+          "appliedTactic": "intro h",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q → R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "R"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u2-l1-e13",
+          "kind": "tactic_step",
+          "prompt": "Chain two implications using only `intro` and `exact`",
+          "theoremSignature": "theorem chain_by_hand (P Q R : Prop) : (P → Q) → (Q → R) → P → R := by",
+          "hint": "Assume all three premises. Then build the proof of `R` from the inside out: first obtain a proof of `Q`, then turn it into a proof of `R`.",
+          "explanation": "`hqr (hpq hp)` nests two applications: `hpq hp : Q` first, then `hqr` of that gives `R`. The parentheses matter — `hqr hpq hp` would feed the implication `hpq` itself to `hqr`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(P → Q) → (Q → R) → P → R"
+              },
+              "prompt": "The first two premises are implications. Assume them both:",
+              "options": [
+                {
+                  "code": "intro hpq hqr"
+                },
+                {
+                  "code": "exact hpq"
+                },
+                {
+                  "code": "intro hpq hqr hp hr"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P → R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  }
+                ],
+                "goal": "P → R"
+              },
+              "prompt": "The goal is now `P → R`. Assume `P`:",
+              "options": [
+                {
+                  "code": "exact hqr"
+                },
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "exact hpq"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Build a proof of `R` out of `hp`, `hpq` and `hqr`:",
+              "options": [
+                {
+                  "code": "exact hpq (hqr hp)"
+                },
+                {
+                  "code": "exact hqr hpq hp"
+                },
+                {
+                  "code": "exact hqr (hpq hp)"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e14",
+          "kind": "fill_sorry",
+          "prompt": "The premises arrive as `Q`, then `P` — but `h` wants `P` first. Patch the last line",
+          "hint": "`h : P → Q → R` must be fed a proof of `P` first and a proof of `Q` second, no matter in which order you introduced them.",
+          "explanation": "Arguments follow the arrows in the type of `h`: `h hp hq : R`. `exact h hq hp` fails because `hq` proves `Q`, not `P`.",
+          "codeTemplate": "theorem swap_premises (P Q R : Prop) : (P → Q → R) → Q → P → R := by\n  intro h hq hp\n  ___0___ h ___1___ ___2___",
+          "answers": [
+            "exact",
+            "hp",
+            "hq"
+          ],
+          "choices": [
+            "exact",
+            "intro",
+            "hp",
+            "hq",
+            "h"
+          ]
+        },
+        {
+          "id": "u2-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "Name clash! `hp : P` already exists. What does the Infoview show after `intro hp`?",
+          "hint": "Lean accepts the reused name: the newest `hp` wins, and the old one gets marked with a dagger `✝`.",
+          "explanation": "The new `hp : Q` shadows the old hypothesis, which now shows as `hp✝ : P` and can no longer be reached by name — so `exact hp` would fail on `⊢ P`. Pick a fresh name such as `hq` instead.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              }
+            ],
+            "goal": "Q → P"
+          },
+          "appliedTactic": "intro hp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                }
+              ],
+              "goal": "Q → P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hp✝",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp✝",
+                  "type": "P",
+                  "highlight": true
+                },
+                {
+                  "name": "hp",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "P"
+            }
+          ],
+          "correctIndex": 2
         }
       ]
     },
@@ -548,6 +1215,763 @@
               "id": "p4",
               "left": "⊢ Q",
               "right": "Current goal to prove"
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e6",
+          "kind": "assemble",
+          "prompt": "`apply h` should turn `⊢ R` into `⊢ P`. Build the statement of `h`",
+          "subtitle": "The proof will be `apply h` followed by `exact hp`, where `hp : P`.",
+          "editorTemplate": "example (P Q R : Prop) (hp : P) (h : {{answer}}) : R := by\n  apply h\n  exact hp",
+          "hint": "`apply h` matches the *conclusion* of `h` with the goal and hands you its *premise* as the new goal.",
+          "explanation": "With `h : P → R` the conclusion `R` matches the goal, so `apply h` leaves the premise `P`, which `exact hp` closes. `Q → R` would leave `⊢ Q`, and `R → P` does not even end in `R`.",
+          "answerTokens": [
+            "P",
+            "→",
+            "R"
+          ],
+          "distractors": [
+            "Q",
+            "→",
+            "hp"
+          ]
+        },
+        {
+          "id": "u2-l2-e7",
+          "kind": "predict_goal",
+          "prompt": "What happens when you `apply` a hypothesis that has no premise?",
+          "hint": "`apply hq` matches the conclusion of `hq` with the goal and leaves its premises as new goals. How many premises does `hq : Q` have?",
+          "explanation": "`hq : Q` already proves the goal and has no premises, so `apply hq` leaves nothing to prove — here it behaves exactly like `exact hq`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hq",
+                "type": "Q"
+              }
+            ],
+            "goal": "Q"
+          },
+          "appliedTactic": "apply hq",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                }
+              ],
+              "goal": "Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u2-l2-e8",
+          "kind": "tactic_step",
+          "prompt": "If you study you learn; if you learn you pass. Prove `Study → Pass` backward",
+          "theoremSignature": "theorem study_pass (Study Learn Pass : Prop) (h1 : Study → Learn) (h2 : Learn → Pass) : Study → Pass := by",
+          "hint": "Assume `Study` first. Then start from the goal `Pass` and keep asking: which hypothesis ends in my current goal?",
+          "explanation": "Backward: `Pass` ← `Learn` (via `h2`) ← `Study` (via `h1`), and `hs` supplies `Study`. Each `apply` swaps the goal for the premise of the implication you used.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  }
+                ],
+                "goal": "Study → Pass"
+              },
+              "prompt": "The goal is an implication. Assume its premise:",
+              "options": [
+                {
+                  "code": "apply h2"
+                },
+                {
+                  "code": "intro hs"
+                },
+                {
+                  "code": "exact h1"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Pass"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "Pass"
+              },
+              "prompt": "Now `⊢ Pass`. Which implication concludes `Pass`?",
+              "options": [
+                {
+                  "code": "apply h2"
+                },
+                {
+                  "code": "apply h1"
+                },
+                {
+                  "code": "exact hs"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "Learn"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "Learn"
+              },
+              "prompt": "The goal became `Learn`. Reduce it once more:",
+              "options": [
+                {
+                  "code": "exact h1"
+                },
+                {
+                  "code": "apply h2"
+                },
+                {
+                  "code": "apply h1"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "Study"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "Study"
+              },
+              "prompt": "Only `⊢ Study` is left — and you assumed it at the very start:",
+              "options": [
+                {
+                  "code": "intro hs"
+                },
+                {
+                  "code": "exact hs"
+                },
+                {
+                  "code": "apply h1"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Study Learn Pass",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Study → Learn"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "Learn → Pass"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "Study"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e9",
+          "kind": "order_lines",
+          "prompt": "Knock the dominoes over backward: order the proof of `D`",
+          "subtitle": "Tap each proof line in order. Leave out the wrong line!",
+          "theoremSignature": "theorem domino (A B C D : Prop) (ha : A) (hab : A → B) (hbc : B → C) (hcd : C → D) : D := by",
+          "hint": "Start at the goal `D`: which hypothesis ends in `D`? After each `apply`, ask the same question about the new goal.",
+          "explanation": "Backward order: `D` ← `C` ← `B` ← `A`. Every `apply` has to match the current goal, so the lines only work in this order.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply hcd",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "apply hbc",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "apply hab",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact ha",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hab",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e10",
+          "kind": "fill_sorry",
+          "prompt": "Meet in the middle: one backward step, then a forward finish",
+          "hint": "`apply` needs the hypothesis that ends in the goal `D`. The new goal is then `C` — build its proof from `ha` with the two remaining implications, innermost first.",
+          "explanation": "`apply hcd` reduces `⊢ D` to `⊢ C`, and the term `hbc (hab ha)` is a proof of `C`. Backward steps (`apply`) and forward terms combine freely.",
+          "codeTemplate": "theorem relay (A B C D : Prop) (hab : A → B) (hbc : B → C) (hcd : C → D) : A → D := by\n  intro ha\n  apply ___0___\n  exact ___1___ (___2___ ha)",
+          "answers": [
+            "hcd",
+            "hbc",
+            "hab"
+          ],
+          "choices": [
+            "hab",
+            "hbc",
+            "hcd",
+            "ha",
+            "D"
+          ]
+        },
+        {
+          "id": "u2-l2-e11",
+          "kind": "predict_goal",
+          "prompt": "`h` has two premises. What does `apply h` leave behind?",
+          "hint": "`apply h` matches the final conclusion `R` and then asks for *every* premise of `h`, in order.",
+          "explanation": "`h : P → Q → R` needs a proof of `P` and a proof of `Q` to produce `R`, so `apply h` creates two goals: `⊢ P` first, then `⊢ Q`. It does not look for `hp` and `hq` by itself.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hq",
+                "type": "Q"
+              },
+              {
+                "name": "h",
+                "type": "P → Q → R"
+              }
+            ],
+            "goal": "R"
+          },
+          "appliedTactic": "apply h",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R"
+                }
+              ],
+              "goal": "P → Q"
+            },
+            {
+              "caseLabel": "case a (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R"
+                }
+              ],
+              "goal": "P   -- followed by ⊢ Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u2-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "The door opens only with a key AND a code. Use the two-premise implication backward",
+          "theoremSignature": "theorem both_needed (Key Code Open : Prop) (hk : Key) (hc : Code) (h : Key → Code → Open) : Open := by",
+          "hint": "After `apply h` there are two goals, in the order of the premises of `h`. Close them one at a time.",
+          "explanation": "`apply h` trades `⊢ Open` for the two premises `⊢ Key` and `⊢ Code`. A tactic always acts on the first open goal, so `exact hk` comes before `exact hc`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "Open"
+              },
+              "prompt": "Reduce `⊢ Open` using `h`:",
+              "options": [
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "apply h"
+                },
+                {
+                  "code": "intro hk"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case a (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "Key   -- followed by ⊢ Code"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case a (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "Key   -- followed by ⊢ Code"
+              },
+              "prompt": "Two goals now, and the first one is `⊢ Key`:",
+              "options": [
+                {
+                  "code": "exact hk"
+                },
+                {
+                  "code": "exact hc"
+                },
+                {
+                  "code": "apply h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case a",
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "Code"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case a",
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "Code"
+              },
+              "prompt": "One goal left: `⊢ Code`:",
+              "options": [
+                {
+                  "code": "exact hk"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "exact hc"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Key Code Open",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "Key"
+                  },
+                  {
+                    "name": "hc",
+                    "type": "Code"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Key → Code → Open"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e13",
+          "kind": "order_lines",
+          "prompt": "The premise of `h` is itself an implication. Order the proof of `R`",
+          "subtitle": "Tap each proof line in order. Two lines do not belong — leave them out!",
+          "theoremSignature": "theorem strong_premise (P Q R : Prop) (h : (P → Q) → R) (hq : Q) : R := by",
+          "hint": "`apply h` leaves the goal `P → Q`. A goal that starts with an arrow calls for `intro`.",
+          "explanation": "After `apply h` you must prove `P → Q`: assume `hp : P` and answer with the `hq` you already have. Naming the assumption `hq` would shadow your proof of `Q` and break `exact hq`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "intro hq",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e14",
+          "kind": "fill_sorry",
+          "prompt": "Two hypotheses end in `R` — but only one road leads home",
+          "hint": "Both `hqr` and `hsr` can be applied to `⊢ R`. Check which resulting goal you can actually reach from `hp : P`.",
+          "explanation": "`apply hsr` is legal but leaves `⊢ S`, and nothing in the context proves `S` — a dead end. `apply hqr` leaves `⊢ Q`, which `hpq` reduces to `⊢ P`, closed by `hp`.",
+          "codeTemplate": "theorem right_road (P Q R S : Prop) (hp : P) (hpq : P → Q) (hqr : Q → R) (hsr : S → R) : R := by\n  apply ___0___\n  apply ___1___\n  exact hp",
+          "answers": [
+            "hqr",
+            "hpq"
+          ],
+          "choices": [
+            "hqr",
+            "hsr",
+            "hpq",
+            "hp"
+          ]
+        },
+        {
+          "id": "u2-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "The goal is `⊢ R`. Match each hypothesis with what `apply h` leaves to prove",
+          "hint": "`apply h` uses up the final conclusion of `h` on the goal and hands you each of its premises as a new goal.",
+          "explanation": "No premise leaves nothing; one premise leaves one goal; two premises leave two goals; and a bracketed premise `(P → Q)` is a single goal that is itself an implication.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "h : R",
+              "right": "No goals"
+            },
+            {
+              "id": "p2",
+              "left": "h : Q → R",
+              "right": "⊢ Q"
+            },
+            {
+              "id": "p3",
+              "left": "h : P → Q → R",
+              "right": "⊢ P and ⊢ Q"
+            },
+            {
+              "id": "p4",
+              "left": "h : (P → Q) → R",
+              "right": "⊢ P → Q"
             }
           ]
         }
@@ -835,6 +2259,808 @@
             "def",
             "rfl",
             "intro"
+          ]
+        },
+        {
+          "id": "u2-l3-e6",
+          "kind": "fill_sorry",
+          "prompt": "Fill in the name and the statement of the intermediate fact",
+          "hint": "The term `h1 hs` proves one specific statement — that is the type. The last line tells you which name the fact must have.",
+          "explanation": "`h1 hs` is a proof of `Warm`, so the new fact is `hw : Warm`; the final line `exact h2 hw` then uses it by exactly that name.",
+          "codeTemplate": "theorem name_the_fact (Sun Warm Picnic : Prop) (hs : Sun) (h1 : Sun → Warm) (h2 : Warm → Picnic) : Picnic := by\n  have ___0___ : ___1___ := h1 hs\n  exact h2 hw",
+          "answers": [
+            "hw",
+            "Warm"
+          ],
+          "choices": [
+            "hw",
+            "hs",
+            "Warm",
+            "Picnic",
+            "Sun"
+          ]
+        },
+        {
+          "id": "u2-l3-e7",
+          "kind": "predict_goal",
+          "prompt": "The new fact is exactly the goal. Does `have` finish the proof?",
+          "hint": "`have` only ever adds a line above `⊢`. Look at what stays below it.",
+          "explanation": "`have ho : Open := h hk hc` adds `ho : Open` to the context, but the goal `⊢ Open` stays open — you still have to close it with `exact ho`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "Key Code Open",
+                "type": "Prop"
+              },
+              {
+                "name": "hk",
+                "type": "Key"
+              },
+              {
+                "name": "hc",
+                "type": "Code"
+              },
+              {
+                "name": "h",
+                "type": "Key → Code → Open"
+              }
+            ],
+            "goal": "Open"
+          },
+          "appliedTactic": "have ho : Open := h hk hc",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "Key Code Open",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hk",
+                  "type": "Key"
+                },
+                {
+                  "name": "hc",
+                  "type": "Code"
+                },
+                {
+                  "name": "h",
+                  "type": "Key → Code → Open"
+                },
+                {
+                  "name": "ho",
+                  "type": "Open",
+                  "highlight": true
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "Key Code Open",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hk",
+                  "type": "Key"
+                },
+                {
+                  "name": "hc",
+                  "type": "Code"
+                },
+                {
+                  "name": "h",
+                  "type": "Key → Code → Open"
+                },
+                {
+                  "name": "ho",
+                  "type": "Open",
+                  "highlight": true
+                }
+              ],
+              "goal": "Open"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "Key Code Open",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hk",
+                  "type": "Key"
+                },
+                {
+                  "name": "hc",
+                  "type": "Code"
+                },
+                {
+                  "name": "h",
+                  "type": "Key → Code → Open"
+                }
+              ],
+              "goal": "Key"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u2-l3-e8",
+          "kind": "tactic_step",
+          "prompt": "From flour to bread: prove `Flour → Bread` forward",
+          "theoremSignature": "theorem bread_recipe (Flour Dough Bread : Prop) (knead : Flour → Dough) (bake : Dough → Bread) : Flour → Bread := by",
+          "hint": "Assume you have flour. Then produce each intermediate product with `have`, one step at a time.",
+          "explanation": "Forward reasoning follows the recipe: `knead hf` turns flour into dough (`hd : Dough`), and `bake hd` turns dough into bread — exactly the goal.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  }
+                ],
+                "goal": "Flour → Bread"
+              },
+              "prompt": "Assume the premise `Flour`:",
+              "options": [
+                {
+                  "code": "intro hf"
+                },
+                {
+                  "code": "have hf : Flour := knead"
+                },
+                {
+                  "code": "exact bake"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Flour",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Bread"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Flour"
+                  }
+                ],
+                "goal": "Bread"
+              },
+              "prompt": "Work forward: record that you now have dough:",
+              "options": [
+                {
+                  "code": "have hd : Dough := bake hf"
+                },
+                {
+                  "code": "have hd : Dough := knead hf"
+                },
+                {
+                  "code": "apply knead"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Flour"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "Dough",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Bread"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Flour"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "Dough"
+                  }
+                ],
+                "goal": "Bread"
+              },
+              "prompt": "Finish: turn the dough into bread:",
+              "options": [
+                {
+                  "code": "exact knead hd"
+                },
+                {
+                  "code": "exact hd"
+                },
+                {
+                  "code": "exact bake hd"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "Flour Dough Bread",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "knead",
+                    "type": "Flour → Dough"
+                  },
+                  {
+                    "name": "bake",
+                    "type": "Dough → Bread"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Flour"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "Dough"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e9",
+          "kind": "order_lines",
+          "prompt": "From seed to flower: order the forward proof of `Seed → Flower`",
+          "subtitle": "Tap each proof line in order. Leave out the wrong line!",
+          "theoremSignature": "theorem forward_three (Seed Sprout Plant Flower : Prop) (h1 : Seed → Sprout) (h2 : Sprout → Plant) (h3 : Plant → Flower) : Seed → Flower := by",
+          "hint": "Assume `Seed` first. Each `have` may only use facts that are already above `⊢`.",
+          "explanation": "Forward order: `hs` gives `hsp`, `hsp` gives `hpl`, and `h3 hpl` is the goal `Flower`. A `have` whose term does not type-check (like `h2 hs`) is rejected.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hs",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have hsp : Sprout := h1 hs",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "have hpl : Plant := h2 hsp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact h3 hpl",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "have hpl : Plant := h2 hs",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e10",
+          "kind": "assemble",
+          "prompt": "Record `hc : C` using the two-premise implication `f : A → B → C`",
+          "subtitle": "Context: `ha : A` and `hb : B`. The proof then ends with `exact hc`.",
+          "editorTemplate": "example (A B C : Prop) (ha : A) (hb : B) (f : A → B → C) : C := by\n  {{answer}}\n  exact hc",
+          "hint": "Pattern: `have <name> : <statement> := <proof term>`. Give `f` its arguments in the order of its arrows.",
+          "explanation": "`f ha hb` feeds `f` a proof of `A` and then a proof of `B`, producing `C`. The annotation `: C` is optional — Lean can infer it from the term.",
+          "answerTokens": [
+            "have",
+            "hc",
+            ":",
+            "C",
+            ":=",
+            "f",
+            "ha",
+            "hb"
+          ],
+          "altAnswers": [
+            [
+              "have",
+              "hc",
+              ":=",
+              "f",
+              "ha",
+              "hb"
+            ]
+          ],
+          "distractors": [
+            "B",
+            "apply",
+            "→"
+          ]
+        },
+        {
+          "id": "u2-l3-e11",
+          "kind": "predict_goal",
+          "prompt": "No name given! What does an anonymous `have` add to the Infoview?",
+          "hint": "When you leave out the name, Lean picks a standard one for you.",
+          "explanation": "An unnamed `have` is called `this`. You can use it right away, for example `exact hqr this`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hpq",
+                "type": "P → Q"
+              },
+              {
+                "name": "hqr",
+                "type": "Q → R"
+              }
+            ],
+            "goal": "R"
+          },
+          "appliedTactic": "have : Q := hpq hp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                },
+                {
+                  "name": "hqr",
+                  "type": "Q → R"
+                },
+                {
+                  "name": "this",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                },
+                {
+                  "name": "hqr",
+                  "type": "Q → R"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hpq",
+                  "type": "P → Q"
+                },
+                {
+                  "name": "hqr",
+                  "type": "Q → R"
+                }
+              ],
+              "goal": "Q"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l3-e12",
+          "kind": "match_pairs",
+          "prompt": "Match each `have` with the fact it adds",
+          "subtitle": "Context: `hp : P`, `hpq : P → Q`, `hqr : Q → R` and `f : P → Q → S`.",
+          "hint": "Work out the type of the term after `:=`. Every argument you supply removes one arrow from the front.",
+          "explanation": "`hpq hp : Q`, and feeding that to `hqr` gives `R`. `f hp` has used up only the first premise, so it is still an implication `Q → S`; a second argument finally gives `S`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "have h := hpq hp",
+              "right": "h : Q"
+            },
+            {
+              "id": "p2",
+              "left": "have h := hqr (hpq hp)",
+              "right": "h : R"
+            },
+            {
+              "id": "p3",
+              "left": "have h := f hp",
+              "right": "h : Q → S"
+            },
+            {
+              "id": "p4",
+              "left": "have h := f hp (hpq hp)",
+              "right": "h : S"
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Derive two independent facts, then combine them",
+          "subtitle": "Tap each proof line in order. Leave out the wrong line!",
+          "theoremSignature": "theorem diamond (P Q R S : Prop) (hp : P) (hpq : P → Q) (hpr : P → R) (h : Q → R → S) : S := by",
+          "hint": "`h` needs a proof of `Q` and a proof of `R`. Both come straight from `hp`, so neither `have` depends on the other.",
+          "explanation": "`hq` and `hr` are independent, so the two `have` lines may come in either order. Only `exact h hq hr` must be last, with its arguments in the order `h` expects.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have hq : Q := hpq hp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have hr : R := hpr hp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact h hq hr",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "have hr : R := hpr hp",
+              "have hq : Q := hpq hp",
+              "exact h hq hr"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact h hr hq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e14",
+          "kind": "tactic_step",
+          "prompt": "Mix both directions: one step backward, one step forward, then finish",
+          "theoremSignature": "theorem meet_halfway (P Q R S : Prop) (hp : P) (hpq : P → Q) (hqr : Q → R) (hrs : R → S) : S := by",
+          "hint": "First shrink the goal with the hypothesis that ends in `S`. Then push `hp` forward with `have` until the two ends meet.",
+          "explanation": "`apply hrs` turns the goal into `R`; `have hq : Q := hpq hp` brings the context up to `Q`; and `hqr hq` bridges the gap. Backward and forward steps can be mixed freely.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  }
+                ],
+                "goal": "S"
+              },
+              "prompt": "Take one step backward from `⊢ S`:",
+              "options": [
+                {
+                  "code": "apply hqr"
+                },
+                {
+                  "code": "apply hrs"
+                },
+                {
+                  "code": "exact hp"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Now take one step forward from `hp : P`:",
+              "options": [
+                {
+                  "code": "have hq : Q := hpq hp"
+                },
+                {
+                  "code": "have hq : Q := hqr hp"
+                },
+                {
+                  "code": "intro hq"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "The goal `R` is now one implication away from `hq`:",
+              "options": [
+                {
+                  "code": "exact hrs hq"
+                },
+                {
+                  "code": "exact hq"
+                },
+                {
+                  "code": "exact hqr hq"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hrs",
+                    "type": "R → S"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e15",
+          "kind": "assemble",
+          "prompt": "Collapse the two-step forward proof into a single `exact`",
+          "subtitle": "Instead of `have hy : Y := hxy hx` followed by `exact hyz hy`, inline the intermediate fact.",
+          "prefix": "theorem one_liner (X Y Z : Prop) (hx : X) (hxy : X → Y) (hyz : Y → Z) : Z := by",
+          "hint": "Replace `hy` in `exact hyz hy` by the term that produced it — in parentheses.",
+          "explanation": "`have hy : Y := hxy hx` merely gives the term `hxy hx` a name. Substituting it yields `exact hyz (hxy hx)`; the parentheses make `hxy hx` a single argument.",
+          "answerTokens": [
+            "exact",
+            "hyz",
+            "(hxy hx)"
+          ],
+          "distractors": [
+            "(hyz hx)",
+            "hxy",
+            "hx"
           ]
         }
       ]

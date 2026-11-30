@@ -188,6 +188,253 @@
             "String",
             "hp"
           ]
+        },
+        {
+          "id": "u0-l1-e6",
+          "kind": "predict_goal",
+          "prompt": "Read the Infoview at the start of this theorem",
+          "subtitle": "Declared variables and equations appear above `⊢`; the claim appears after `⊢`.",
+          "hint": "Everything in parentheses goes above `⊢`, and the statement after the final `:` is the goal.",
+          "explanation": "Lean places `(k : Nat)` and `(hk : k = 0)` above `⊢` as known facts, leaving `k + 0 = 0` as the target goal.",
+          "contextCode": "theorem check_zero (k : Nat) (hk : k = 0) : k + 0 = 0 := by",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "k", "type": "Nat" },
+              { "name": "hk", "type": "k = 0" }
+            ],
+            "goal": "?"
+          },
+          "appliedTactic": "-- inspect the Infoview right after `:= by`",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "k", "type": "Nat" }
+              ],
+              "goal": "k = 0"
+            },
+            {
+              "hypotheses": [
+                { "name": "k", "type": "Nat" },
+                { "name": "hk", "type": "k = 0" }
+              ],
+              "goal": "k + 0 = 0"
+            },
+            {
+              "hypotheses": [
+                { "name": "k", "type": "Nat" },
+                { "name": "hk", "type": "k = 0" }
+              ],
+              "goal": "Nat"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u0-l1-e7",
+          "kind": "assemble",
+          "prompt": "Define a natural number `m` equal to `2 + 3`",
+          "subtitle": "Remember: `:` states the type, and `:=` introduces the definition.",
+          "hint": "Assemble `def m : Nat := 2 + 3` — do not use `=` for definitions.",
+          "explanation": "`def m : Nat := 2 + 3` defines `m ∈ ℕ` as `2 + 3`. Use `=` only for mathematical equality propositions.",
+          "answerTokens": [
+            "def",
+            "m",
+            ":",
+            "Nat",
+            ":=",
+            "2 + 3"
+          ],
+          "distractors": [
+            "=",
+            "Prop",
+            "theorem",
+            "Bool"
+          ]
+        },
+        {
+          "id": "u0-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Separate `:=` (definition) from `=` (equality claim)",
+          "subtitle": "The first line defines `target`; the second line assumes an equality about `target`.",
+          "hint": "Use `:=` after `def target : Nat`, and `=` inside the assumption `(h : target = 4)`.",
+          "explanation": "In Lean 4, `:=` binds a name to its value (`def target : Nat := 4`), whereas `=` builds an equality proposition (`target = 4 : Prop`).",
+          "codeTemplate": "def target : Nat ___0___ 4\ntheorem target_eq (h : target ___1___ 4) : target = 4 := by\n  exact h",
+          "answers": [
+            ":=",
+            "="
+          ],
+          "choices": [
+            ":=",
+            "=",
+            ":",
+            "→",
+            "⊢"
+          ]
+        },
+        {
+          "id": "u0-l1-e9",
+          "kind": "tactic_step",
+          "prompt": "Cite the right proof hypothesis, not the proposition itself",
+          "subtitle": "Watch the difference between a statement (`Q : Prop`) and a proof of it (`hq : Q`).",
+          "theoremSignature": "theorem cite_proof (P Q : Prop) (hp : P) (hq : Q) : Q := by",
+          "hint": "You need a proof of `Q`. Look for the assumption whose type after `:` is `Q`.",
+          "explanation": "`exact hq` works because `hq` has type `Q`. Writing `exact Q` fails because `Q` is the statement (`Prop`), not a proof of `Q`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" },
+                  { "name": "hq", "type": "Q" }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Close `⊢ Q` by citing the matching proof:",
+              "options": [
+                { "code": "exact Q", "note": "Q is a Prop, not a proof of Q" },
+                { "code": "exact hp", "note": "hp proves P, not Q" },
+                { "code": "exact hq", "note": "hq has type Q" }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" },
+                  { "name": "hq", "type": "Q" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u0-l1-e10",
+          "kind": "match_pairs",
+          "prompt": "Translate grouped math binders into Lean 4 syntax",
+          "subtitle": "Lean lets you group multiple variables of the same type inside one pair of parentheses.",
+          "hint": "Two natural numbers `a, b ∈ ℕ` are written `(a b : Nat)`, and integers `ℤ` are `Int`.",
+          "explanation": "Grouping `(a b : Nat)` saves repetition, `Int` models `ℤ` (including negatives), and `: a + b = b + a` states the theorem's claim.",
+          "pairs": [
+            { "id": "p1", "left": "a, b ∈ ℕ", "right": "(a b : Nat)" },
+            { "id": "p2", "left": "k ∈ ℤ", "right": "(k : Int)" },
+            { "id": "p3", "left": "h1 proves x = y", "right": "(h1 : x = y)" },
+            { "id": "p4", "left": "Claim: a + b = b + a", "right": ": a + b = b + a" }
+          ]
+        },
+        {
+          "id": "u0-l1-e11",
+          "kind": "fill_sorry",
+          "prompt": "Classify `Nat`, `Bool`, and `Prop` in one theorem header",
+          "subtitle": "Use the equation clues `n = 0`, `b = true`, and `hp : P` to deduce each type.",
+          "hint": "`0` belongs to `Nat`, `true` belongs to `Bool`, and only a `Prop` can have a proof `hp : P`.",
+          "explanation": "Every variable's type must agree with how it is used: `n : Nat` matches `0`, `b : Bool` matches `true`, and `P : Prop` allows assuming `hp : P`.",
+          "codeTemplate": "theorem mixed_types (n : ___0___) (b : ___1___) (P : ___2___) (hn : n = 0) (hb : b = true) (hp : P) : P := by\n  exact hp",
+          "answers": [
+            "Nat",
+            "Bool",
+            "Prop"
+          ],
+          "choices": [
+            "Nat",
+            "Bool",
+            "Prop",
+            "String",
+            "P"
+          ]
+        },
+        {
+          "id": "u0-l1-e12",
+          "editorTemplate": "example (P Q : Prop) ({{answer}}) : P → Q := h",
+          "kind": "assemble",
+          "prompt": "Write the assumption \"`h` is a proof that `P` implies `Q`\"",
+          "subtitle": "Use `:` for \"is a proof of\" and `→` for \"implies\".",
+          "hint": "Start with the name `h`, then `:`, then `P → Q`.",
+          "explanation": "`h : P → Q` labels an assumption that `P` implies `Q`. Do not use `:=` (definition) or `=>` (lambda body) inside a hypothesis type.",
+          "answerTokens": [
+            "h",
+            ":",
+            "P",
+            "→",
+            "Q"
+          ],
+          "distractors": [
+            ":=",
+            "=",
+            "Prop",
+            "=>"
+          ]
+        },
+        {
+          "id": "u0-l1-e13",
+          "kind": "match_pairs",
+          "prompt": "Spot subtle Lean 4 distinctions that trip up beginners",
+          "subtitle": "Separate definitions, statements, assumptions, and proofs cleanly.",
+          "hint": "`(P : Prop)` introduces a statement, while `(hp : P)` assumes a proof that `P` is true.",
+          "explanation": "Keeping the four roles straight — equality `Prop`, `def` binding, statement declaration, and proof assumption — prevents the most common Lean 4 type errors.",
+          "pairs": [
+            { "id": "p1", "left": "2 + 2 = 4", "right": "Equality proposition (`Prop`)" },
+            { "id": "p2", "left": "def k : Nat := 4", "right": "Defines `k` as `4` (`:=`)" },
+            { "id": "p3", "left": "(P : Prop)", "right": "Declares statement `P`" },
+            { "id": "p4", "left": "(hp : P)", "right": "Assumes proof `hp` of `P`" }
+          ]
+        },
+        {
+          "id": "u0-l1-e14",
+          "kind": "order_lines",
+          "prompt": "Copy an equality assumption to a new label, then close the goal",
+          "subtitle": "Watch how `:`, `=`, and `:=` work together inside a 2-line proof.",
+          "theoremSignature": "theorem relabel_fact (n : Nat) (h : n = 7) : n = 7 := by",
+          "hint": "First introduce the copy `have h_copy : n = 7 := h`, then cite it with `exact h_copy`.",
+          "explanation": "Even inside a proof, `:` states the fact (`n = 7`) and `:=` supplies its proof (`h`). Neither `exact n` (data, not a proof) nor `rfl` (arbitrary `n`) can prove `n = 7`.",
+          "correctLines": [
+            { "id": "l1", "code": "have h_copy : n = 7 := h", "indent": 1 },
+            { "id": "l2", "code": "exact h_copy", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact n", "indent": 1 },
+            { "id": "d2", "code": "rfl", "indent": 1 }
+          ]
+        },
+        {
+          "id": "u0-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "Careful: which equality is the assumption, and which is the goal?",
+          "subtitle": "Read the theorem header left to right so you never confuse what is given with what must be proved.",
+          "hint": "The equation inside parentheses `(h : a = b)` is given; the equation after the final `:` is the goal.",
+          "explanation": "Lean puts `a b : Nat` and `h : a = b` above `⊢`, and sets `⊢ b = a` as the goal — you have `a = b`, and you must prove the reversed equality `b = a`.",
+          "contextCode": "theorem symm_setup (a b : Nat) (h : a = b) : b = a := by",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "a b", "type": "Nat" },
+              { "name": "h", "type": "a = b" }
+            ],
+            "goal": "?"
+          },
+          "appliedTactic": "-- Infoview right after `:= by`",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "a b", "type": "Nat" },
+                { "name": "h", "type": "a = b" }
+              ],
+              "goal": "b = a"
+            },
+            {
+              "hypotheses": [
+                { "name": "a b", "type": "Nat" },
+                { "name": "h", "type": "b = a" }
+              ],
+              "goal": "a = b"
+            },
+            {
+              "hypotheses": [
+                { "name": "a b", "type": "Nat" }
+              ],
+              "goal": "a = b"
+            }
+          ],
+          "correctIndex": 0
         }
       ]
     },
@@ -359,6 +606,268 @@
           ],
           "correctIndex": 0,
           "contextCode": "theorem next_goal (n : Nat) (h : n = 3) : n + 1 = 4 := by"
+        },
+        {
+          "id": "u0-l2-e6",
+          "editorTemplate": "{{answer}} := by rfl",
+          "kind": "assemble",
+          "prompt": "State: \"Given `f : ℕ → ℕ` and `n ∈ ℕ`, `f(n) = f(n)`\"",
+          "subtitle": "Remember: Lean applies functions with a space (`f n`), not parentheses (`f(n)`).",
+          "hint": "Start with `theorem apply_self`, list `(f : Nat → Nat)` and `(n : Nat)`, then `: f n = f n`.",
+          "explanation": "`theorem apply_self (f : Nat → Nat) (n : Nat) : f n = f n` uses space-separated application `f n` rather than textbook `f(n)`.",
+          "answerTokens": [
+            "theorem",
+            "apply_self",
+            "(f : Nat → Nat)",
+            "(n : Nat)",
+            ":",
+            "f n = f n"
+          ],
+          "altAnswers": [
+            [
+              "theorem",
+              "apply_self",
+              "(n : Nat)",
+              "(f : Nat → Nat)",
+              ":",
+              "f n = f n"
+            ]
+          ],
+          "distractors": [
+            "def",
+            ":=",
+            "f(n) = f(n)",
+            "Prop"
+          ]
+        },
+        {
+          "id": "u0-l2-e7",
+          "kind": "fill_sorry",
+          "prompt": "Place `f` and `g` in the right order for `f(g(x))`",
+          "subtitle": "Parentheses group the inner application `(g x)` before applying the outer function `f`.",
+          "hint": "Apply `g` to `x` inside the parentheses, and `f` outside them.",
+          "explanation": "In Lean 4, `f (g x)` means `f(g(x))`. Without parentheses, `f g x` would try to pass `g` directly into `f` first!",
+          "codeTemplate": "theorem nested_app (f g : Nat → Nat) (x : Nat) : ___0___ (___1___ x) = f (g x) := by\n  rfl",
+          "answers": [
+            "f",
+            "g"
+          ],
+          "choices": [
+            "f",
+            "g",
+            "x",
+            "Nat",
+            "→"
+          ]
+        },
+        {
+          "id": "u0-l2-e8",
+          "kind": "predict_goal",
+          "prompt": "What goal appears after `⊢` — watch function application precedence!",
+          "subtitle": "Function application binds tighter than `+`, so `f x + 1` means `(f x) + 1`, not `f (x + 1)`.",
+          "hint": "Read the exact claim between the final `:` and `:= by` without moving any parentheses.",
+          "explanation": "Lean keeps `f : Nat → Nat`, `x : Nat`, and `h : f x = 0` above `⊢`, and displays `f x + 1 = 1` (meaning `(f x) + 1 = 1`) as the goal.",
+          "contextCode": "theorem map_zero (f : Nat → Nat) (x : Nat) (h : f x = 0) : f x + 1 = 1 := by",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "f", "type": "Nat → Nat" },
+              { "name": "x", "type": "Nat" },
+              { "name": "h", "type": "f x = 0" }
+            ],
+            "goal": "?"
+          },
+          "appliedTactic": "-- inspect Infoview right after `:= by`",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" },
+                { "name": "h", "type": "f x = 0" }
+              ],
+              "goal": "f (x + 1) = 1"
+            },
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" }
+              ],
+              "goal": "f x = 0"
+            },
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" },
+                { "name": "h", "type": "f x = 0" }
+              ],
+              "goal": "f x + 1 = 1"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u0-l2-e9",
+          "kind": "tactic_step",
+          "prompt": "Prove `f x = 10` for an arbitrary function `f`",
+          "subtitle": "Because `f` has no formula, Lean cannot compute `f x` — you must rely on your assumption.",
+          "theoremSignature": "theorem use_eq (f : Nat → Nat) (x : Nat) (h : f x = 10) : f x = 10 := by",
+          "hint": "`rfl` fails because `f` is unknown; cite the assumption `h : f x = 10` instead.",
+          "explanation": "`exact h` closes `⊢ f x = 10` immediately. `rfl` only works when both sides reduce to the same term, and `f x` is a `Nat` value rather than a proof.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "f", "type": "Nat → Nat" },
+                  { "name": "x", "type": "Nat" },
+                  { "name": "h", "type": "f x = 10" }
+                ],
+                "goal": "f x = 10"
+              },
+              "prompt": "Pick the tactic that closes `⊢ f x = 10`:",
+              "options": [
+                { "code": "rfl", "note": "Fails: f is arbitrary, not defined" },
+                { "code": "exact h", "note": "Uses assumption h : f x = 10" },
+                { "code": "exact f x", "note": "f x has type Nat, not f x = 10" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "f", "type": "Nat → Nat" },
+                  { "name": "x", "type": "Nat" },
+                  { "name": "h", "type": "f x = 10" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u0-l2-e10",
+          "kind": "match_pairs",
+          "prompt": "Master Lean 4 function spacing vs. arithmetic precedence",
+          "subtitle": "Spaces bind tighter than `+`, so parentheses decide whether `+ 1` happens inside or outside `f`.",
+          "hint": "`f x + 1` adds `1` after calling `f`, whereas `f (x + 1)` passes `x + 1` into `f`.",
+          "explanation": "In Lean 4, `f x y` passes two inputs in sequence, `f x + 1` means `(f x) + 1`, and `f (g x + 1)` evaluates `g(x) + 1` before calling `f`.",
+          "pairs": [
+            { "id": "p1", "left": "f(x) + 1", "right": "f x + 1" },
+            { "id": "p2", "left": "f(x + 1)", "right": "f (x + 1)" },
+            { "id": "p3", "left": "f(x, y) (curried)", "right": "f x y" },
+            { "id": "p4", "left": "f(g(x) + 1)", "right": "f (g x + 1)" }
+          ]
+        },
+        {
+          "id": "u0-l2-e11",
+          "kind": "assemble",
+          "prompt": "Write the right-hand side for `f(a, b + 1)` in Lean 4",
+          "subtitle": "A two-input function takes `a` then `(b + 1)` — parenthesize compound arguments!",
+          "prefix": "theorem two_arg (f : Nat → Nat → Nat) (a b : Nat) : f a (b + 1) =",
+          "suffix": ":= by rfl",
+          "hint": "Write `f`, then `a`, then `(b + 1)` — without parentheses, `f a b + 1` would mean `f(a, b) + 1`.",
+          "explanation": "`f a (b + 1)` passes `a` as the first input and `b + 1` as the second. Leaving off parentheses changes the meaning to `(f a b) + 1`.",
+          "answerTokens": [
+            "f",
+            "a",
+            "(b + 1)"
+          ],
+          "distractors": [
+            "b + 1",
+            "f(a, b + 1)",
+            "(a, b)",
+            "→"
+          ]
+        },
+        {
+          "id": "u0-l2-e12",
+          "kind": "fill_sorry",
+          "prompt": "Combine an unnamed `example`, type arrow `→`, and lambda arrow `=>`",
+          "subtitle": "`example` works like `theorem` without a name; `→` lives in types while `=>` lives in `fun`.",
+          "hint": "Start with `example`, use `→` in `Nat → Nat`, and use `=>` inside `fun n => f n`.",
+          "explanation": "Unnamed proofs use `example`, function types use thin arrow `→`, and inline maps (`fun n => ...`) use fat arrow `=>`.",
+          "codeTemplate": "___0___ (f : Nat ___1___ Nat) (x : Nat) : (fun n ___2___ f n) x = f x := by\n  rfl",
+          "answers": [
+            "example",
+            "→",
+            "=>"
+          ],
+          "choices": [
+            "example",
+            "→",
+            "=>",
+            "def",
+            ":="
+          ]
+        },
+        {
+          "id": "u0-l2-e13",
+          "kind": "match_pairs",
+          "prompt": "Match subtle theorem-header building blocks to their roles",
+          "subtitle": "Distinguish `theorem` from `example`, and grouped binders from curried arrows.",
+          "hint": "`theorem` saves a reusable name, while `example` checks a claim without naming it.",
+          "explanation": "Lean headers stay compact by grouping `(a b : Nat)` and currying multi-input maps as `Nat → Nat → Nat`.",
+          "pairs": [
+            { "id": "p1", "left": "theorem name ...", "right": "Named proved fact (reusable later)" },
+            { "id": "p2", "left": "example ...", "right": "Unnamed proved fact (one-off check)" },
+            { "id": "p3", "left": "(a b : Nat)", "right": "Two natural-number inputs of the same type" },
+            { "id": "p4", "left": "(f : Nat → Nat → Nat)", "right": "Function taking two `Nat`s one at a time" }
+          ]
+        },
+        {
+          "id": "u0-l2-e14",
+          "kind": "order_lines",
+          "prompt": "Apply an implication `h2` to a proof `h1` just like a function `f x`",
+          "subtitle": "In Lean, passing a proof `h1` into `h2` uses the exact same space-separated syntax as `f x`!",
+          "theoremSignature": "theorem step_app (f : Nat → Nat) (x : Nat) (h1 : f x = 5) (h2 : f x = 5 → f (f x) = 5) : f (f x) = 5 := by",
+          "hint": "First derive `h3 : f (f x) = 5` by applying `h2` to `h1` (`h2 h1`), then close with `exact h3`.",
+          "explanation": "Because `h2` takes a proof of `f x = 5` and produces a proof of `f (f x) = 5`, `h2 h1` constructs `h3 : f (f x) = 5` — the same function spacing you use for `f x`.",
+          "correctLines": [
+            { "id": "l1", "code": "have h3 : f (f x) = 5 := h2 h1", "indent": 1 },
+            { "id": "l2", "code": "exact h3", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact h1", "indent": 1 },
+            { "id": "d2", "code": "rfl", "indent": 1 }
+          ]
+        },
+        {
+          "id": "u0-l2-e15",
+          "kind": "predict_goal",
+          "prompt": "Does `rfl` close an equality between a `fun` application and its substituted body?",
+          "subtitle": "Lean automatically substitutes `x` into `fun n => f (n + 1)` when checking reflexivity.",
+          "hint": "Plug `x` in for `n` in `(fun n => f (n + 1)) x`: both sides become `f (x + 1)`!",
+          "explanation": "Evaluating `(fun n => f (n + 1)) x` yields `f (x + 1)` by definition (beta-reduction), so `rfl` closes the goal completely (`No goals`).",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "f", "type": "Nat → Nat" },
+              { "name": "x", "type": "Nat" }
+            ],
+            "goal": "(fun n => f (n + 1)) x = f (x + 1)"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" }
+              ],
+              "goal": "f (x + 1) = f (x + 1)"
+            },
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "f", "type": "Nat → Nat" },
+                { "name": "x", "type": "Nat" }
+              ],
+              "goal": "n + 1 = x + 1"
+            }
+          ],
+          "correctIndex": 1
         }
       ]
     },
@@ -506,6 +1015,328 @@
             "exact",
             "intro",
             "sorry"
+          ]
+        },
+        {
+          "id": "u0-l3-e6",
+          "kind": "predict_goal",
+          "prompt": "How does `intro h` change the Infoview on an equality implication?",
+          "subtitle": "`intro h` moves the premise before `→` above the turnstile `⊢`.",
+          "hint": "The left side `n = 4` becomes hypothesis `h : n = 4`, leaving `⊢ n = 4` as the remaining goal.",
+          "explanation": "`intro h` turns the goal `⊢ n = 4 → n = 4` into hypothesis `h : n = 4` above `⊢` and new goal `⊢ n = 4` (ready for `exact h`).",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "n", "type": "Nat" }
+            ],
+            "goal": "n = 4 → n = 4"
+          },
+          "appliedTactic": "intro h",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" },
+                { "name": "h", "type": "n = 4", "highlight": true }
+              ],
+              "goal": "n = 4"
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" },
+                { "name": "h", "type": "Nat", "highlight": true }
+              ],
+              "goal": "n = 4 → n = 4"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u0-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Step through a 2-assumption proof in the Infoview",
+          "subtitle": "Peel off `P`, then `Q`, then pick the hypothesis matching `⊢ Q`.",
+          "theoremSignature": "theorem pick_second (P Q : Prop) : P → Q → Q := by",
+          "hint": "Use `intro hp`, then `intro hq`, then `exact hq`.",
+          "explanation": "Each `intro` strips one leading arrow `→` from the goal and adds that assumption above `⊢`, until `exact hq` finishes with `No goals`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" }
+                ],
+                "goal": "P → Q → Q"
+              },
+              "prompt": "Assume the first premise `P`:",
+              "options": [
+                { "code": "exact P", "note": "Goal is an implication, not P" },
+                { "code": "intro hp", "note": "Moves P above ⊢ as hp : P" },
+                { "code": "rfl", "note": "Only for reflexive equalities" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P", "highlight": true }
+                ],
+                "goal": "Q → Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" }
+                ],
+                "goal": "Q → Q"
+              },
+              "prompt": "Now assume the second premise `Q`:",
+              "options": [
+                { "code": "intro hq", "note": "Moves Q above ⊢ as hq : Q" },
+                { "code": "exact hp", "note": "hp proves P, not Q → Q" },
+                { "code": "sorry", "note": "Leaves the proof unfinished" }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" },
+                  { "name": "hq", "type": "Q", "highlight": true }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" },
+                  { "name": "hq", "type": "Q" }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Close `⊢ Q` using the matching assumption:",
+              "options": [
+                { "code": "exact hp", "note": "hp has type P, not Q" },
+                { "code": "rfl", "note": "Q is not an equality" },
+                { "code": "exact hq", "note": "Matches ⊢ Q exactly" }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "P Q", "type": "Prop" },
+                  { "name": "hp", "type": "P" },
+                  { "name": "hq", "type": "Q" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u0-l3-e8",
+          "kind": "assemble",
+          "prompt": "State and prove that `4 * 5 = 20` in tactic mode",
+          "subtitle": "Finish the theorem header with the equality, `:= by`, and `rfl`.",
+          "prefix": "theorem four_times_five :",
+          "hint": "Write `4 * 5 = 20`, enter tactic mode with `:= by`, and close with `rfl`.",
+          "explanation": "Both sides of `4 * 5 = 20` compute to `20`, so `:= by rfl` produces a complete machine-checked proof.",
+          "answerTokens": [
+            "4 * 5 = 20",
+            ":=",
+            "by",
+            "rfl"
+          ],
+          "altAnswers": [
+            [
+              "4 * 5 = 20",
+              ":=",
+              "by",
+              "exact",
+              "rfl"
+            ]
+          ],
+          "distractors": [
+            "exact",
+            "intro",
+            "sorry",
+            "="
+          ]
+        },
+        {
+          "id": "u0-l3-e9",
+          "kind": "fill_sorry",
+          "prompt": "Pick `intro`, `exact`, and `rfl` in the right slots",
+          "subtitle": "Match each tactic to what the Infoview goal asks for: `→`, an existing fact, or a computation.",
+          "hint": "Use `intro` to assume `hp`, `exact` to cite `hp`, and `rfl` to verify `7 + 8 = 15`.",
+          "explanation": "Three core tactics cover three distinct goal shapes: `intro` for `→`, `exact` for known hypotheses, and `rfl` for computable equalities.",
+          "codeTemplate": "theorem echo (P : Prop) : P → P := by\n  ___0___ hp\n  ___1___ hp\n\ntheorem sum_check : 7 + 8 = 15 := by\n  ___2___",
+          "answers": [
+            "intro",
+            "exact",
+            "rfl"
+          ],
+          "choices": [
+            "intro",
+            "exact",
+            "rfl",
+            "sorry",
+            "def"
+          ]
+        },
+        {
+          "id": "u0-l3-e10",
+          "kind": "match_pairs",
+          "prompt": "Match each Infoview situation with the right tactic move",
+          "subtitle": "Always inspect `⊢` first — the shape of the goal tells you which tactic fits.",
+          "hint": "Equalities of concrete numbers take `rfl`, matching hypotheses take `exact`, and `→` goals take `intro`.",
+          "explanation": "Reading the goal shape after `⊢` is the #1 skill in interactive theorem proving: `=` by computation → `rfl`, known fact → `exact`, arrow `→` → `intro`.",
+          "pairs": [
+            { "id": "p1", "left": "⊢ 6 + 4 = 10", "right": "rfl" },
+            { "id": "p2", "left": "hp : P ⊢ P", "right": "exact hp" },
+            { "id": "p3", "left": "⊢ P → Q", "right": "intro hp" },
+            { "id": "p4", "left": "Temporary unfinished hole", "right": "sorry" }
+          ]
+        },
+        {
+          "id": "u0-l3-e11",
+          "kind": "tactic_step",
+          "prompt": "Edge case: why does `rfl` fail on `⊢ a = b`?",
+          "subtitle": "Even though the goal contains `=`, `a` and `b` are distinct arbitrary variables!",
+          "theoremSignature": "theorem given_eq (a b : Nat) (h : a = b) : a = b := by",
+          "hint": "`rfl` only proves `x = x` up to computation. Here you must cite `h : a = b` with `exact h`.",
+          "explanation": "`rfl` fails on `⊢ a = b` because `a` and `b` are different variables, even if `h : a = b` is in context. `exact h` cites your hypothesis directly.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "a b", "type": "Nat" },
+                  { "name": "h", "type": "a = b" }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Choose the tactic that actually closes `⊢ a = b`:",
+              "options": [
+                { "code": "rfl", "note": "Fails: a and b are not definitionally equal" },
+                { "code": "exact h", "note": "Cites hypothesis h : a = b" },
+                { "code": "intro h", "note": "Goal is an equality, not an implication" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "a b", "type": "Nat" },
+                  { "name": "h", "type": "a = b" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u0-l3-e12",
+          "kind": "order_lines",
+          "prompt": "Order the tactics to prove \"if `P`, then if `Q`, then `P`\"",
+          "subtitle": "Ignore the two invalid lines that cannot close `⊢ P`.",
+          "theoremSignature": "theorem keep_first (P Q : Prop) : P → Q → P := by",
+          "hint": "Introduce `hp` for `P`, then `hq` for `Q`, then close `⊢ P` with `exact hp`.",
+          "explanation": "Introducing `hp : P` and `hq : Q` in order makes `hp` match the target `⊢ P`. Neither `rfl` nor `exact P` (a `Prop`, not a proof) is valid.",
+          "correctLines": [
+            { "id": "l1", "code": "intro hp", "indent": 1 },
+            { "id": "l2", "code": "intro hq", "indent": 1 },
+            { "id": "l3", "code": "exact hp", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "rfl", "indent": 1 },
+            { "id": "d2", "code": "exact P", "indent": 1 }
+          ]
+        },
+        {
+          "id": "u0-l3-e13",
+          "kind": "predict_goal",
+          "prompt": "What does `intro hp hq` do in a single step?",
+          "subtitle": "Remember that `P → Q → R` groups to the right as `P → (Q → R)`.",
+          "hint": "Passing two names to `intro` peels off two arrows at once: `hp : P` and `hq : Q`.",
+          "explanation": "`intro hp hq` is shorthand for `intro hp` followed by `intro hq`, moving both `hp : P` and `hq : Q` above `⊢` and shrinking the goal to `⊢ R`.",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "P Q R", "type": "Prop" }
+            ],
+            "goal": "P → Q → R"
+          },
+          "appliedTactic": "intro hp hq",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "P Q R", "type": "Prop" },
+                { "name": "hp", "type": "P", "highlight": true }
+              ],
+              "goal": "Q → R"
+            },
+            {
+              "hypotheses": [
+                { "name": "P Q R", "type": "Prop" },
+                { "name": "hp", "type": "P → Q", "highlight": true }
+              ],
+              "goal": "R"
+            },
+            {
+              "hypotheses": [
+                { "name": "P Q R", "type": "Prop" },
+                { "name": "hp", "type": "P", "highlight": true },
+                { "name": "hq", "type": "Q", "highlight": true }
+              ],
+              "goal": "R"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u0-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Contrast a hypothetical equality (`a = b → a = b`) with a reflexive one (`a = a`)",
+          "subtitle": "The first theorem must assume and cite `h`; the second holds unconditionally by `rfl`.",
+          "hint": "Use `intro` and `exact` for `a = b → a = b`, and `rfl` for `a = a`.",
+          "explanation": "Proving `a = b → a = b` requires assuming `h : a = b` (`intro h`) and citing it (`exact h`), whereas `a = a` needs no assumptions (`rfl`).",
+          "codeTemplate": "theorem eq_from_hyp (a b : Nat) : a = b → a = b := by\n  ___0___ h\n  ___1___ h\n\ntheorem eq_self_nat (a : Nat) : a = a := by\n  ___2___",
+          "answers": [
+            "intro",
+            "exact",
+            "rfl"
+          ],
+          "choices": [
+            "intro",
+            "exact",
+            "rfl",
+            "sorry",
+            "fun"
+          ]
+        },
+        {
+          "id": "u0-l3-e15",
+          "kind": "assemble",
+          "prompt": "Chain `intro h` and `exact h` on one line using a semicolon `;`",
+          "subtitle": "In Lean 4, a semicolon `;` lets you write two sequential tactics on a single line.",
+          "prefix": "theorem imp_self_eq (n : Nat) : n = 0 → n = 0 := by",
+          "hint": "Assume `h` with `intro h;`, then finish with `exact h`.",
+          "explanation": "`intro h; exact h` runs `intro h` (creating `h : n = 0`) and immediately follows with `exact h`, closing the proof in one compact line.",
+          "answerTokens": [
+            "intro",
+            "h;",
+            "exact",
+            "h"
+          ],
+          "distractors": [
+            "rfl",
+            "sorry",
+            "Nat",
+            ":="
           ]
         }
       ]
