@@ -244,6 +244,465 @@
               "right": "Prove ⊢ ∃ x, P x with witness w"
             }
           ]
+        },
+        {
+          "id": "u5-l1-e6",
+          "kind": "match_pairs",
+          "prompt": "Match each statement about natural numbers with its plain-English meaning",
+          "hint": "Read the quantifiers left to right: in `∀ x, ∃ y` the `y` may depend on `x`; in `∃ y, ∀ x` one fixed `y` must work for every `x`.",
+          "explanation": "Swapping `∀` and `∃` changes the claim: \"every number has some bigger number\" is true for `Nat`, while \"one number is bigger than all numbers\" is false.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "∀ x, ∃ y, x < y",
+              "right": "Every number has some bigger number"
+            },
+            {
+              "id": "p2",
+              "left": "∃ y, ∀ x, x < y",
+              "right": "One number is bigger than all numbers"
+            },
+            {
+              "id": "p3",
+              "left": "∀ x y, x + y = y + x",
+              "right": "Any two numbers can be added in either order"
+            },
+            {
+              "id": "p4",
+              "left": "∃ x y, x + y = 5",
+              "right": "Some pair of numbers adds up to 5"
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e7",
+          "kind": "predict_goal",
+          "prompt": "What does `have h2 := h 2` add to the Infoview?",
+          "hint": "A hypothesis `h : ∀ x, …` behaves like a function: feeding it `2` replaces every `x` by `2`.",
+          "explanation": "`h 2` specializes the universal fact to `x = 2`, so Lean adds `h2 : f 2 = 2 + 1` while `h` and the goal stay untouched.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "f",
+                "type": "Nat → Nat"
+              },
+              {
+                "name": "h",
+                "type": "∀ (x : Nat), f x = x + 1"
+              }
+            ],
+            "goal": "f 2 = 3"
+          },
+          "appliedTactic": "have h2 := h 2",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h2",
+                  "type": "∀ (x : Nat), f x = 2 + 1",
+                  "highlight": true
+                }
+              ],
+              "goal": "f 2 = 3"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "∀ (x : Nat), f x = x + 1"
+                },
+                {
+                  "name": "h2",
+                  "type": "f 2 = 2 + 1",
+                  "highlight": true
+                }
+              ],
+              "goal": "f 2 = 3"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "∀ (x : Nat), f x = x + 1"
+                }
+              ],
+              "goal": "2 + 1 = 3"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u5-l1-e8",
+          "kind": "assemble",
+          "prompt": "Use the universal hypothesis `h` at the number `10`",
+          "prefix": "theorem use_forall (f : Nat → Nat) (h : ∀ n : Nat, f n > n) : f 10 > 10 := by",
+          "hint": "`h` works like a function: hand it the value you care about.",
+          "explanation": "`h 10` plugs `10` into `∀ n, f n > n`, which is exactly the goal `f 10 > 10`.",
+          "answerTokens": [
+            "exact",
+            "h",
+            "10"
+          ],
+          "distractors": [
+            "intro",
+            "n",
+            "f",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u5-l1-e9",
+          "kind": "tactic_step",
+          "prompt": "Prove that every natural number has a bigger one",
+          "theoremSignature": "theorem bigger_exists : ∀ n : Nat, ∃ m : Nat, m > n := by",
+          "hint": "Fix an arbitrary `n` first — only then can your witness mention `n`.",
+          "explanation": "After `intro n`, the witness `n + 1` is allowed to depend on `n`, and `omega` checks `n + 1 > n`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ (n : Nat), ∃ m, m > n"
+              },
+              "prompt": "Let `n` be an arbitrary natural number:",
+              "options": [
+                {
+                  "code": "exact ⟨0, by omega⟩"
+                },
+                {
+                  "code": "intro n"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "∃ m, m > n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "∃ m, m > n"
+              },
+              "prompt": "Give a witness that beats `n` and let `omega` check it:",
+              "options": [
+                {
+                  "code": "exact ⟨n, by omega⟩"
+                },
+                {
+                  "code": "exact ⟨0, by omega⟩"
+                },
+                {
+                  "code": "exact ⟨n + 1, by omega⟩"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e10",
+          "kind": "fill_sorry",
+          "prompt": "Unpack one witness, then build a new one from it",
+          "hint": "Recall the pattern for unpacking `∃`: `cases h with | intro x hx => …`. Here it hands you `hk : n = k + 3` — which `m` makes `n = m + 1` true?",
+          "explanation": "`| intro k hk` names the witness and its property. From `n = k + 3` we get `n = (k + 2) + 1`, so the new witness is `k + 2`, and `omega` confirms the arithmetic using `hk`.",
+          "codeTemplate": "theorem succ_witness (n : Nat) (h : ∃ k : Nat, n = k + 3) : ∃ m : Nat, n = m + 1 := by\n  cases h with\n  | ___0___ k hk => exact ⟨___1___, by omega⟩",
+          "answers": [
+            "intro",
+            "k + 2"
+          ],
+          "choices": [
+            "intro",
+            "k + 2",
+            "k",
+            "k + 3",
+            "succ",
+            "inl"
+          ]
+        },
+        {
+          "id": "u5-l1-e11",
+          "kind": "predict_goal",
+          "prompt": "The goal binds two variables. What does a single `intro x` do?",
+          "hint": "`intro` peels off exactly one `∀` binder — and you choose its name.",
+          "explanation": "`intro x` introduces only the first variable and calls it `x` (not `a`); the second binder `b` stays under `∀` until you `intro` again.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "∀ (a b : Nat), a + b = b + a"
+          },
+          "appliedTactic": "intro x",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "a + b = b + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "x + b = b + x"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "∀ (b : Nat), x + b = b + x"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u5-l1-e12",
+          "kind": "order_lines",
+          "prompt": "Order the proof: if some `x` satisfies `P`, then some `y` satisfies `Q`",
+          "theoremSignature": "theorem witness_transfer (P Q : Nat → Prop) (hpq : ∀ x, P x → Q x) : (∃ x, P x) → ∃ y, Q y := by",
+          "hint": "Assume the existential, unpack its witness (`obtain ⟨x, hx⟩ := h` works on `∃` just like on `∧`), upgrade `P x` to `Q x`, then re-pack.",
+          "explanation": "The same witness works: `obtain` splits `h` into `x` and `hx : P x`, `hpq x hx` upgrades it to `Q x`, and `⟨x, hq⟩` packages it for the `∃` goal.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "obtain ⟨x, hx⟩ := h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "have hq : Q x := hpq x hx",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact ⟨x, hq⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ⟨x, hx⟩",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "intro x",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove that no natural number has successor `0`",
+          "theoremSignature": "theorem no_pred_of_zero : ¬ ∃ n : Nat, n + 1 = 0 := by",
+          "hint": "`¬ A` means `A → False`: assume the existential, unpack it, then let `omega` spot the impossible equation.",
+          "explanation": "A witness `n` with `n + 1 = 0` cannot exist, because a successor is never `0` — once `hn` is unpacked, `omega` derives `False` from it.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "¬∃ n, n + 1 = 0"
+              },
+              "prompt": "A negation is an implication into `False`. Assume the existential:",
+              "options": [
+                {
+                  "code": "intro h"
+                },
+                {
+                  "code": "exact ⟨0, rfl⟩"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "∃ n, n + 1 = 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "∃ n, n + 1 = 0"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Unpack the witness and its property from `h`:",
+              "options": [
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "obtain ⟨n, hn⟩ := h"
+                },
+                {
+                  "code": "apply h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n + 1 = 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n + 1 = 0"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "`hn` is impossible arithmetic. Finish the proof:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "exact hn"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n + 1 = 0"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e14",
+          "kind": "fill_sorry",
+          "prompt": "Pick one witness that works for every `n` at once",
+          "hint": "In `∃ m, ∀ n, …` the witness is chosen before `n` exists, so it cannot mention `n`. Which number is below every natural number?",
+          "explanation": "`0 ≤ n` holds for every `n`, so `0` is a valid witness; inside the proof, `intro n` fixes an arbitrary `n` and `omega` checks `0 ≤ n`.",
+          "codeTemplate": "theorem has_least : ∃ m : Nat, ∀ n : Nat, m ≤ n := by\n  exact ⟨___0___, by ___1___ n; omega⟩",
+          "answers": [
+            "0",
+            "intro"
+          ],
+          "choices": [
+            "0",
+            "intro",
+            "1",
+            "n",
+            "cases",
+            "exact"
+          ]
+        },
+        {
+          "id": "u5-l1-e15",
+          "kind": "assemble",
+          "prompt": "Prove `∀ n, ∃ m, m = n + 1` as a single term (no tactics)",
+          "prefix": "theorem succ_exists_term : ∀ n : Nat, ∃ m : Nat, m = n + 1 :=",
+          "hint": "A proof of `∀` is a function `fun n => …`; a proof of `∃` is a pair `⟨witness, proof⟩`.",
+          "explanation": "`fun n => ⟨n + 1, rfl⟩` takes an arbitrary `n` and returns the witness `n + 1` together with `rfl : n + 1 = n + 1` — quantifier proofs are just functions and pairs.",
+          "answerTokens": [
+            "fun",
+            "n",
+            "=>",
+            "⟨",
+            "n + 1,",
+            "rfl",
+            "⟩"
+          ],
+          "distractors": [
+            "n,",
+            "intro",
+            "exact"
+          ]
         }
       ]
     },
@@ -462,6 +921,491 @@
                 "solved": true
               }
             }
+          ]
+        },
+        {
+          "id": "u5-l2-e6",
+          "kind": "match_pairs",
+          "prompt": "Predict the statement behind each multiplication lemma name",
+          "hint": "Read each name left to right: `mul_one` is `n * 1`, while `one_mul` is `1 * n`.",
+          "explanation": "The naming system you learned for addition carries over to multiplication, so you can guess lemma names instead of memorizing them.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Nat.mul_one",
+              "right": "n * 1 = n"
+            },
+            {
+              "id": "p2",
+              "left": "Nat.one_mul",
+              "right": "1 * n = n"
+            },
+            {
+              "id": "p3",
+              "left": "Nat.mul_zero",
+              "right": "n * 0 = 0"
+            },
+            {
+              "id": "p4",
+              "left": "Nat.mul_comm",
+              "right": "m * n = n * m"
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e7",
+          "kind": "predict_goal",
+          "prompt": "Which zero does `rw [Nat.add_zero]` remove?",
+          "hint": "`Nat.add_zero` is `n + 0 = n`: it only matches a `0` on the right of `+`.",
+          "explanation": "`a + 0` matches `n + 0` and becomes `a`, but `0 + b` has its zero on the left — that one needs `Nat.zero_add`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "Nat"
+              }
+            ],
+            "goal": "a + 0 + (0 + b) = a + b"
+          },
+          "appliedTactic": "rw [Nat.add_zero]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a + (0 + b) = a + b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a + 0 + b = a + b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l2-e8",
+          "kind": "assemble",
+          "prompt": "Swap only the inner `a + b` — tell `Nat.add_comm` which sum you mean",
+          "prefix": "theorem swap_front (a b c : Nat) : a + b + c = b + a + c := by",
+          "hint": "A bare `rw [Nat.add_comm]` would flip the outer sum `(a + b) + c`. Pass the two summands as arguments.",
+          "explanation": "`Nat.add_comm a b` is exactly `a + b = b + a`, so `rw` rewrites that inner sum and the goal closes by `rfl`.",
+          "answerTokens": [
+            "rw",
+            "[",
+            "Nat.add_comm",
+            "a",
+            "b",
+            "]"
+          ],
+          "altAnswers": [
+            [
+              "rw",
+              "[",
+              "Nat.add_comm",
+              "b",
+              "a",
+              "]"
+            ],
+            [
+              "rw",
+              "[",
+              "Nat.add_comm",
+              "a",
+              "]"
+            ],
+            [
+              "rw",
+              "[",
+              "Nat.add_comm",
+              "b",
+              "]"
+            ]
+          ],
+          "distractors": [
+            "c",
+            "Nat.add_zero",
+            "Nat.zero_add"
+          ]
+        },
+        {
+          "id": "u5-l2-e9",
+          "kind": "tactic_step",
+          "prompt": "Clear the clutter in `a * 1 + 0 * b = a` — one exact lemma per step",
+          "theoremSignature": "theorem tidy_product (a b : Nat) : a * 1 + 0 * b = a := by",
+          "hint": "Mind the side each `0` or `1` sits on: `zero_mul` is `0 * n`, `add_zero` is `n + 0`, `mul_one` is `n * 1`.",
+          "explanation": "Each rewrite removes one piece of clutter: `0 * b` becomes `0`, then `+ 0` disappears, and finally `a * 1` becomes `a`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * 1 + 0 * b = a"
+              },
+              "prompt": "Collapse `0 * b` to `0`:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_zero]"
+                },
+                {
+                  "code": "rw [Nat.zero_mul]"
+                },
+                {
+                  "code": "rw [Nat.zero_add]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * 1 + 0 = a"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * 1 + 0 = a"
+              },
+              "prompt": "Now drop the trailing `+ 0`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_zero]"
+                },
+                {
+                  "code": "rw [Nat.zero_add]"
+                },
+                {
+                  "code": "rw [Nat.zero_mul]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * 1 = a"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * 1 = a"
+              },
+              "prompt": "Finish by simplifying `a * 1`:",
+              "options": [
+                {
+                  "code": "rw [Nat.one_mul]"
+                },
+                {
+                  "code": "rw [Nat.mul_zero]"
+                },
+                {
+                  "code": "rw [Nat.mul_one]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e10",
+          "kind": "fill_sorry",
+          "prompt": "Regroup, then swap: prove `(a + b) + c = a + (c + b)`",
+          "hint": "First move the parentheses to the right with associativity; then swap the inner pair `b + c`.",
+          "explanation": "`Nat.add_assoc` turns `(a + b) + c` into `a + (b + c)`, and `Nat.add_comm b c` flips the inner sum to `c + b`.",
+          "codeTemplate": "theorem regroup_swap (a b c : Nat) : (a + b) + c = a + (c + b) := by\n  rw [___0___, ___1___ b c]",
+          "answers": [
+            "Nat.add_assoc",
+            "Nat.add_comm"
+          ],
+          "choices": [
+            "Nat.add_assoc",
+            "Nat.add_comm",
+            "Nat.add_zero",
+            "Nat.add_succ",
+            "Nat.zero_add"
+          ]
+        },
+        {
+          "id": "u5-l2-e11",
+          "kind": "predict_goal",
+          "prompt": "Which `+` does a bare `rw [Nat.add_comm]` flip?",
+          "hint": "Without arguments, `rw` uses the first match it finds — and it tries the whole left-hand side `(a + b) + c` before looking inside it.",
+          "explanation": "The outermost sum `(a + b) + c` matches `m + n` first, so it becomes `c + (a + b)`; the inner `a + b` is left alone. Pass arguments such as `Nat.add_comm a b` to target a specific sum.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b c",
+                "type": "Nat"
+              }
+            ],
+            "goal": "a + b + c = c + b + a"
+          },
+          "appliedTactic": "rw [Nat.add_comm]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "b + a + c = c + b + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "c + (a + b) = c + b + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u5-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Swap the last two summands: prove `a + b + c = a + c + b`",
+          "theoremSignature": "theorem swap_last_two (a b c : Nat) : a + b + c = a + c + b := by",
+          "hint": "`b + c` is not a subterm of `(a + b) + c` yet. Group it first, swap it, then undo the grouping with `←`.",
+          "explanation": "Associativity exposes `b + c`, `Nat.add_comm b c` swaps it, and `← Nat.add_assoc` re-associates to the left so both sides match.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a + b + c = a + c + b"
+              },
+              "prompt": "Bring `b` and `c` together inside parentheses:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_assoc]"
+                },
+                {
+                  "code": "rw [Nat.add_comm b c]"
+                },
+                {
+                  "code": "rw [Nat.add_zero]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a + (b + c) = a + c + b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a + (b + c) = a + c + b"
+              },
+              "prompt": "Swap the inner pair:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_comm a b]"
+                },
+                {
+                  "code": "rw [Nat.add_comm b c]"
+                },
+                {
+                  "code": "rw [Nat.add_succ]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a + (c + b) = a + c + b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a + (c + b) = a + c + b"
+              },
+              "prompt": "Remove the parentheses on the left by running associativity backward:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_zero]"
+                },
+                {
+                  "code": "rw [Nat.add_comm b c]"
+                },
+                {
+                  "code": "rw [← Nat.add_assoc]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Order the rewrites proving `a + (b + c) = b + (a + c)`",
+          "theoremSignature": "theorem swap_first_two (a b c : Nat) : a + (b + c) = b + (a + c) := by",
+          "hint": "Free `a + b` from the parentheses with `←`, swap it, then put the parentheses back.",
+          "explanation": "`← Nat.add_assoc` gives `a + b + c`, `Nat.add_comm a b` gives `b + a + c`, and `Nat.add_assoc` regroups it as `b + (a + c)`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [← Nat.add_assoc]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [Nat.add_comm a b]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [Nat.add_assoc]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [Nat.add_comm b c]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [Nat.add_zero]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e14",
+          "kind": "fill_sorry",
+          "prompt": "Choose the arguments so `rw` finds its target in the goal",
+          "hint": "`Nat.add_comm p q` rewrites the pattern `p + q`. Which sum actually appears in the goal `x + y = 10`?",
+          "explanation": "`Nat.add_comm x y : x + y = y + x` matches the goal's `x + y` and turns it into `y + x = 10`, which is exactly `h`. With the arguments swapped, `rw` would search for `y + x` and fail.",
+          "codeTemplate": "theorem use_swapped (x y : Nat) (h : y + x = 10) : x + y = 10 := by\n  rw [Nat.add_comm ___0___ ___1___]\n  exact h",
+          "answers": [
+            "x",
+            "y"
+          ],
+          "choices": [
+            "x",
+            "y",
+            "h",
+            "10",
+            "0"
+          ]
+        },
+        {
+          "id": "u5-l2-e15",
+          "kind": "assemble",
+          "prompt": "Close the goal with a lemma used as a term — no `rw`",
+          "prefix": "theorem comm_as_term (a b c : Nat) : a + b * c = b * c + a := by",
+          "hint": "`Nat.add_comm m n` is itself a proof of `m + n = n + m`. Here the second summand is the whole product.",
+          "explanation": "Since `*` binds tighter than `+`, the goal reads `a + (b * c) = (b * c) + a`, which is literally `Nat.add_comm a (b * c)`.",
+          "answerTokens": [
+            "exact",
+            "Nat.add_comm",
+            "a",
+            "(b * c)"
+          ],
+          "distractors": [
+            "b",
+            "c",
+            "Nat.mul_comm",
+            "rw"
           ]
         }
       ]
@@ -709,6 +1653,553 @@
             "rfl"
           ],
           "suffix": "\n  | zero => rfl\n  | succ n ih => exact congrArg Nat.succ ih"
+        },
+        {
+          "id": "u5-l3-e6",
+          "kind": "match_pairs",
+          "prompt": "Match each piece of an induction proof with its role",
+          "hint": "`zero` is where you start, `succ` is how you climb, and `ih` is what you may assume while climbing.",
+          "explanation": "`induction n with` creates the base case `zero` and the step `succ n ih`, where `ih` is the claim for `n` and the goal is the claim for `n + 1`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "induction n with",
+              "right": "Split into a base case and a step"
+            },
+            {
+              "id": "p2",
+              "left": "| zero =>",
+              "right": "Prove the claim for 0"
+            },
+            {
+              "id": "p3",
+              "left": "| succ n ih =>",
+              "right": "Prove the claim for n + 1"
+            },
+            {
+              "id": "p4",
+              "left": "ih",
+              "right": "The claim, assumed for n"
+            }
+          ]
+        },
+        {
+          "id": "u5-l3-e7",
+          "kind": "predict_goal",
+          "prompt": "What do the two cases look like for the claim `n * 1 = n`?",
+          "hint": "Replace `n` by `0` for the base case. In the step, `ih` is the claim for `n` and the goal is the claim for `n + 1`.",
+          "explanation": "The base case is `0 * 1 = 0`. In the step you may assume `ih : n * 1 = n` and must prove `(n + 1) * 1 = n + 1`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "n * 1 = n"
+          },
+          "appliedTactic": "induction n with",
+          "options": [
+            {
+              "caseLabel": "case zero  &  case succ n ih",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "(n + 1) * 1 = n + 1",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 * 1 = 0   and   n * 1 = n"
+            },
+            {
+              "caseLabel": "case zero  &  case succ n ih",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "n * 1 = n",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 * 1 = 0   and   (n + 1) * 1 = n + 1"
+            },
+            {
+              "caseLabel": "case zero  &  case succ n ih",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "0 * 1 = 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "n * 1 = n   and   (n + 1) * 1 = n + 1"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u5-l3-e8",
+          "kind": "tactic_step",
+          "prompt": "Finish the inductive step of `n * 1 = n`",
+          "theoremSignature": "theorem my_mul_one (n : Nat) : n * 1 = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>",
+          "hint": "The successor sits in the left factor, so `Nat.succ_mul` is the lemma that exposes `n * 1`; then rewrite with `ih`.",
+          "explanation": "`Nat.succ_mul` turns `(n + 1) * 1` into `n * 1 + 1`; `ih` replaces `n * 1` by `n`, and `rw` closes `n + 1 = n + 1` by `rfl`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n * 1 = n"
+                  }
+                ],
+                "goal": "(n + 1) * 1 = n + 1"
+              },
+              "prompt": "Expose `n * 1` so the induction hypothesis can apply:",
+              "options": [
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "rw [Nat.succ_mul]"
+                },
+                {
+                  "code": "rw [Nat.zero_mul]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n * 1 = n"
+                  }
+                ],
+                "goal": "n * 1 + 1 = n + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n * 1 = n"
+                  }
+                ],
+                "goal": "n * 1 + 1 = n + 1"
+              },
+              "prompt": "Now use the induction hypothesis:",
+              "options": [
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [Nat.succ_mul]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n * 1 = n"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l3-e9",
+          "kind": "fill_sorry",
+          "prompt": "Patch this induction proof of `1 * n = n`",
+          "hint": "The first alternative is the base case. In the step, the successor is in the right factor: `1 * (n + 1)`.",
+          "explanation": "The base case `zero` holds by `rfl`. In the step, `Nat.mul_succ` rewrites `1 * (n + 1)` to `1 * n + 1`, and `ih` turns `1 * n` into `n`.",
+          "codeTemplate": "theorem my_one_mul (n : Nat) : 1 * n = n := by\n  induction n with\n  | ___0___ => rfl\n  | succ n ih => rw [___1___, ih]",
+          "answers": [
+            "zero",
+            "Nat.mul_succ"
+          ],
+          "choices": [
+            "zero",
+            "Nat.mul_succ",
+            "Nat.succ_mul",
+            "Nat.add_succ",
+            "succ",
+            "ih"
+          ]
+        },
+        {
+          "id": "u5-l3-e10",
+          "kind": "order_lines",
+          "prompt": "Order the induction proof: a sequence that never changes stays at 5",
+          "theoremSignature": "theorem const_seq (f : Nat → Nat) (h0 : f 0 = 5) (hstep : ∀ n, f (n + 1) = f n) (n : Nat) : f n = 5 := by",
+          "hint": "The base case is exactly `h0`. In the step, first step back with `hstep`, then use `ih`.",
+          "explanation": "`hstep` rewrites `f (n + 1)` to `f n`, and the induction hypothesis `ih : f n = 5` finishes; the base case is the given fact `h0`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction n with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => exact h0",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| succ n ih => rw [hstep, ih]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| succ n ih => rw [ih, hstep]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| zero => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "induction n with",
+              "| succ n ih => rw [hstep, ih]",
+              "| zero => exact h0"
+            ]
+          ]
+        },
+        {
+          "id": "u5-l3-e11",
+          "kind": "predict_goal",
+          "prompt": "In the step of `n < 2 ^ n`, what does `rw [Nat.pow_succ]` produce?",
+          "hint": "`Nat.pow_succ` says `b ^ (m + 1) = b ^ m * b`: one factor of the base is split off.",
+          "explanation": "`2 ^ (n + 1)` unfolds to `2 ^ n * 2`. Now the goal mentions `2 ^ n`, exactly what `ih : n < 2 ^ n` talks about, so `omega` can finish the step.",
+          "contextCode": "theorem lt_two_pow (n : Nat) : n < 2 ^ n := by\n  induction n with\n  | zero => simp\n  | succ n ih =>",
+          "stateBefore": {
+            "caseLabel": "case succ",
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "ih",
+                "type": "n < 2 ^ n"
+              }
+            ],
+            "goal": "n + 1 < 2 ^ (n + 1)"
+          },
+          "appliedTactic": "rw [Nat.pow_succ]",
+          "options": [
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "n < 2 ^ n"
+                }
+              ],
+              "goal": "n + 1 < 2 ^ n * 2"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "n < 2 ^ n"
+                }
+              ],
+              "goal": "n + 1 < 2 ^ n + 2"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "n < 2 ^ n"
+                }
+              ],
+              "goal": "n < 2 ^ n * 2"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l3-e12",
+          "kind": "assemble",
+          "prompt": "Climb from `P 0` to `P 2` by hand — apply the step twice",
+          "prefix": "theorem climb_two (P : Nat → Prop) (h0 : P 0) (hstep : ∀ k, P k → P (k + 1)) : P 2 := by",
+          "hint": "Each use of `hstep` climbs one rung: from `P 0` to `P 1`, then from `P 1` to `P 2`. The outer `hstep` needs the number it starts from and a proof for that number.",
+          "explanation": "Each use of `hstep` climbs one rung: `hstep 0 h0 : P 1`, then `hstep 1 (hstep 0 h0) : P 2`. Induction automates this climb for every `n` at once.",
+          "answerTokens": [
+            "exact",
+            "hstep",
+            "1",
+            "(hstep 0 h0)"
+          ],
+          "distractors": [
+            "h0",
+            "2",
+            "(hstep 1 h0)",
+            "0"
+          ]
+        },
+        {
+          "id": "u5-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Order the proof of the induction principle itself",
+          "theoremSignature": "theorem my_induction (P : Nat → Prop) (h0 : P 0) (hstep : ∀ k, P k → P (k + 1)) : ∀ n, P n := by",
+          "hint": "Introduce `n` before inducting on it. The base case is `h0`; the step feeds `k` and `ih` to `hstep`.",
+          "explanation": "After `intro n`, induction on `n` needs `P 0` (that is `h0`) and `P (k + 1)` from `ih : P k` (that is `hstep k ih`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro n",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "induction n with",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| zero => exact h0",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "| succ k ih => exact hstep k ih",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| succ k ih => exact hstep ih",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "intro n",
+              "induction n with",
+              "| succ k ih => exact hstep k ih",
+              "| zero => exact h0"
+            ]
+          ]
+        },
+        {
+          "id": "u5-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Patch the induction: a sequence growing by 2 satisfies `f n = 2 * n`",
+          "hint": "One hypothesis is exactly the base case. The other one describes `f (n + 1)`, so it must be rewritten before `ih` can apply.",
+          "explanation": "The base case `f 0 = 2 * 0` is `h0`. In the step, `hstep` unfolds `f (n + 1)` to `f n + 2`, `ih` gives `2 * n + 2`, and `Nat.mul_succ` turns `2 * (n + 1)` into the same expression.",
+          "codeTemplate": "theorem linear_growth (f : Nat → Nat) (h0 : f 0 = 0) (hstep : ∀ n, f (n + 1) = f n + 2) (n : Nat) : f n = 2 * n := by\n  induction n with\n  | zero => exact ___0___\n  | succ n ih => rw [___1___, ih, Nat.mul_succ]",
+          "answers": [
+            "h0",
+            "hstep"
+          ],
+          "choices": [
+            "h0",
+            "hstep",
+            "ih",
+            "rfl",
+            "Nat.add_succ"
+          ]
+        },
+        {
+          "id": "u5-l3-e15",
+          "kind": "tactic_step",
+          "prompt": "Boss proof: finish commutativity of addition from scratch",
+          "theoremSignature": "theorem my_add_comm (a n : Nat) : a + n = n + a := by\n  induction n with\n  | zero => rw [Nat.zero_add, Nat.add_zero]\n  | succ n ih =>",
+          "hint": "Pull `+ 1` out on the left, swap with `ih`, then pull `+ 1` out on the right — there the successor is the first summand, so the lemma name starts with `succ_`.",
+          "explanation": "`Nat.add_succ` exposes `a + n`, `ih` swaps it to `n + a`, and `Nat.succ_add` rewrites `(n + 1) + a` into the same successor. Here `(a + n).succ` is Lean's notation for the successor `(a + n) + 1`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "a + (n + 1) = n + 1 + a"
+              },
+              "prompt": "Pull the `+ 1` out of `a + (n + 1)` so that `a + n` appears:",
+              "options": [
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "rw [Nat.add_succ]"
+                },
+                {
+                  "code": "rw [Nat.zero_add]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "(a + n).succ = n + 1 + a"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "(a + n).succ = n + 1 + a"
+              },
+              "prompt": "`(a + n).succ` is Lean's notation for `(a + n) + 1`. Swap `a + n` using the induction hypothesis:",
+              "options": [
+                {
+                  "code": "rw [← ih]"
+                },
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "(n + a).succ = n + 1 + a"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "(n + a).succ = n + 1 + a"
+              },
+              "prompt": "On the right, the successor is the first summand of `(n + 1) + a`. Pull it out:",
+              "options": [
+                {
+                  "code": "rw [Nat.succ_add]"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "rw [ih]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     }

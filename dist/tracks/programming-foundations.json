@@ -229,6 +229,327 @@
                 "#check",
                 ":="
               ]
+            },
+            {
+              "id": "u8-l1-e6",
+              "kind": "fill_sorry",
+              "prompt": "Convert `135` minutes into whole hours and leftover minutes",
+              "subtitle": "Use integer division `/` for whole hours and modulo `%` for the remaining minutes.",
+              "hint": "`135 / 60` gives `2` whole hours, and `135 % 60` gives `15` leftover minutes.",
+              "explanation": "On `Nat`, `/` returns the quotient (`135 / 60 = 2`) and `%` returns the remainder (`135 % 60 = 15`), a classic pair for time, grids, and clock arithmetic.",
+              "codeTemplate": "#eval 135 ___0___ 60\n#eval 135 ___1___ 60",
+              "answers": [
+                "/",
+                "%"
+              ],
+              "choices": [
+                "/",
+                "%",
+                "*",
+                "++",
+                "-"
+              ]
+            },
+            {
+              "id": "u8-l1-e7",
+              "kind": "assemble",
+              "prompt": "Use `#eval` to compute `2` to the power of `5`",
+              "subtitle": "Lean uses `^` for exponentiation (`base ^ exponent`).",
+              "hint": "Start with `#eval`, then write `2`, `^`, and `5`.",
+              "explanation": "`#eval 2 ^ 5` evaluates `2 * 2 * 2 * 2 * 2` and prints `32` in the Infoview.",
+              "answerTokens": [
+                "#eval",
+                "2",
+                "^",
+                "5"
+              ],
+              "distractors": [
+                "*",
+                "#check",
+                "def",
+                "++"
+              ]
+            },
+            {
+              "id": "u8-l1-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each expression to the value `#eval` prints",
+              "subtitle": "Lean includes built-in helpers like `.length` on strings and `toString` for numbers.",
+              "hint": "`\"Lean\".length` counts characters, `^` computes powers, and `toString 7` turns `7` into `\"7\"`.",
+              "explanation": "Expressions can mix operators and built-in methods: `\"Lean\".length` is `4`, `2 ^ 4` is `16`, `(10 - 2) / 4` is `2`, and `\"Lv \" ++ toString 7` produces `\"Lv 7\"`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "\"Lean\".length",
+                  "right": "4 (number of characters)"
+                },
+                {
+                  "id": "p2",
+                  "left": "2 ^ 4",
+                  "right": "16 (2 raised to the 4th power)"
+                },
+                {
+                  "id": "p3",
+                  "left": "(10 - 2) / 4",
+                  "right": "2 (parentheses run before /)"
+                },
+                {
+                  "id": "p4",
+                  "left": "\"Lv \" ++ toString 7",
+                  "right": "\"Lv 7\" (number converted to text)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e9",
+              "kind": "tactic_step",
+              "prompt": "Verify a string concatenation result permanently with `rfl`",
+              "subtitle": "`rfl` checks `String` equalities just like `Nat` arithmetic.",
+              "theoremSignature": "theorem greet_check : \"Hi, \" ++ \"Ada!\" = \"Hi, Ada!\" := by",
+              "hint": "Choose `rfl` so Lean computes `\"Hi, \" ++ \"Ada!\"` and confirms it equals `\"Hi, Ada!\"`.",
+              "explanation": "Both sides evaluate to the exact same `String` (`\"Hi, Ada!\"`), so `rfl` verifies the equality with zero extra work.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "\"Hi, \" ++ \"Ada!\" = \"Hi, Ada!\""
+                  },
+                  "prompt": "Choose the tactic that computes both sides and checks equality:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluate both strings and confirm they match"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Only for → or ∀ goals"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Skips verification"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e10",
+              "kind": "order_lines",
+              "prompt": "Order the step-by-step evaluation of `(2 + 3) * 4 + 1 = 21` from parentheses to `rfl`",
+              "subtitle": "`show` lets you write an equivalent intermediate form of the goal before closing with `rfl`.",
+              "theoremSignature": "theorem step_by_step : (2 + 3) * 4 + 1 = 21 := by",
+              "hint": "Evaluate `(2 + 3)` first (`5 * 4 + 1`), then multiply (`20 + 1`), then close with `rfl`.",
+              "explanation": "Following order of operations, `(2 + 3) * 4 + 1` simplifies to `5 * 4 + 1`, then `20 + 1`, and finally `rfl` confirms `21 = 21`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "show 5 * 4 + 1 = 21",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "show 20 + 1 = 21",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "show 2 + 12 + 1 = 21",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e11",
+              "kind": "match_pairs",
+              "prompt": "Match each tricky `Nat` or `String` edge case to its Lean 4 result",
+              "subtitle": "Lean functions are total—even dividing by `0` or subtracting past `0` returns a defined value.",
+              "hint": "On `Nat`, `5 - 9` clamps at `0`, `7 / 0` is defined as `0`, and `7 % 0` returns `7`.",
+              "explanation": "To keep every operation crash-free, Lean defines `Nat` subtraction to clamp at `0` (`5 - 9 = 0`), division by zero to return `0` (`7 / 0 = 0`), modulo zero to return the original number (`7 % 0 = 7`), and `\"\" ++ s = s`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "5 - 9",
+                  "right": "0 (Nat subtraction clamps at 0)"
+                },
+                {
+                  "id": "p2",
+                  "left": "7 / 0",
+                  "right": "0 (Lean defines division by 0 as 0)"
+                },
+                {
+                  "id": "p3",
+                  "left": "7 % 0",
+                  "right": "7 (remainder mod 0 returns the dividend)"
+                },
+                {
+                  "id": "p4",
+                  "left": "\"\" ++ \"Lean\"",
+                  "right": "\"Lean\" (empty string leaves text unchanged)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l1-e12",
+              "kind": "fill_sorry",
+              "prompt": "Predict how parentheses change `Nat` subtraction (`10 - 3 - 4` vs `10 - (3 - 4)`)",
+              "subtitle": "Subtraction groups left-to-right, and `Nat` subtraction clamps at `0`.",
+              "hint": "`10 - 3 - 4` means `(10 - 3) - 4 = 3`, while `3 - 4` clamps to `0` so `10 - (3 - 4) = 10`.",
+              "explanation": "Because `-` is left-associative, `10 - 3 - 4 = 7 - 4 = 3`. Adding parentheses around `(3 - 4)` forces `3 - 4 = 0` first, giving `10 - 0 = 10`!",
+              "codeTemplate": "theorem left_sub : 10 - 3 - 4 = ___0___ := by rfl\ntheorem paren_sub : 10 - (3 - 4) = ___1___ := by rfl",
+              "answers": [
+                "3",
+                "10"
+              ],
+              "choices": [
+                "3",
+                "10",
+                "11",
+                "0",
+                "7"
+              ]
+            },
+            {
+              "id": "u8-l1-e13",
+              "kind": "assemble",
+              "prompt": "Use `#eval` to join `\"Score: \"` with `toString (3 + 4 * 2)`",
+              "subtitle": "You must convert a `Nat` to a `String` with `toString` before joining with `++`.",
+              "hint": "Put `#eval`, then `\"Score: \"`, `++`, `toString`, and `(3 + 4 * 2)`.",
+              "explanation": "`#eval \"Score: \" ++ toString (3 + 4 * 2)` computes `3 + 8 = 11`, converts it to `\"11\"`, and prints `\"Score: 11\"`.",
+              "answerTokens": [
+                "#eval",
+                "\"Score: \"",
+                "++",
+                "toString",
+                "(3 + 4 * 2)"
+              ],
+              "distractors": [
+                "+",
+                "#check",
+                "def",
+                ":="
+              ]
+            },
+            {
+              "id": "u8-l1-e14",
+              "kind": "predict_goal",
+              "prompt": "What does `simp` turn `n + (2 + 3 * 4) = 14 + n` into?",
+              "subtitle": "`simp` evaluates concrete sub-expressions like `2 + 3 * 4` even when a variable `n` is present.",
+              "hint": "`2 + 3 * 4` evaluates to `14` (multiplication first), while `n` stays symbolic.",
+              "explanation": "`simp` folds the constant arithmetic `2 + 3 * 4` into `14`, simplifying the goal to `n + 14 = 14 + n` without solving commutativity on its own.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n + (2 + 3 * 4) = 14 + n"
+              },
+              "appliedTactic": "simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n + 14 = 14 + n"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n + 20 = 14 + n"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u8-l1-e15",
+              "kind": "tactic_step",
+              "prompt": "Verify the division-remainder identity `(17 / 5) * 5 + 17 % 5 = 17` in two steps",
+              "subtitle": "First reveal the quotient (`3`) and remainder (`2`) with `show`, then confirm with `rfl`.",
+              "theoremSignature": "theorem div_mod_identity : (17 / 5) * 5 + 17 % 5 = 17 := by",
+              "hint": "`17 / 5 = 3` and `17 % 5 = 2`, so rewrite the view to `3 * 5 + 2 = 17` and close with `rfl`.",
+              "explanation": "For every positive divisor, `(a / b) * b + a % b = a`. Here `17 / 5 = 3` and `17 % 5 = 2`, giving `3 * 5 + 2 = 17`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(17 / 5) * 5 + 17 % 5 = 17"
+                  },
+                  "prompt": "Replace `17 / 5` and `17 % 5` with their evaluated values:",
+                  "options": [
+                    {
+                      "code": "show 3 * 5 + 2 = 17",
+                      "note": "17 / 5 is 3 and 17 % 5 is 2"
+                    },
+                    {
+                      "code": "show 3 * 5 + 3 = 17",
+                      "note": "Remainder of 17 ÷ 5 is 2, not 3"
+                    },
+                    {
+                      "code": "show 4 * 5 + 2 = 17",
+                      "note": "17 / 5 rounds down to 3, not 4"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "3 * 5 + 2 = 17"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "3 * 5 + 2 = 17"
+                  },
+                  "prompt": "Confirm `3 * 5 + 2 = 17` by computation:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Both sides compute to 17"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves the check unproven"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
             }
           ]
         },
@@ -387,6 +708,376 @@
                 "def",
                 "Nat"
               ]
+            },
+            {
+              "id": "u8-l2-e6",
+              "kind": "assemble",
+              "prompt": "Define a `String` constant named `greeting` with value `\"Welcome\"`",
+              "subtitle": "Use `def`, the type annotation `: String`, and `:=`.",
+              "hint": "Follow `def <name> : <Type> := <value>` with `greeting`, `String`, and `\"Welcome\"`.",
+              "explanation": "`def greeting : String := \"Welcome\"` creates a reusable top-level `String` value.",
+              "answerTokens": [
+                "def",
+                "greeting",
+                ":",
+                "String",
+                ":=",
+                "\"Welcome\""
+              ],
+              "distractors": [
+                "let",
+                "=",
+                "Nat",
+                "#eval"
+              ]
+            },
+            {
+              "id": "u8-l2-e7",
+              "kind": "fill_sorry",
+              "prompt": "Reuse `baseFee` and `shipping` inside `orderTotal`",
+              "subtitle": "Top-level `def` names can be referenced directly in later definitions.",
+              "hint": "Add `baseFee` and `shipping` on the last line.",
+              "explanation": "Once `baseFee` (`20`) and `shipping` (`5`) are defined with `def`, `orderTotal` can add them directly to get `25`.",
+              "codeTemplate": "def baseFee : Nat := 20\ndef shipping : Nat := 5\ndef orderTotal : Nat :=\n  ___0___ + ___1___",
+              "answers": [
+                "baseFee",
+                "shipping"
+              ],
+              "altAnswers": [
+                [
+                  "shipping",
+                  "baseFee"
+                ]
+              ],
+              "choices": [
+                "baseFee",
+                "shipping",
+                "Nat",
+                "let",
+                "def"
+              ]
+            },
+            {
+              "id": "u8-l2-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each `def` or `let` snippet with its behavior",
+              "subtitle": "Lean can chain multiple `let` bindings and even infer types automatically when omitted.",
+              "hint": "Look for chained `let` values (`a := 3`, then `b := a + 1`) and omitted `: Nat` annotations.",
+              "explanation": "You can write inline `let` with semicolons, chain local helpers that depend on earlier ones, and omit `: Nat` when Lean can infer the type from the value.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "def piApprox : Nat := 3",
+                  "right": "Top-level constant reusable anywhere in the file"
+                },
+                {
+                  "id": "p2",
+                  "left": "let sub := 4 * 5; sub + 2",
+                  "right": "Evaluates to 22 using a local helper"
+                },
+                {
+                  "id": "p3",
+                  "left": "let a := 3; let b := a + 1; a * b",
+                  "right": "Chains two local variables to compute 12"
+                },
+                {
+                  "id": "p4",
+                  "left": "def x := 10",
+                  "right": "Infers type Nat automatically without `: Nat`"
+                }
+              ]
+            },
+            {
+              "id": "u8-l2-e9",
+              "kind": "tactic_step",
+              "prompt": "Expand a chained `let` expression with `dsimp` and substitute `h : n = 4`",
+              "subtitle": "`dsimp` replaces local `let` names with their definitions so `rw [h]` can finish the check.",
+              "theoremSignature": "theorem let_calc (n : Nat) (h : n = 4) : (let a := n; let b := a + 3; a * b) = 28 := by",
+              "hint": "First run `dsimp` to expand `a` and `b`, then use `rw [h]` to substitute `n = 4`.",
+              "explanation": "`dsimp` expands `a` to `n` and `b` to `n + 3`, turning the goal into `n * (n + 3) = 28`. Then `rw [h]` replaces `n` with `4` and automatically checks `4 * (4 + 3) = 28`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "n = 4"
+                      }
+                    ],
+                    "goal": "(let a := n; let b := a + 3; a * b) = 28"
+                  },
+                  "prompt": "Expand both local `let` bindings into the expression:",
+                  "options": [
+                    {
+                      "code": "dsimp",
+                      "note": "Substitutes a := n and b := n + 3"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Cannot close while n is still symbolic"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "h has type n = 4, not the full goal"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "n = 4"
+                      }
+                    ],
+                    "goal": "n * (n + 3) = 28"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "n = 4"
+                      }
+                    ],
+                    "goal": "n * (n + 3) = 28"
+                  },
+                  "prompt": "Substitute `n = 4` using `h` to finish the check:",
+                  "options": [
+                    {
+                      "code": "rw [h]",
+                      "note": "Replaces n with 4 and verifies 4 * 7 = 28"
+                    },
+                    {
+                      "code": "dsimp",
+                      "note": "No more let bindings left to expand"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Skips verification"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "n",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "n = 4"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u8-l2-e10",
+              "kind": "fill_sorry",
+              "prompt": "Complete `finalPrice` by returning the discounted price plus the flat `fee`",
+              "subtitle": "Combine the two local `let` bindings on the final line.",
+              "hint": "Add `afterDiscount` and `fee` on the return line.",
+              "explanation": "`afterDiscount` holds `price - discount` and `fee` holds `2`; returning `afterDiscount + fee` keeps each step self-documenting.",
+              "codeTemplate": "def finalPrice (price discount : Nat) : Nat :=\n  let afterDiscount : Nat := price - discount\n  let fee : Nat := 2\n  ___0___ + ___1___",
+              "answers": [
+                "afterDiscount",
+                "fee"
+              ],
+              "altAnswers": [
+                [
+                  "fee",
+                  "afterDiscount"
+                ]
+              ],
+              "choices": [
+                "afterDiscount",
+                "fee",
+                "price",
+                "discount",
+                "Nat"
+              ]
+            },
+            {
+              "id": "u8-l2-e11",
+              "kind": "predict_goal",
+              "prompt": "What does `dsimp` produce when an inner `let x` shadows an outer `let x`?",
+              "subtitle": "The second `let x := x + 1` reads the outer `x` (`n`), then binds `x` to `n + 1` for the rest.",
+              "hint": "First `x` is `n`, then the shadowed `x` becomes `n + 1`, so `x * 2` becomes `(n + 1) * 2`.",
+              "explanation": "Shadowing creates a fresh local binding without mutating the old one: `let x := x + 1` computes `n + 1`, so `x * 2` expands to `(n + 1) * 2`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(let x := n; let x := x + 1; x * 2) = 2 * (n + 1)"
+              },
+              "appliedTactic": "dsimp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "(n + 1) * 2 = 2 * (n + 1)"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n * 2 = 2 * (n + 1)"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u8-l2-e12",
+              "kind": "fill_sorry",
+              "prompt": "Predict the values of scoped shadowing vs sequential shadowing in `let`",
+              "subtitle": "In Lean 4, `let` never mutates an outer variable—a parenthesized `let` only lives inside those parentheses.",
+              "hint": "In `let_shadow`, `(let x := 3; x)` is `3` while the outer `x` is still `10` (`3 + 10 = 13`). In `let_chain`, `x` becomes `10 + 5 = 15`.",
+              "explanation": "Variables in Lean are immutable! Inside `(let x := 3; x) + x`, the inner `x` disappears after `)`, so the second `x` is still `10` (`3 + 10 = 13`). Without parentheses, `let x := x + 5; x` evaluates to `15`.",
+              "codeTemplate": "theorem let_shadow :\n    ___0___ = (let x := 10; (let x := 3; x) + x) := by rfl\ntheorem let_chain :\n    ___1___ = (let x := 10; let x := x + 5; x) := by rfl",
+              "answers": [
+                "13",
+                "15"
+              ],
+              "choices": [
+                "13",
+                "15",
+                "6",
+                "20",
+                "10"
+              ]
+            },
+            {
+              "id": "u8-l2-e13",
+              "kind": "assemble",
+              "prompt": "Use an inline `let` with `;` to bind `sq := n * n` and return `sq + 1`",
+              "subtitle": "On a single line, a semicolon `;` separates a `let` binding from its body.",
+              "prefix": "def squarePlusOne (n : Nat) : Nat :=",
+              "hint": "Write `let sq := n * n ; sq + 1`.",
+              "explanation": "When writing `let` on one line instead of across indented lines, `;` marks where the binding ends and the body begins.",
+              "answerTokens": [
+                "let",
+                "sq",
+                ":=",
+                "n * n",
+                ";",
+                "sq + 1"
+              ],
+              "distractors": [
+                "def",
+                "=",
+                "Nat",
+                "by"
+              ]
+            },
+            {
+              "id": "u8-l2-e14",
+              "kind": "order_lines",
+              "prompt": "Order the tactics to prove `(let x := 0 + a; x) = b` given `h : a = b`",
+              "subtitle": "Expand the `let`, simplify `0 + a` using `Nat.zero_add`, and finish with `exact h`.",
+              "theoremSignature": "theorem let_step_proof (a b : Nat) (h : a = b) : (let x := 0 + a; x) = b := by",
+              "hint": "Use `dsimp` and `rw [Nat.zero_add]` to reduce the goal to `a = b`, then close with `exact h`.",
+              "explanation": "`dsimp` substitutes `x` with `0 + a`, `rw [Nat.zero_add]` simplifies `0 + a` to `a`, and `exact h` closes `a = b`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "dsimp",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rw [Nat.zero_add]",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "exact h",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "rw [Nat.zero_add]",
+                  "dsimp",
+                  "exact h"
+                ],
+                [
+                  "rw [Nat.zero_add]",
+                  "exact h"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u8-l2-e15",
+              "kind": "match_pairs",
+              "prompt": "Match each Lean binding or equality symbol with its exact meaning",
+              "subtitle": "Keeping `def`, `let`, `=`, and `==` straight prevents the most common beginner syntax errors.",
+              "hint": "`:=` binds a value, `=` writes a mathematical claim (`Prop`), and `==` computes a `Bool`.",
+              "explanation": "Lean separates defining names (`def`/`let` with `:=`), stating mathematical equations (`=`), and testing runtime equality (`==`).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "def x : Nat := 5",
+                  "right": "Permanent top-level binding visible across the file"
+                },
+                {
+                  "id": "p2",
+                  "left": "let x : Nat := 5; x + 1",
+                  "right": "Local binding scoped only to the expression after it"
+                },
+                {
+                  "id": "p3",
+                  "left": "x = 5",
+                  "right": "Mathematical proposition claiming x equals 5"
+                },
+                {
+                  "id": "p4",
+                  "left": "x == 5",
+                  "right": "Runtime boolean check producing true or false"
+                }
+              ]
             }
           ]
         },
@@ -531,6 +1222,459 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "u8-l3-e6",
+              "kind": "assemble",
+              "prompt": "Define a `Bool` flag named `isReady` with value `true`",
+              "subtitle": "Boolean values (`true` and `false`) are unquoted keywords of type `Bool`.",
+              "hint": "Follow `def isReady : Bool := true` (do not put quotes around `true`).",
+              "explanation": "`def isReady : Bool := true` defines a boolean constant. Putting quotes around `\"true\"` would make it a `String` instead of a `Bool`.",
+              "answerTokens": [
+                "def",
+                "isReady",
+                ":",
+                "Bool",
+                ":=",
+                "true"
+              ],
+              "distractors": [
+                "Nat",
+                "String",
+                "\"true\"",
+                "="
+              ]
+            },
+            {
+              "id": "u8-l3-e7",
+              "kind": "fill_sorry",
+              "prompt": "Annotate each definition with the exact type that matches its value",
+              "subtitle": "Match joined text (`String`), a negative number (`Int`), and a truth flag (`Bool`).",
+              "hint": "`\"Hi \" ++ \"Maya\"` is a `String`, `-12` requires `Int`, and `true` has type `Bool`.",
+              "explanation": "Lean checks every annotation against the expression on the right of `:=`: text uses `String`, negative integers require `Int`, and `true`/`false` use `Bool`.",
+              "codeTemplate": "def banner : ___0___ := \"Hi \" ++ \"Maya\"\ndef tempDrop : ___1___ := -12\ndef loggedIn : ___2___ := true",
+              "answers": [
+                "String",
+                "Int",
+                "Bool"
+              ],
+              "choices": [
+                "String",
+                "Int",
+                "Bool",
+                "Nat",
+                "Char"
+              ]
+            },
+            {
+              "id": "u8-l3-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each `#check` command to the type Lean reports",
+              "subtitle": "Unannotated non-negative numerals default to `Nat`, while quotes produce `String` and `==` produces `Bool`.",
+              "hint": "Compare `42` (default `Nat`), `\"42\"` (`String`), `(42 : Int)` (`Int`), and `3 == 3` (`Bool`).",
+              "explanation": "`#check` reveals how Lean types literals and operators: `42` defaults to `Nat`, adding `: Int` forces `Int`, quotes always mean `String`, and `==` always produces `Bool`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "#check 42",
+                  "right": "Nat (default type for non-negative numerals)"
+                },
+                {
+                  "id": "p2",
+                  "left": "#check \"42\"",
+                  "right": "String (quotes turn digits into text)"
+                },
+                {
+                  "id": "p3",
+                  "left": "#check (42 : Int)",
+                  "right": "Int (explicit annotation overrides default Nat)"
+                },
+                {
+                  "id": "p4",
+                  "left": "#check (3 == 3)",
+                  "right": "Bool (boolean equality check)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l3-e9",
+              "kind": "predict_goal",
+              "prompt": "What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?",
+              "subtitle": "`dsimp` substitutes the typed `Int` binding `d := -2` into `z + d`.",
+              "hint": "Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.",
+              "explanation": "`dsimp` unfolds the `let` binding `d` to `-2`, producing `z + -2 = z - 2` (it does not automatically rewrite addition of a negative into subtraction).",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "z",
+                    "type": "Int"
+                  }
+                ],
+                "goal": "(let d : Int := -2; z + d) = z - 2"
+              },
+              "appliedTactic": "dsimp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "z",
+                      "type": "Int"
+                    }
+                  ],
+                  "goal": "z + -2 = z - 2"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "z",
+                      "type": "Int"
+                    }
+                  ],
+                  "goal": "z + 2 = z - 2"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "z",
+                      "type": "Int"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u8-l3-e10",
+              "kind": "tactic_step",
+              "prompt": "Verify a signed `Int` balance calculation in three steps",
+              "subtitle": "Unfold `spend` with `dsimp`, substitute `h : z = 5` with `rw [h]`, and finish with `rfl`.",
+              "theoremSignature": "theorem int_balance (z : Int) (h : z = 5) : (let spend : Int := 12; z - spend) = -7 := by",
+              "hint": "Use `dsimp`, then `rw [h]`, then `rfl` to compute `(5 : Int) - 12 = -7`.",
+              "explanation": "On `Int`, `rw [h]` substitutes `5` for `z` leaving `5 - 12 = -7`, and `rfl` evaluates the signed subtraction to confirm `-7 = -7`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "(let spend : Int := 12; z - spend) = -7"
+                  },
+                  "prompt": "Expand the local `let` binding `spend`:",
+                  "options": [
+                    {
+                      "code": "dsimp",
+                      "note": "Replaces spend with 12"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "z is still symbolic"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "h has type z = 5"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "z - 12 = -7"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "z - 12 = -7"
+                  },
+                  "prompt": "Substitute `z = 5` into the goal:",
+                  "options": [
+                    {
+                      "code": "rw [h]",
+                      "note": "Rewrites z to 5"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Cannot evaluate unknown z"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "5 - 12 = -7"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "5 - 12 = -7"
+                  },
+                  "prompt": "Close the concrete `Int` equality:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates (5 : Int) - 12 to -7"
+                    },
+                    {
+                      "code": "sorry",
+                      "note": "Leaves the proof incomplete"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "z",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "h",
+                        "type": "z = 5"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u8-l3-e11",
+              "kind": "match_pairs",
+              "prompt": "Match each subtle Lean 4 expression to its exact type",
+              "subtitle": "Single quotes (`Char`) differ from double quotes (`String`), and `=` (`Prop`) differs from `==` (`Bool`).",
+              "hint": "`'a'` is a single `Char`, `\"a\"` is a `String`, `=` creates a `Prop`, and `==` returns a `Bool`.",
+              "explanation": "Lean's type system distinguishes single characters (`Char`) from strings (`String`), and mathematical propositions (`Prop`, built with `=`) from computable booleans (`Bool`, built with `==`).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "'a'",
+                  "right": "Char (single quotes hold one character)"
+                },
+                {
+                  "id": "p2",
+                  "left": "\"a\"",
+                  "right": "String (double quotes hold text of any length)"
+                },
+                {
+                  "id": "p3",
+                  "left": "2 + 2 = 4",
+                  "right": "Prop (a mathematical claim, not a Bool)"
+                },
+                {
+                  "id": "p4",
+                  "left": "2 + 2 == 4",
+                  "right": "Bool (evaluates to true)"
+                }
+              ]
+            },
+            {
+              "id": "u8-l3-e12",
+              "kind": "fill_sorry",
+              "prompt": "Catch the chained `Nat` vs `Int` subtraction trap in `2 - 5 + 4`",
+              "subtitle": "Because `-` and `+` evaluate left-to-right, intermediate clamping on `Nat` changes the final sum!",
+              "hint": "On `Nat`, `(2 - 5) + 4 = 0 + 4 = 4`. On `Int`, `(2 - 5) + 4 = (-3) + 4 = 1`.",
+              "explanation": "Even when the mathematical answer (`1`) is positive, intermediate `Nat` underflow (`2 - 5 = 0`) silently shifts the result to `4`. Use `Int` whenever an intermediate step can dip below zero!",
+              "codeTemplate": "theorem nat_chain : (2 : Nat) - 5 + 4 = ___0___ := by rfl\ntheorem int_chain : (2 : Int) - 5 + 4 = ___1___ := by rfl",
+              "answers": [
+                "4",
+                "1"
+              ],
+              "choices": [
+                "4",
+                "1",
+                "0",
+                "-1",
+                "3"
+              ]
+            },
+            {
+              "id": "u8-l3-e13",
+              "kind": "assemble",
+              "prompt": "Use `#eval` with an explicit `: Int` annotation to compute `(3 : Int) - 5`",
+              "subtitle": "Annotating `3` as `(3 : Int)` tells Lean to perform signed `Int` subtraction (returning `-2` instead of `0`).",
+              "hint": "Start with `#eval`, then `(3 : Int)`, `-`, and `5`.",
+              "explanation": "Without `(3 : Int)`, `#eval 3 - 5` defaults to `Nat` and prints `0`. Annotating one operand as `Int` tells Lean to treat the whole subtraction as `Int` and print `-2`.",
+              "answerTokens": [
+                "#eval",
+                "(3 : Int)",
+                "-",
+                "5"
+              ],
+              "distractors": [
+                "(3 : Nat)",
+                "#check",
+                "*",
+                ":="
+              ]
+            },
+            {
+              "id": "u8-l3-e14",
+              "kind": "order_lines",
+              "prompt": "Prove `(let w := -z; -w + 0) = z` for any signed integer `z : Int`",
+              "subtitle": "Unfold `w` with `dsimp`, then cancel `+ 0` (`Int.add_zero`) and double negation (`Int.neg_neg`).",
+              "theoremSignature": "theorem int_let_cancel (z : Int) : (let w := -z; -w + 0) = z := by",
+              "hint": "Start with `dsimp` to get `- -z + 0 = z`, then rewrite with `Int.add_zero` and `Int.neg_neg`.",
+              "explanation": "After `dsimp` turns `-w + 0` into `- -z + 0`, `rw [Int.add_zero]` drops `+ 0` and `rw [Int.neg_neg]` cancels the two minus signs, closing `z = z`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "dsimp",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rw [Int.add_zero]",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "rw [Int.neg_neg]",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "dsimp",
+                  "rw [Int.neg_neg]",
+                  "rw [Int.add_zero]"
+                ],
+                [
+                  "rw [Int.add_zero]",
+                  "rw [Int.neg_neg]"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u8-l3-e15",
+              "kind": "predict_goal",
+              "prompt": "What does `simp` turn `0 + a = b + 0` (for `a b : Int`) into?",
+              "subtitle": "`simp` applies `Int.zero_add` and `Int.add_zero` automatically, without using local hypothesis `h`.",
+              "hint": "Drop `0 +` on the left and `+ 0` on the right; `simp` alone does not use `h : a = b`.",
+              "explanation": "Because `a` and `b` have type `Int`, Lean infers `0 : Int` on both sides. `simp` removes both additive zeros to leave `a = b`, ready for `exact h`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "b",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b"
+                  }
+                ],
+                "goal": "0 + a = b + 0"
+              },
+              "appliedTactic": "simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "b",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "a = b"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "b",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "0 + a = b"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "b",
+                      "type": "Int"
+                    },
+                    {
+                      "name": "h",
+                      "type": "a = b"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
             }
           ]
         }
@@ -774,6 +1918,426 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "u9-l1-e6",
+              "kind": "fill_sorry",
+              "prompt": "Complete `welcome` so that `welcome \"Ada\"` returns `\"Welcome, Ada\"`",
+              "subtitle": "The test line at the bottom only passes if the body joins the fixed text with the parameter.",
+              "hint": "Strings join with `++`, and a parameter is used by its bare name — no quotes.",
+              "explanation": "`\"Welcome, \" ++ name` glues the fixed text to whatever `String` is passed in. Writing `\"name\"` in quotes would produce the literal text `name` instead of the argument.",
+              "codeTemplate": "def welcome (name : String) : String :=\n  \"Welcome, \" ___0___ ___1___\ntheorem welcome_test : welcome \"Ada\" = \"Welcome, Ada\" := by rfl",
+              "answers": [
+                "++",
+                "name"
+              ],
+              "choices": [
+                "++",
+                "name",
+                "+",
+                "\"name\"",
+                "String"
+              ]
+            },
+            {
+              "id": "u9-l1-e7",
+              "kind": "assemble",
+              "prompt": "Write a two-input `fun` lambda that averages `a` and `b`: `(a + b) / 2`",
+              "subtitle": "The type `Nat → Nat → Nat` takes two numbers, so the lambda names two inputs before `=>`.",
+              "prefix": "def average : Nat → Nat → Nat :=",
+              "suffix": "\ntheorem average_test : average 4 8 = 6 := by rfl",
+              "hint": "Start with `fun a b =>`. The sum must be grouped before it is divided by `2`.",
+              "explanation": "`fun a b => (a + b) / 2` takes two inputs and halves their sum. The parentheses matter: `a + b / 2` would divide only `b`, because `/` runs before `+`.",
+              "answerTokens": [
+                "fun",
+                "a",
+                "b",
+                "=>",
+                "(a + b)",
+                "/",
+                "2"
+              ],
+              "altAnswers": [
+                [
+                  "fun",
+                  "b",
+                  "a",
+                  "=>",
+                  "(a + b)",
+                  "/",
+                  "2"
+                ]
+              ],
+              "distractors": [
+                "a + b",
+                "→",
+                "def"
+              ]
+            },
+            {
+              "id": "u9-l1-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each function call to the value it returns",
+              "subtitle": "To call a `fun`, substitute each argument for its input name, from left to right.",
+              "hint": "In `(fun a b => ...) 10 4`, the first argument `10` becomes `a` and the second argument `4` becomes `b`.",
+              "explanation": "Applying a lambda substitutes the arguments into its body: `(fun x => x + 10) 5` becomes `5 + 10`, and `(fun a b => a - b) 10 4` becomes `10 - 4`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "(fun x => x + 10) 5",
+                  "right": "15"
+                },
+                {
+                  "id": "p2",
+                  "left": "(fun a b => a - b) 10 4",
+                  "right": "6"
+                },
+                {
+                  "id": "p3",
+                  "left": "(fun s => s ++ \"!\") \"Hi\"",
+                  "right": "\"Hi!\""
+                },
+                {
+                  "id": "p4",
+                  "left": "(fun n => n * n) 6",
+                  "right": "36"
+                }
+              ]
+            },
+            {
+              "id": "u9-l1-e9",
+              "kind": "tactic_step",
+              "prompt": "Verify `double (3 + 4) = 14` by substituting the argument into the function body",
+              "subtitle": "Calling `double` replaces `n` in the body `n * 2` with the whole argument `(3 + 4)`.",
+              "theoremSignature": "def double (n : Nat) : Nat := n * 2\n\ntheorem double_sum : double (3 + 4) = 14 := by",
+              "hint": "The argument is the grouped expression `(3 + 4)`, so it keeps its parentheses when it replaces `n`.",
+              "explanation": "`double (3 + 4)` unfolds to `(3 + 4) * 2`, which is `7 * 2 = 14`. Dropping the parentheses would give `3 + 4 * 2 = 11` — a different calculation.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "double (3 + 4) = 14"
+                  },
+                  "prompt": "Restate the goal with the body of `double` written out:",
+                  "options": [
+                    {
+                      "code": "show 3 + 4 * 2 = 14",
+                      "note": "Substitutes the argument without parentheses"
+                    },
+                    {
+                      "code": "show (3 + 4) * 2 = 14",
+                      "note": "Substitutes the grouped argument for n"
+                    },
+                    {
+                      "code": "show 3 * 2 + 4 = 14",
+                      "note": "Doubles only the 3"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "(3 + 4) * 2 = 14"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "(3 + 4) * 2 = 14"
+                  },
+                  "prompt": "Both sides are now plain arithmetic. Close the goal:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Computes both sides and compares them"
+                    },
+                    {
+                      "code": "intro n",
+                      "note": "Tries to assume an input named n"
+                    },
+                    {
+                      "code": "show 7 * 2 = 15",
+                      "note": "Restates the goal with a different total"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u9-l1-e10",
+              "kind": "predict_goal",
+              "prompt": "What does `dsimp` turn `(fun n => n * 2 + 1) x = 2 * x + 1` into?",
+              "subtitle": "`dsimp` carries out the function call by substituting `x` for the input `n`.",
+              "hint": "Replace every `n` in the body `n * 2 + 1` with the argument `x`. The right-hand side is not touched.",
+              "explanation": "Applying the lambda to `x` gives `x * 2 + 1`, so the goal becomes `x * 2 + 1 = 2 * x + 1`. `dsimp` only performs the call — it does not reorder `x * 2` into `2 * x`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(fun n => n * 2 + 1) x = 2 * x + 1"
+              },
+              "appliedTactic": "dsimp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "n * 2 + 1 = 2 * x + 1"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "x * 2 + 1 = 2 * x + 1"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 1
+            },
+            {
+              "id": "u9-l1-e11",
+              "kind": "fill_sorry",
+              "prompt": "Predict `square 2 + 3` versus `square (2 + 3)`",
+              "subtitle": "Parentheses decide how much of the expression `square` receives as its argument.",
+              "hint": "A function call binds tighter than `+`: without parentheses `square` grabs only the `2`.",
+              "explanation": "`square 2 + 3` is `(2 * 2) + 3 = 7`, while `square (2 + 3)` is `5 * 5 = 25`. Parentheses decide what counts as the argument.",
+              "codeTemplate": "def square (n : Nat) : Nat := n * n\ntheorem call_first : square 2 + 3 = ___0___ := by rfl\ntheorem group_first : square (2 + 3) = ___1___ := by rfl",
+              "answers": [
+                "7",
+                "25"
+              ],
+              "choices": [
+                "7",
+                "25",
+                "10",
+                "13",
+                "12"
+              ]
+            },
+            {
+              "id": "u9-l1-e12",
+              "kind": "predict_goal",
+              "prompt": "What does `dsimp` turn `(fun a b => a - b) y x = x - y` into?",
+              "subtitle": "Arguments fill the inputs in order: the first argument becomes `a`, the second becomes `b`.",
+              "hint": "Look closely at the call: the lambda is applied to `y` first and `x` second.",
+              "explanation": "Because the call is `(fun a b => a - b) y x`, `a` is `y` and `b` is `x`, which gives `y - x`. The goal becomes `y - x = x - y` and stays open — argument order matters for subtraction.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(fun a b => a - b) y x = x - y"
+              },
+              "appliedTactic": "dsimp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x y",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x y",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "a - b = x - y"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x y",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "y - x = x - y"
+                }
+              ],
+              "correctIndex": 2
+            },
+            {
+              "id": "u9-l1-e13",
+              "kind": "assemble",
+              "prompt": "Define `addTen` by giving `add` only its first argument `10` — and choose the matching type",
+              "subtitle": "Given `def add (a b : Nat) : Nat := a + b`, supplying only the first argument leaves a function that still waits for `b`.",
+              "editorTemplate": "def add (a b : Nat) : Nat := a + b\n\n{{answer}}\ntheorem addTen_test : addTen 5 = 15 := by rfl",
+              "hint": "No `fun` is needed. `add 10` still needs one more `Nat` before it can return a `Nat`.",
+              "explanation": "`add 10` fixes `a := 10` and waits for `b`, so its type is `Nat → Nat`. Calling `addTen 5` then computes `add 10 5 = 15`.",
+              "answerTokens": [
+                "def",
+                "addTen",
+                ":",
+                "Nat → Nat",
+                ":=",
+                "add",
+                "10"
+              ],
+              "distractors": [
+                "Nat",
+                "Nat → Nat → Nat",
+                "fun"
+              ]
+            },
+            {
+              "id": "u9-l1-e14",
+              "kind": "order_lines",
+              "prompt": "Prove `diff x y = 5` from `hx : x = 9` and `hy : y = 4`",
+              "subtitle": "Lean can only compute the call once both arguments are numbers. Leave out the line with the arguments swapped!",
+              "theoremSignature": "def diff (a b : Nat) : Nat := a - b\n\ntheorem diff_order (x y : Nat) (hx : x = 9) (hy : y = 4) : diff x y = 5 := by",
+              "hint": "`rw [hx]` and `rw [hy]` replace `x` and `y` with their values. `rfl` comes last, when the goal is `diff 9 4 = 5`.",
+              "explanation": "After both rewrites the goal is `diff 9 4 = 5`, which `rfl` computes as `9 - 4 = 5`. With the arguments swapped, `diff 4 9` would be `0`, because `Nat` subtraction stops at zero.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "rw [hx]",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rw [hy]",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "rw [hy]",
+                  "rw [hx]",
+                  "rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "show diff 4 9 = 5",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u9-l1-e15",
+              "kind": "tactic_step",
+              "prompt": "Evaluate a function that takes another function: `applyTwice addThree 10 = 16`",
+              "subtitle": "`applyTwice f x` is defined as `f (f x)`: the inner call runs first and its result feeds the outer call.",
+              "theoremSignature": "def addThree (n : Nat) : Nat := n + 3\ndef applyTwice (f : Nat → Nat) (x : Nat) : Nat := f (f x)\n\ntheorem twice_test : applyTwice addThree 10 = 16 := by",
+              "hint": "Substitute `f := addThree` and `x := 10` into `f (f x)`, then evaluate the inner call before the outer one.",
+              "explanation": "`applyTwice addThree 10` unfolds to `addThree (addThree 10)`. The inner call returns `13`, and the outer call returns `13 + 3 = 16`. Functions can be passed as arguments just like numbers.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "applyTwice addThree 10 = 16"
+                  },
+                  "prompt": "Write out the body of `applyTwice` with `f := addThree` and `x := 10`:",
+                  "options": [
+                    {
+                      "code": "show addThree 10 + addThree 10 = 16",
+                      "note": "Calls addThree on 10 twice and adds the results"
+                    },
+                    {
+                      "code": "show addThree 10 = 16",
+                      "note": "Calls addThree only once"
+                    },
+                    {
+                      "code": "show addThree (addThree 10) = 16",
+                      "note": "Feeds the inner result to the outer call"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "addThree (addThree 10) = 16"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "addThree (addThree 10) = 16"
+                  },
+                  "prompt": "Evaluate the inner call `addThree 10` first:",
+                  "options": [
+                    {
+                      "code": "show addThree 13 = 16",
+                      "note": "The inner call returned 10 + 3"
+                    },
+                    {
+                      "code": "show addThree 10 = 16",
+                      "note": "Drops the inner call"
+                    },
+                    {
+                      "code": "show addThree 30 = 16",
+                      "note": "The inner call returned 10 * 3"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "addThree 13 = 16"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "addThree 13 = 16"
+                  },
+                  "prompt": "One call is left, and `13 + 3` is `16`. Finish the proof:",
+                  "options": [
+                    {
+                      "code": "intro f",
+                      "note": "Tries to assume a function named f"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Computes addThree 13 and compares it with 16"
+                    },
+                    {
+                      "code": "show 13 = 16",
+                      "note": "Forgets the final + 3"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
             }
           ]
         },
@@ -933,6 +2497,533 @@
                 }
               ],
               "correctIndex": 0
+            },
+            {
+              "id": "u9-l2-e6",
+              "kind": "match_pairs",
+              "prompt": "Match each comparison to the result `#eval` prints",
+              "subtitle": "`<` and `>` are strict, while `≤` and `≥` also accept equal values.",
+              "hint": "Ask what happens when both sides are the same number: `<` answers `false`, `≤` answers `true`.",
+              "explanation": "`3 < 3` is `false` because `<` is strict, but `3 ≤ 3` is `true`. `!=` is the opposite of `==`, and `%` gives the remainder used to test for odd and even numbers.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "3 < 3",
+                  "right": "false (strict: equal is not less)"
+                },
+                {
+                  "id": "p2",
+                  "left": "3 ≤ 3",
+                  "right": "true (≤ accepts equal values)"
+                },
+                {
+                  "id": "p3",
+                  "left": "4 != 4",
+                  "right": "false (the two values do not differ)"
+                },
+                {
+                  "id": "p4",
+                  "left": "9 % 2 == 1",
+                  "right": "true (9 leaves remainder 1)"
+                }
+              ]
+            },
+            {
+              "id": "u9-l2-e7",
+              "kind": "fill_sorry",
+              "prompt": "Complete `cheaper` so it returns the smaller of two prices",
+              "subtitle": "Both test lines must pass: `cheaper 3 8 = 3` and `cheaper 9 2 = 2`.",
+              "hint": "When `p` is at most `q`, the answer is `p`. The `else` branch already returns `q`.",
+              "explanation": "`if p ≤ q then p else q` returns `p` when it is the smaller (or equal) price and `q` otherwise. Using `≥` would return the larger price instead.",
+              "codeTemplate": "def cheaper (p q : Nat) : Nat :=\n  if p ___0___ q then ___1___ else q\ntheorem cheaper_first : cheaper 3 8 = 3 := by rfl\ntheorem cheaper_second : cheaper 9 2 = 2 := by rfl",
+              "answers": [
+                "≤",
+                "p"
+              ],
+              "choices": [
+                "≤",
+                "p",
+                "≥",
+                "q",
+                "=="
+              ]
+            },
+            {
+              "id": "u9-l2-e8",
+              "kind": "assemble",
+              "prompt": "Return `5` if `age < 12`, otherwise `9`",
+              "subtitle": "Children under 12 pay 5. Everyone else — including a 12-year-old — pays 9.",
+              "prefix": "def ticketPrice (age : Nat) : Nat :=",
+              "suffix": "\ntheorem ticket_child : ticketPrice 8 = 5 := by rfl\ntheorem ticket_twelve : ticketPrice 12 = 9 := by rfl\ntheorem ticket_adult : ticketPrice 30 = 9 := by rfl",
+              "hint": "Follow the pattern `if <cond> then <yes> else <no>` with the strict test `age < 12`.",
+              "explanation": "`if age < 12 then 5 else 9` gives the child price only when `age` is strictly below 12. Since `12 < 12` is false, a 12-year-old lands in the `else` branch and pays 9.",
+              "answerTokens": [
+                "if",
+                "age < 12",
+                "then",
+                "5",
+                "else",
+                "9"
+              ],
+              "distractors": [
+                "age > 12",
+                "match",
+                "=>"
+              ]
+            },
+            {
+              "id": "u9-l2-e9",
+              "kind": "tactic_step",
+              "prompt": "Prove the conditional picks `\"pass\"` once you know `x = 70`",
+              "subtitle": "Lean cannot choose a branch while `x` is unknown — substitute its value first.",
+              "theoremSignature": "theorem pick_pass (x : Nat) (h : x = 70) : (if x ≥ 60 then \"pass\" else \"retry\") = \"pass\" := by",
+              "hint": "Use `h` to replace `x` with `70`. After that the test `70 ≥ 60` can be computed.",
+              "explanation": "`rw [h]` turns the condition into `70 ≥ 60`. That test is true, so the `if` evaluates to its `then` branch `\"pass\"` and `rfl` closes the goal.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 70"
+                      }
+                    ],
+                    "goal": "(if x ≥ 60 then \"pass\" else \"retry\") = \"pass\""
+                  },
+                  "prompt": "The test `x ≥ 60` depends on the unknown `x`. Make it concrete:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Tries to compute the if while x is unknown"
+                    },
+                    {
+                      "code": "rw [h]",
+                      "note": "Replaces x with 70 using h"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : x = 70 as the whole proof"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 70"
+                      }
+                    ],
+                    "goal": "(if 70 ≥ 60 then \"pass\" else \"retry\") = \"pass\""
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 70"
+                      }
+                    ],
+                    "goal": "(if 70 ≥ 60 then \"pass\" else \"retry\") = \"pass\""
+                  },
+                  "prompt": "Now `70 ≥ 60` can be checked by computation. Finish the proof:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates the if and compares both sides"
+                    },
+                    {
+                      "code": "rw [h]",
+                      "note": "Looks for another x to replace"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : x = 70 as the whole proof"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 70"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u9-l2-e10",
+              "kind": "predict_goal",
+              "prompt": "What does `simp` turn `(if 3 < 5 then x + 2 else 0) = 2 + x` into?",
+              "subtitle": "`simp` first evaluates the test `3 < 5`, then keeps only the branch that was chosen.",
+              "hint": "`3 < 5` is true, so the `else` branch disappears.",
+              "explanation": "Since `3 < 5` holds, the `if` reduces to its `then` branch `x + 2`, leaving `x + 2 = 2 + x`. `simp` does not swap the two sides of an addition here, so the goal stays open.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(if 3 < 5 then x + 2 else 0) = 2 + x"
+              },
+              "appliedTactic": "simp",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "0 = 2 + x"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "x",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "x + 2 = 2 + x"
+                }
+              ],
+              "correctIndex": 2
+            },
+            {
+              "id": "u9-l2-e11",
+              "kind": "fill_sorry",
+              "prompt": "Finish the three-way `letterGrade` so that every boundary test passes",
+              "subtitle": "An `else if` chain is checked from top to bottom; the first true condition wins.",
+              "hint": "`letterGrade 80` must be `\"B\"` but `letterGrade 79` must be `\"C\"` — which cutoff separates them?",
+              "explanation": "With `else if score ≥ 80 then \"B\"`, a score of exactly 80 earns a B while 79 falls through to the final `else \"C\"`. The chain is tested from the top, so 95 never reaches the second test.",
+              "codeTemplate": "def letterGrade (score : Nat) : String :=\n  if score ≥ 90 then \"A\"\n  else if score ≥ ___0___ then \"B\"\n  else ___1___\ntheorem grade_a : letterGrade 95 = \"A\" := by rfl\ntheorem grade_b : letterGrade 80 = \"B\" := by rfl\ntheorem grade_c : letterGrade 79 = \"C\" := by rfl",
+              "answers": [
+                "80",
+                "\"C\""
+              ],
+              "choices": [
+                "80",
+                "\"C\"",
+                "79",
+                "81",
+                "\"B\"",
+                "70"
+              ]
+            },
+            {
+              "id": "u9-l2-e12",
+              "kind": "assemble",
+              "prompt": "Build a three-way comparison returning `\"less\"`, `\"equal\"`, or `\"greater\"`",
+              "subtitle": "Chain a second `if` inside the first `else` to handle three outcomes.",
+              "prefix": "def compareNat (a b : Nat) : String :=",
+              "suffix": "\ntheorem compare_less : compareNat 2 5 = \"less\" := by rfl\ntheorem compare_equal : compareNat 4 4 = \"equal\" := by rfl\ntheorem compare_greater : compareNat 9 1 = \"greater\" := by rfl",
+              "hint": "Pattern: `if <test 1> then <result 1> else if <test 2> then <result 2> else <result 3>`. `\"greater\"` is what remains when neither test holds.",
+              "explanation": "`if a < b then \"less\" else if a == b then \"equal\" else \"greater\"` runs the tests in order; when both fail, `a` must be greater than `b`. Each test has to sit right before its own result.",
+              "answerTokens": [
+                "if",
+                "a < b",
+                "then",
+                "\"less\"",
+                "else",
+                "if",
+                "a == b",
+                "then",
+                "\"equal\"",
+                "else",
+                "\"greater\""
+              ],
+              "altAnswers": [
+                [
+                  "if",
+                  "a == b",
+                  "then",
+                  "\"equal\"",
+                  "else",
+                  "if",
+                  "a < b",
+                  "then",
+                  "\"less\"",
+                  "else",
+                  "\"greater\""
+                ]
+              ],
+              "distractors": [
+                "match",
+                "=>"
+              ]
+            },
+            {
+              "id": "u9-l2-e13",
+              "kind": "predict_goal",
+              "prompt": "What does `rw [h]` leave behind when an `if` tests the `Bool` `n % 2 == 0`?",
+              "subtitle": "Inside `if`, the Infoview displays a `Bool` test `b` as the claim `b = true`.",
+              "hint": "`rw [h]` only replaces `n` with `4`. It does not compute `4 % 2`, and it does not pick a branch.",
+              "explanation": "`rw [h]` substitutes `4` for `n`, giving `(if (4 % 2 == 0) = true then \"even\" else \"odd\") = \"even\"`. The `if` is still there: evaluating the test is a separate step, such as `rfl`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "(if (n % 2 == 0) = true then \"even\" else \"odd\") = \"even\""
+              },
+              "appliedTactic": "rw [h]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 4"
+                    }
+                  ],
+                  "goal": "(if (4 % 2 == 0) = true then \"even\" else \"odd\") = \"even\""
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 4"
+                    }
+                  ],
+                  "goal": "\"even\" = \"even\""
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 4"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u9-l2-e14",
+              "kind": "order_lines",
+              "prompt": "Order the proof that a score of `b + 50` with bonus `b = 15` passes",
+              "subtitle": "A rewrite can only replace a variable that is visible in the goal at that moment. Leave out the wrong line!",
+              "theoremSignature": "theorem chain_pass (s b : Nat) (h1 : s = b + 50) (h2 : b = 15) : (if s ≥ 60 then \"pass\" else \"retry\") = \"pass\" := by",
+              "hint": "Rewrite with `h1` first (it brings `b` into the goal), then with `h2`, and let `rfl` evaluate `15 + 50 ≥ 60` last.",
+              "explanation": "`rw [h1]` turns the test into `b + 50 ≥ 60`, `rw [h2]` makes it `15 + 50 ≥ 60`, and `rfl` then evaluates the conditional to `\"pass\"`. Rewriting with `h2` first fails because the goal does not mention `b` yet.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "rw [h1]",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rw [h2]",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "rw [h2, h1]",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u9-l2-e15",
+              "kind": "tactic_step",
+              "prompt": "Evaluate `gap x 8` for `x = 3` without falling into the `Nat` subtraction trap",
+              "subtitle": "`gap` subtracts the smaller number from the larger one, so the result is never clamped to `0`.",
+              "theoremSignature": "def gap (a b : Nat) : Nat := if a ≥ b then a - b else b - a\n\ntheorem gap_test (x : Nat) (h : x = 3) : gap x 8 = 5 := by",
+              "hint": "Substitute `x` first. Then write out the body with `a := 3` and `b := 8` — the test `3 ≥ 8` is false, so the `else` branch is used.",
+              "explanation": "`gap 3 8` unfolds to `if 3 ≥ 8 then 3 - 8 else 8 - 3`. Because `3 ≥ 8` is false the result is `8 - 3 = 5`; the guard avoids `3 - 8`, which `Nat` would clamp to `0`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "gap x 8 = 5"
+                  },
+                  "prompt": "Replace the unknown `x` with its value:",
+                  "options": [
+                    {
+                      "code": "rw [h]",
+                      "note": "Replaces x with 3 using h"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Tries to compute gap x 8 while x is unknown"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : x = 3 as the whole proof"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "gap 3 8 = 5"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "gap 3 8 = 5"
+                  },
+                  "prompt": "Write out the body of `gap` with `a := 3` and `b := 8`:",
+                  "options": [
+                    {
+                      "code": "show (if 3 ≥ 8 then 8 - 3 else 3 - 8) = 5",
+                      "note": "Claims the then branch computes b - a"
+                    },
+                    {
+                      "code": "show 3 - 8 = 5",
+                      "note": "Claims gap always computes a - b"
+                    },
+                    {
+                      "code": "show (if 3 ≥ 8 then 3 - 8 else 8 - 3) = 5",
+                      "note": "Claims the then branch computes a - b"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "(if 3 ≥ 8 then 3 - 8 else 8 - 3) = 5"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "(if 3 ≥ 8 then 3 - 8 else 8 - 3) = 5"
+                  },
+                  "prompt": "`3 ≥ 8` is false, so the `else` branch `8 - 3` is taken. Finish the proof:",
+                  "options": [
+                    {
+                      "code": "show 3 - 8 = 5",
+                      "note": "Claims the then branch was taken"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates the if and compares both sides"
+                    },
+                    {
+                      "code": "rw [h]",
+                      "note": "Looks for another x to replace"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "x",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "x = 3"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
             }
           ]
         },
@@ -1152,6 +3243,556 @@
                   "correctIndex": 0,
                   "stateAfter": {
                     "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e6",
+              "kind": "match_pairs",
+              "prompt": "Match each condition in words to its Lean 4 boolean expression",
+              "subtitle": "\"and\" becomes `&&`, \"or\" becomes `||`, and \"not\" becomes `!`.",
+              "hint": "Find the connecting word in each sentence — and, or, not — and look for its operator.",
+              "explanation": "Each connective has a boolean operator: both conditions hold (`&&`), at least one holds (`||`), or the opposite of a condition (`!`).",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "x is between 1 and 9 (inclusive)",
+                  "right": "x ≥ 1 && x ≤ 9"
+                },
+                {
+                  "id": "p2",
+                  "left": "x is 0 or x is 100",
+                  "right": "x == 0 || x == 100"
+                },
+                {
+                  "id": "p3",
+                  "left": "x is not 7",
+                  "right": "!(x == 7)"
+                },
+                {
+                  "id": "p4",
+                  "left": "x is even and at least 10",
+                  "right": "x % 2 == 0 && x ≥ 10"
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e7",
+              "kind": "fill_sorry",
+              "prompt": "Complete `isTeen` so it is `true` exactly for the ages 13 through 19",
+              "subtitle": "Both conditions must hold at once: at least 13 AND at most 19.",
+              "hint": "Put the AND operator between the two comparisons, and choose the comparison that still accepts `19`.",
+              "explanation": "`age ≥ 13 && age ≤ 19` is `true` only when both comparisons hold. With `||` the age `20` would wrongly pass, and with `<` the age `19` would wrongly fail.",
+              "codeTemplate": "def isTeen (age : Nat) : Bool :=\n  age ≥ 13 ___0___ age ___1___ 19\ntheorem teen_13 : isTeen 13 = true := by rfl\ntheorem teen_19 : isTeen 19 = true := by rfl\ntheorem teen_20 : isTeen 20 = false := by rfl",
+              "answers": [
+                "&&",
+                "≤"
+              ],
+              "choices": [
+                "&&",
+                "≤",
+                "||",
+                "<",
+                "≥"
+              ]
+            },
+            {
+              "id": "u9-l3-e8",
+              "kind": "assemble",
+              "prompt": "Return `true` when the door is NOT locked OR the visitor has a key",
+              "subtitle": "`!` flips a single `Bool`; `||` needs just one side to be `true`.",
+              "prefix": "def canOpen (locked hasKey : Bool) : Bool :=",
+              "suffix": "\ntheorem open_unlocked : canOpen false false = true := by rfl\ntheorem open_unlocked_key : canOpen false true = true := by rfl\ntheorem open_with_key : canOpen true true = true := by rfl\ntheorem stay_closed : canOpen true false = false := by rfl",
+              "hint": "Negate `locked` with `!`, then join the result to `hasKey` with `||`.",
+              "explanation": "`!locked || hasKey` is `true` if the door is unlocked or a key is available. Because `!` binds tighter than `||`, it negates only `locked`.",
+              "answerTokens": [
+                "!",
+                "locked",
+                "||",
+                "hasKey"
+              ],
+              "altAnswers": [
+                [
+                  "hasKey",
+                  "||",
+                  "!",
+                  "locked"
+                ]
+              ],
+              "distractors": [
+                "&&",
+                "==",
+                "isOpen"
+              ]
+            },
+            {
+              "id": "u9-l3-e9",
+              "kind": "predict_goal",
+              "prompt": "What does `cases b` do to the goal `(b && b) = b`?",
+              "subtitle": "`cases b` creates one goal for each possible value of `b` and replaces every `b` in the goal.",
+              "hint": "A `Bool` has exactly two values, so expect two goals — with no `b` left in either of them.",
+              "explanation": "`cases b` splits the proof into `case false` with goal `(false && false) = false` and `case true` with goal `(true && true) = true`. Every occurrence of `b` is replaced, and `b` leaves the context.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(b && b) = b"
+              },
+              "appliedTactic": "cases b",
+              "options": [
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "(false && false) = false   -- then case true: ⊢ (true && true) = true"
+                },
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [
+                    {
+                      "name": "b",
+                      "type": "Bool"
+                    }
+                  ],
+                  "goal": "(false && b) = b   -- then case true: ⊢ (true && b) = b"
+                },
+                {
+                  "hypotheses": [],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u9-l3-e10",
+              "kind": "tactic_step",
+              "prompt": "Prove `(b || true) = true` by checking both values of `b`",
+              "subtitle": "`||` looks at its left side first, so Lean cannot compute `b || true` until `b` is known.",
+              "theoremSignature": "theorem or_true_table (b : Bool) : (b || true) = true := by",
+              "hint": "Split `b` into `false` and `true`, then let each concrete row compute.",
+              "explanation": "`cases b` produces the two rows of the truth table: `(false || true) = true` and `(true || true) = true`. Each row is a concrete computation that `rfl` confirms.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "b",
+                        "type": "Bool"
+                      }
+                    ],
+                    "goal": "(b || true) = true"
+                  },
+                  "prompt": "`b` is unknown, so the `||` cannot be computed yet. What comes first?",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Tries to compute b || true while b is unknown"
+                    },
+                    {
+                      "code": "intro b",
+                      "note": "Tries to assume an input named b"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "Checks b = false and b = true separately"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "caseLabel": "case false",
+                    "hypotheses": [],
+                    "goal": "(false || true) = true"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case false",
+                    "hypotheses": [],
+                    "goal": "(false || true) = true"
+                  },
+                  "prompt": "Row 1 of the truth table is now concrete. Close it:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Computes false || true"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "Tries to split b a second time"
+                    },
+                    {
+                      "code": "exact true",
+                      "note": "Offers the value true as a proof"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case true",
+                    "hypotheses": [],
+                    "goal": "(true || true) = true"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case true",
+                    "hypotheses": [],
+                    "goal": "(true || true) = true"
+                  },
+                  "prompt": "Row 2 remains. Close it the same way:",
+                  "options": [
+                    {
+                      "code": "exact true",
+                      "note": "Offers the value true as a proof"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Computes true || true"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Tries to assume a hypothesis named h"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e11",
+              "kind": "predict_goal",
+              "prompt": "What does `cases a` do to `(a && b) = (b && a)` while `b` is still unknown?",
+              "subtitle": "Only the variable you name is split; the other one stays in the context.",
+              "hint": "Every `a` in the goal is replaced by a concrete value, while `b : Bool` remains above the `⊢`.",
+              "explanation": "`cases a` replaces both occurrences of `a`: the first goal is `(false && b) = (b && false)` with `b : Bool` still in the context, followed by the `true` case. Finishing needs `cases b` as well, because `b && false` cannot compute while `b` is unknown.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(a && b) = (b && a)"
+              },
+              "appliedTactic": "cases a",
+              "options": [
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "(false && false) = (false && false)   -- then case true: ⊢ (true && true) = (true && true)"
+                },
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "Bool"
+                    }
+                  ],
+                  "goal": "(false && b) = (b && a)   -- then case true: ⊢ (true && b) = (b && a)"
+                },
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [
+                    {
+                      "name": "b",
+                      "type": "Bool"
+                    }
+                  ],
+                  "goal": "(false && b) = (b && false)   -- then case true: ⊢ (true && b) = (b && true)"
+                }
+              ],
+              "correctIndex": 2
+            },
+            {
+              "id": "u9-l3-e12",
+              "kind": "fill_sorry",
+              "prompt": "Build \"exactly one of `a` and `b` is true\" from `||`, `&&`, and `!`",
+              "subtitle": "All four rows of the truth table are tested below.",
+              "hint": "Exactly one means: at least one of them is true, but NOT both.",
+              "explanation": "`(a || b) && !(a && b)` is `true` when at least one input is `true` and they are not both `true` — the exclusive OR. The parentheses make `!` negate the whole `a && b`.",
+              "codeTemplate": "def exactlyOne (a b : Bool) : Bool :=\n  (a ___0___ b) && !(a ___1___ b)\ntheorem one_tf : exactlyOne true false = true := by rfl\ntheorem one_ft : exactlyOne false true = true := by rfl\ntheorem one_tt : exactlyOne true true = false := by rfl\ntheorem one_ff : exactlyOne false false = false := by rfl",
+              "answers": [
+                "||",
+                "&&"
+              ],
+              "altAnswers": [
+                [
+                  "||",
+                  "=="
+                ]
+              ],
+              "choices": [
+                "||",
+                "&&",
+                "==",
+                "!",
+                "++"
+              ]
+            },
+            {
+              "id": "u9-l3-e13",
+              "kind": "assemble",
+              "prompt": "A rider may board if they are tall OR with an adult — AND they are not afraid",
+              "subtitle": "Mind the precedence: `&&` binds tighter than `||`.",
+              "prefix": "def mayRide (tall withAdult afraid : Bool) : Bool :=",
+              "suffix": "\ntheorem ride_tall : mayRide true false false = true := by rfl\ntheorem ride_adult : mayRide false true false = true := by rfl\ntheorem ride_tall_afraid : mayRide true false true = false := by rfl\ntheorem ride_adult_afraid : mayRide false true true = false := by rfl\ntheorem ride_neither : mayRide false false false = false := by rfl",
+              "hint": "Pick the token in which the OR is already grouped, then combine it with `!afraid` using `&&`.",
+              "explanation": "`(tall || withAdult) && !afraid` needs one of the first two flags and no fear. Without parentheses Lean reads `tall || (withAdult && !afraid)`, which lets a tall but frightened rider through.",
+              "answerTokens": [
+                "(tall || withAdult)",
+                "&&",
+                "!afraid"
+              ],
+              "altAnswers": [
+                [
+                  "!afraid",
+                  "&&",
+                  "(tall || withAdult)"
+                ]
+              ],
+              "distractors": [
+                "tall || withAdult",
+                "||",
+                "afraid"
+              ]
+            },
+            {
+              "id": "u9-l3-e14",
+              "kind": "order_lines",
+              "prompt": "Prove De Morgan's law `(!(a && b)) = (!a || !b)` with a single case split",
+              "subtitle": "`&&` and `||` compute as soon as their LEFT input is known — choose the variable to split accordingly. Leave out the wrong line!",
+              "theoremSignature": "theorem de_morgan_and (a b : Bool) : (!(a && b)) = (!a || !b) := by",
+              "hint": "Split `a` — the left input of `&&` — then close the `false` case and the `true` case with `rfl`.",
+              "explanation": "Once `a` is concrete, both sides compute without knowing `b`: for `a = false` both sides are `true`, and for `a = true` both sides reduce to `!b`. Splitting `b` instead leaves `a && false` stuck.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases a with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| false => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| true => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases a with",
+                  "| true => rfl",
+                  "| false => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "cases b with",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u9-l3-e15",
+              "kind": "tactic_step",
+              "prompt": "Prove `(b || a) = true` knowing only `h : a = true`",
+              "subtitle": "`||` computes from its LEFT input — but here the value you know sits on the right.",
+              "theoremSignature": "theorem or_right_true (a b : Bool) (h : a = true) : (b || a) = true := by",
+              "hint": "Rewrite `a` with `h`, then check both values of `b` and close each case by computation.",
+              "explanation": "After `rw [h]` the goal is `(b || true) = true`. `||` inspects its left input first, so `cases b` is needed; the two rows `false || true` and `true || true` both compute to `true`.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "a b",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(b || a) = true"
+                  },
+                  "prompt": "Use what you know about `a`:",
+                  "options": [
+                    {
+                      "code": "rw [h]",
+                      "note": "Replaces a with true using h"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Tries to compute b || a with both unknown"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : a = true as the whole proof"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "a b",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(b || true) = true"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "a b",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(b || true) = true"
+                  },
+                  "prompt": "The left input `b` is still unknown, so `||` is stuck. Unblock it:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Tries to compute b || true while b is unknown"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "Checks b = false and b = true separately"
+                    },
+                    {
+                      "code": "rw [h]",
+                      "note": "Looks for another a to replace"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "caseLabel": "case false",
+                    "hypotheses": [
+                      {
+                        "name": "a",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(false || true) = true"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case false",
+                    "hypotheses": [
+                      {
+                        "name": "a",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(false || true) = true"
+                  },
+                  "prompt": "The `false` row is concrete. Close it:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Computes false || true"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : a = true as the proof"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "Tries to split b a second time"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "caseLabel": "case true",
+                    "hypotheses": [
+                      {
+                        "name": "a",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(true || true) = true"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "caseLabel": "case true",
+                    "hypotheses": [
+                      {
+                        "name": "a",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
+                    "goal": "(true || true) = true"
+                  },
+                  "prompt": "The `true` row is left. Close it:",
+                  "options": [
+                    {
+                      "code": "exact h",
+                      "note": "Offers h : a = true as the proof"
+                    },
+                    {
+                      "code": "intro h2",
+                      "note": "Tries to assume a hypothesis named h2"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Computes true || true"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "a",
+                        "type": "Bool"
+                      },
+                      {
+                        "name": "h",
+                        "type": "a = true"
+                      }
+                    ],
                     "goal": "No goals",
                     "solved": true
                   }
@@ -1389,6 +4030,389 @@
                   "indent": 1
                 }
               ]
+            },
+            {
+              "id": "u10-l1-e6",
+              "kind": "match_pairs",
+              "prompt": "Match each call of `step` to the value it returns",
+              "subtitle": "Here `step` is `def step (n : Nat) : Nat := match n with | 0 => 10 | k + 1 => k`.",
+              "hint": "Only `0` takes the first branch. For any other input, `| k + 1 => k` returns one less than the input.",
+              "explanation": "`step 0` hits `| 0 => 10`. Every positive input matches `k + 1` and binds `k` to its predecessor, so `step 5 = 4` and `step (step 0) = step 10 = 9`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "step 0",
+                  "right": "10 (takes the 0 branch)"
+                },
+                {
+                  "id": "p2",
+                  "left": "step 1",
+                  "right": "0 (k + 1 = 1 binds k = 0)"
+                },
+                {
+                  "id": "p3",
+                  "left": "step 5",
+                  "right": "4 (k + 1 = 5 binds k = 4)"
+                },
+                {
+                  "id": "p4",
+                  "left": "step (step 0)",
+                  "right": "9 (the inner call returns 10 first)"
+                }
+              ]
+            },
+            {
+              "id": "u10-l1-e7",
+              "kind": "fill_sorry",
+              "prompt": "Complete `dayType` so days `6` and `7` are `\"weekend\"` and every other day is `\"weekday\"`",
+              "subtitle": "List the specific numbers first, then let one catch-all branch handle everything else.",
+              "hint": "The second branch needs the other weekend number. The last branch must accept any remaining `Nat` without naming it.",
+              "explanation": "Lean checks `| 6`, then `| 7`, and only then the wildcard `| _`, which catches every remaining day. The two `theorem` lines are tests: `rfl` runs `dayType` and confirms both results.",
+              "codeTemplate": "def dayType (d : Nat) : String :=\n  match d with\n  | 6 => \"weekend\"\n  | ___0___ => \"weekend\"\n  | ___1___ => \"weekday\"\ntheorem day_seven : dayType 7 = \"weekend\" := by rfl\ntheorem day_two : dayType 2 = \"weekday\" := by rfl",
+              "answers": [
+                "7",
+                "_"
+              ],
+              "choices": [
+                "7",
+                "_",
+                "0",
+                "k + 1",
+                "6"
+              ]
+            },
+            {
+              "id": "u10-l1-e8",
+              "kind": "assemble",
+              "prompt": "Write `signal` with `match`: `\"red\"` gives `\"stop\"`, `\"green\"` gives `\"go\"`, and any other color gives `\"wait\"`",
+              "subtitle": "`match` can also compare a `String` against exact texts such as `\"red\"`. Keep the wildcard branch last.",
+              "prefix": "def signal (color : String) : String :=",
+              "editorTemplate": "{{answer}}\ntheorem signal_red : signal \"red\" = \"stop\" := by rfl\ntheorem signal_green : signal \"green\" = \"go\" := by rfl\ntheorem signal_other : signal \"blue\" = \"wait\" := by rfl",
+              "hint": "Start with `match color with`. Which branch has to wait until the very end so that it cannot swallow the others?",
+              "explanation": "The two literal branches may come in either order because they never overlap, but `| _ => \"wait\"` must be last: a branch placed after a wildcard can never be reached, so Lean rejects it.",
+              "answerTokens": [
+                "match",
+                "color",
+                "with",
+                "| \"red\" => \"stop\"",
+                "| \"green\" => \"go\"",
+                "| _ => \"wait\""
+              ],
+              "altAnswers": [
+                [
+                  "match",
+                  "color",
+                  "with",
+                  "| \"green\" => \"go\"",
+                  "| \"red\" => \"stop\"",
+                  "| _ => \"wait\""
+                ]
+              ],
+              "distractors": [
+                "if",
+                "then",
+                "| _ => \"go\""
+              ]
+            },
+            {
+              "id": "u10-l1-e9",
+              "kind": "tactic_step",
+              "prompt": "Prove `tier level = \"silver\"` when you know `level = 2`",
+              "subtitle": "A `match` cannot choose a branch for an unknown number: first substitute the value, then let `rfl` run the function.",
+              "theoremSignature": "def tier (level : Nat) : String :=\n  match level with\n  | 1 => \"bronze\"\n  | 2 => \"silver\"\n  | _ => \"gold\"\n\ntheorem tier_two (level : Nat) (h : level = 2) : tier level = \"silver\" := by",
+              "hint": "Which hypothesis tells you the actual value of `level`? Substitute first; computing comes second.",
+              "explanation": "After `rw [h]` the goal is `tier 2 = \"silver\"`. Now the `| 2 => \"silver\"` branch applies, so `rfl` computes the left side and sees that both sides agree.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "level",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "level = 2"
+                      }
+                    ],
+                    "goal": "tier level = \"silver\""
+                  },
+                  "prompt": "`tier level` is stuck because `level` is only a name. Replace it with its known value:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Cannot pick a branch while level is unknown"
+                    },
+                    {
+                      "code": "rw [h]",
+                      "note": "Rewrites level to 2 in the goal"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "h proves level = 2, not the goal"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "level",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "level = 2"
+                      }
+                    ],
+                    "goal": "tier 2 = \"silver\""
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "level",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "level = 2"
+                      }
+                    ],
+                    "goal": "tier 2 = \"silver\""
+                  },
+                  "prompt": "The input is now the concrete number `2`. Let Lean run the `match`:",
+                  "options": [
+                    {
+                      "code": "rw [h]",
+                      "note": "No level left in the goal to rewrite"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "h still states level = 2"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Evaluates tier 2 to \"silver\""
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "level",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "h",
+                        "type": "level = 2"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u10-l1-e10",
+              "kind": "predict_goal",
+              "prompt": "What does `cases n` do to a goal about `sign n`?",
+              "subtitle": "Here `sign` is defined by `match n with | 0 => 0 | _ + 1 => 1`. In a proof, `cases n` splits `n` into the same two shapes.",
+              "contextCode": "def sign (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | _ + 1 => 1\n\nexample (n : Nat) : sign (sign n) = sign n := by",
+              "hint": "`cases` only replaces `n` by each possible shape (`0` first, then a successor). It does not evaluate `sign` for you.",
+              "explanation": "`cases n` creates one goal per shape of a `Nat`: `case zero` (with `n` replaced by `0`) and `case succ` (with `n` replaced by `n✝ + 1`). Each goal still needs `rfl` to actually run `sign`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "sign (sign n) = sign n"
+              },
+              "appliedTactic": "cases n",
+              "options": [
+                {
+                  "caseLabel": "case zero (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "sign (sign 0) = sign 0   -- followed by case succ"
+                },
+                {
+                  "caseLabel": "case zero (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "0 = 0   -- followed by case succ: 1 = 1"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 0
+            },
+            {
+              "id": "u10-l1-e11",
+              "kind": "fill_sorry",
+              "prompt": "The input `1` fits both `| 1 =>` and `| _ + 1 =>`. Predict what `rank 1` and `rank 2` return",
+              "subtitle": "Overlapping patterns are allowed: Lean tries the branches from top to bottom and stops at the first match.",
+              "hint": "Walk down the branches for each input. `1` is caught before it can reach `| _ + 1 =>`; `2` is neither `0` nor `1`.",
+              "explanation": "`rank 1` stops at `| 1 => \"single\"` even though `_ + 1` would also match, because the earlier branch wins. `rank 2` skips the first two branches and lands on `| _ + 1 => \"several\"`.",
+              "codeTemplate": "def rank (n : Nat) : String :=\n  match n with\n  | 0 => \"none\"\n  | 1 => \"single\"\n  | _ + 1 => \"several\"\ntheorem rank_one : rank 1 = ___0___ := by rfl\ntheorem rank_two : rank 2 = ___1___ := by rfl",
+              "answers": [
+                "\"single\"",
+                "\"several\""
+              ],
+              "choices": [
+                "\"single\"",
+                "\"several\"",
+                "\"none\"",
+                "\"both\""
+              ]
+            },
+            {
+              "id": "u10-l1-e12",
+              "kind": "assemble",
+              "prompt": "Write `bothOn` by matching on `a` and `b` at the same time: only `true, true` gives `true`",
+              "subtitle": "Separate two inspected values with a comma (`match a, b with`) and give one pattern per value in every branch.",
+              "prefix": "def bothOn (a b : Bool) : Bool :=",
+              "editorTemplate": "{{answer}}\ntheorem bothOn_tt : bothOn true true = true := by rfl\ntheorem bothOn_tf : bothOn true false = false := by rfl\ntheorem bothOn_ft : bothOn false true = false := by rfl",
+              "hint": "Start with the one winning combination. The catch-all branch comes last and needs a wildcard for each matched value.",
+              "explanation": "Each branch lists one pattern per matched value. `| true, true => true` handles the single winning combination and `| _, _ => false` catches the other three, so `bothOn` behaves exactly like `a && b`.",
+              "answerTokens": [
+                "match",
+                "a, b",
+                "with",
+                "| true, true => true",
+                "| _, _ => false"
+              ],
+              "distractors": [
+                "| _ => false",
+                "| true, _ => true",
+                "a"
+              ]
+            },
+            {
+              "id": "u10-l1-e13",
+              "kind": "order_lines",
+              "prompt": "Prove that your `match`-based `isZero` agrees with the built-in test `n == 0` for every `n`",
+              "subtitle": "Split `n` with `cases n with`: the proof cases `zero` and `succ m` mirror the `match` patterns `0` and `m + 1`.",
+              "theoremSignature": "def isZero (n : Nat) : Bool :=\n  match n with\n  | 0 => true\n  | _ => false\n\ntheorem isZero_eq_beq (n : Nat) : isZero n = (n == 0) := by",
+              "hint": "The splitting line comes first. Proof cases are named `zero` and `succ`; they are not written like the `match` pattern `0`.",
+              "explanation": "Once `n` is replaced by `0` or by `m + 1`, both `isZero` and `==` can compute, so `rfl` closes each case. `| 0 => rfl` is `match` syntax, which `cases` does not accept.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases n with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| zero => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| succ m => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases n with",
+                  "| succ m => rfl",
+                  "| zero => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "| 0 => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "d2",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u10-l1-e14",
+              "kind": "predict_goal",
+              "prompt": "Every remaining branch of `bothOn a false` returns `false`. What does the Infoview show right after `cases a`?",
+              "subtitle": "Here `bothOn a b` is `match a, b with | true, true => true | _, _ => false`.",
+              "contextCode": "def bothOn (a b : Bool) : Bool :=\n  match a, b with\n  | true, true => true\n  | _, _ => false\n\nexample (a : Bool) : bothOn a false = false := by",
+              "hint": "`cases a` only splits `a` into `false` and `true` (in that order). Evaluating `bothOn` is a separate step.",
+              "explanation": "`cases a` produces `case false` and then `case true`, replacing `a` in each goal but computing nothing. Both goals are true, yet each one still needs its own `rfl`.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "bothOn a false = false"
+              },
+              "appliedTactic": "cases a",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "a",
+                      "type": "Bool"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "bothOn false false = false   -- followed by case true"
+                },
+                {
+                  "caseLabel": "case false (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "false = false   -- followed by case true"
+                }
+              ],
+              "correctIndex": 1
+            },
+            {
+              "id": "u10-l1-e15",
+              "kind": "match_pairs",
+              "prompt": "Match each `match` on `n : Nat` with Lean's verdict",
+              "subtitle": "Lean accepts a `match` only if every input is covered and every branch can actually be reached.",
+              "hint": "Ask two questions: can some number slip past all branches? Is some branch hidden behind an earlier one?",
+              "explanation": "A wildcard placed first makes the later branch unreachable (a redundant alternative), and leaving out the positive numbers gives a missing-cases error. `0`, `1` and `k + 2` together cover every `Nat` without any wildcard.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "match n with | _ => 1 | 0 => 2",
+                  "right": "Error: the 0 branch can never be reached"
+                },
+                {
+                  "id": "p2",
+                  "left": "match n with | 0 => 1",
+                  "right": "Error: positive numbers are not covered"
+                },
+                {
+                  "id": "p3",
+                  "left": "match n with | 0 => 1 | _ => 2",
+                  "right": "Accepted: specific case first, wildcard last"
+                },
+                {
+                  "id": "p4",
+                  "left": "match n with | 0 => 1 | 1 => 2 | k + 2 => k",
+                  "right": "Accepted: 0, 1 and k + 2 cover every Nat"
+                }
+              ]
             }
           ]
         },
@@ -1522,6 +4546,453 @@
                 "+",
                 "n",
                 "1"
+              ]
+            },
+            {
+              "id": "u10-l2-e6",
+              "kind": "fill_sorry",
+              "prompt": "Complete recursive `power b n`, which multiplies `b` by itself `n` times",
+              "subtitle": "An empty product is `1`, and each recursive step multiplies by `b` once more.",
+              "hint": "The base case must not wipe out the product, and the recursive call must use the smaller exponent bound by the pattern.",
+              "explanation": "`power b 0 = 1` and `power b (k + 1) = b * power b k`, so `power 2 5` unfolds to `2 * 2 * 2 * 2 * 2 * 1 = 32`. Calling `power b n` again would never shrink the input, so Lean would reject it.",
+              "codeTemplate": "def power (b n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => b * power b ___1___\ntheorem power_two_five : power 2 5 = 32 := by rfl\ntheorem power_seven_zero : power 7 0 = 1 := by rfl",
+              "answers": [
+                "1",
+                "k"
+              ],
+              "choices": [
+                "1",
+                "k",
+                "0",
+                "n",
+                "b"
+              ]
+            },
+            {
+              "id": "u10-l2-e7",
+              "kind": "assemble",
+              "prompt": "Write recursive `stars` so that `stars 3` returns `\"***\"`",
+              "subtitle": "Recursion can build text too: decide what `stars 0` must be, and how `stars (k + 1)` is made from `stars k`.",
+              "prefix": "def stars (n : Nat) : String :=",
+              "editorTemplate": "{{answer}}\ntheorem stars_three : stars 3 = \"***\" := by rfl",
+              "hint": "Zero stars means empty text, not one star. The recursive branch must call `stars` on the smaller number.",
+              "explanation": "`stars 3` unfolds to `\"*\" ++ (\"*\" ++ (\"*\" ++ \"\"))`, which is `\"***\"`. A base case of `\"*\"` would give one star too many, and calling `stars n` again would never terminate.",
+              "answerTokens": [
+                "match",
+                "n",
+                "with",
+                "| 0 => \"\"",
+                "| k + 1 => \"*\" ++ stars k"
+              ],
+              "altAnswers": [
+                [
+                  "match",
+                  "n",
+                  "with",
+                  "| k + 1 => \"*\" ++ stars k",
+                  "| 0 => \"\""
+                ]
+              ],
+              "distractors": [
+                "| 0 => \"*\"",
+                "| k + 1 => \"*\" ++ stars n",
+                "| k + 1 => stars k"
+              ]
+            },
+            {
+              "id": "u10-l2-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each recursive call with its first unfolding step",
+              "subtitle": "One step of recursion rewrites a call on `k + 1` in terms of the same function on `k`. These are the functions from this lesson.",
+              "hint": "`3` is `2 + 1`, so each `| k + 1 =>` branch runs with `k = 2`. Look at which operator each function uses.",
+              "explanation": "Every function peels off one layer and then calls itself on `2`: `sumTo` adds, `fact` multiplies, `countdown` prepends with `::`, and `pow2` doubles.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "sumTo 3",
+                  "right": "3 + sumTo 2"
+                },
+                {
+                  "id": "p2",
+                  "left": "fact 3",
+                  "right": "3 * fact 2"
+                },
+                {
+                  "id": "p3",
+                  "left": "countdown 3",
+                  "right": "3 :: countdown 2"
+                },
+                {
+                  "id": "p4",
+                  "left": "pow2 3",
+                  "right": "2 * pow2 2"
+                }
+              ]
+            },
+            {
+              "id": "u10-l2-e9",
+              "kind": "tactic_step",
+              "prompt": "Trace `savings 2` by hand, unfolding the recursion one call at a time",
+              "subtitle": "You start with `20` coins and add `5` every week. `show` restates the goal after one unfolding step, and Lean checks that it is still the same value.",
+              "theoremSignature": "def savings (weeks : Nat) : Nat :=\n  match weeks with\n  | 0 => 20\n  | k + 1 => 5 + savings k\n\ntheorem savings_two : savings 2 = 30 := by",
+              "hint": "Each unfolding replaces `savings (k + 1)` by `5 + savings k`. Only `savings 0` turns into the starting amount `20`.",
+              "explanation": "`savings 2 = 5 + savings 1 = 5 + (5 + savings 0) = 5 + (5 + 20) = 30`. The recursion walks down to the base case, and the additions happen on the way back up.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "savings 2 = 30"
+                  },
+                  "prompt": "`2` is `1 + 1`, so the `| k + 1 =>` branch runs with `k = 1`. Which goal is exactly one unfolding step later?",
+                  "options": [
+                    {
+                      "code": "show 5 + savings 1 = 30",
+                      "note": "One recursive step with k = 1"
+                    },
+                    {
+                      "code": "show 20 + savings 1 = 30",
+                      "note": "20 belongs to the base case only"
+                    },
+                    {
+                      "code": "show 5 + savings 2 = 30",
+                      "note": "The recursive call must use a smaller input"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "5 + savings 1 = 30"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "5 + savings 1 = 30"
+                  },
+                  "prompt": "Unfold `savings 1` the same way (now `k = 0`):",
+                  "options": [
+                    {
+                      "code": "show 5 + (5 + 0) = 30",
+                      "note": "savings 0 is 20, not 0"
+                    },
+                    {
+                      "code": "show 5 + savings 0 = 30",
+                      "note": "One of the two +5 steps got lost"
+                    },
+                    {
+                      "code": "show 5 + (5 + savings 0) = 30",
+                      "note": "Second recursive step with k = 0"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "5 + (5 + savings 0) = 30"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "5 + (5 + savings 0) = 30"
+                  },
+                  "prompt": "Only the base case is left: `savings 0` is `20`. Let Lean finish the arithmetic:",
+                  "options": [
+                    {
+                      "code": "show 5 + (5 + 0) = 30",
+                      "note": "The base case returns 20, so this is false"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Computes 5 + (5 + 20) = 30"
+                    },
+                    {
+                      "code": "exact 30",
+                      "note": "30 is a number, not a proof"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u10-l2-e10",
+              "kind": "order_lines",
+              "prompt": "Prove `power b n = 8` when you know `b = 2` and `n = 3`",
+              "subtitle": "A recursive function cannot run on unknown inputs: substitute both values first, then let `rfl` unfold the recursion.",
+              "theoremSignature": "def power (b n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => b * power b k\n\ntheorem power_two_three (b n : Nat) (hb : b = 2) (hn : n = 3) : power b n = 8 := by",
+              "hint": "`rfl` can only run `power` on concrete numbers, so it has to wait until both unknowns have been replaced.",
+              "explanation": "After both rewrites the goal is `power 2 3 = 8`, and `rfl` unfolds the recursion three times: `2 * (2 * (2 * 1)) = 8`. Placed first, `rfl` fails because `power b n` is stuck on the unknown `n`.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "rw [hb]",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rw [hn]",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "rw [hn]",
+                  "rw [hb]",
+                  "rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact hb",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u10-l2-e11",
+              "kind": "fill_sorry",
+              "prompt": "Complete `fib` (0, 1, 1, 2, 3, 5, 8, …): it needs two base cases and two recursive calls",
+              "subtitle": "The pattern `k + 2` matches every `n` from `2` upward, so both `k + 1` and `k` are smaller inputs.",
+              "hint": "The second Fibonacci number is `1`. The two recursive calls must use the two inputs just below `k + 2`.",
+              "explanation": "Each Fibonacci number is the sum of the previous two: `fib (k + 2) = fib (k + 1) + fib k`. Because this looks two steps back, both `fib 0` and `fib 1` must be given as base cases.",
+              "codeTemplate": "def fib (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | 1 => ___0___\n  | k + 2 => fib (k + 1) + fib ___1___\ntheorem fib_six : fib 6 = 8 := by rfl",
+              "answers": [
+                "1",
+                "k"
+              ],
+              "choices": [
+                "1",
+                "k",
+                "0",
+                "(k + 1)",
+                "(k + 2)"
+              ]
+            },
+            {
+              "id": "u10-l2-e12",
+              "kind": "assemble",
+              "prompt": "Build the recursive call of `sumAcc`, which carries its running total in the accumulator `acc`",
+              "subtitle": "In `def sumAcc (n acc : Nat) : Nat`, the base case `| 0 => acc` returns the total collected so far. Complete the `| k + 1 =>` branch so that `sumAcc 4 0` is `10`.",
+              "prefix": "| k + 1 =>",
+              "editorTemplate": "def sumAcc (n acc : Nat) : Nat :=\n  match n with\n  | 0 => acc\n  {{answer}}\ntheorem sumAcc_four : sumAcc 4 0 = 10 := by rfl",
+              "hint": "The first argument must shrink toward `0`. The second argument is the running total: what has to be added to it at this step?",
+              "explanation": "An accumulator does the adding on the way down: `sumAcc 4 0` becomes `sumAcc 3 4`, `sumAcc 2 7`, `sumAcc 1 9`, `sumAcc 0 10`, and the base case returns `10`. Passing plain `acc` would never add anything.",
+              "answerTokens": [
+                "sumAcc",
+                "k",
+                "(acc + (k + 1))"
+              ],
+              "distractors": [
+                "acc",
+                "n",
+                "(k + 1)"
+              ]
+            },
+            {
+              "id": "u10-l2-e13",
+              "kind": "predict_goal",
+              "prompt": "What exactly does `rw [h]` leave behind in a goal about `pow2 (n + 1)`?",
+              "subtitle": "Here `pow2` is the recursive function with `| 0 => 1` and `| k + 1 => 2 * pow2 k`.",
+              "contextCode": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => 2 * pow2 k\n\nexample (n : Nat) (h : n = 2) : pow2 (n + 1) = 8 := by",
+              "hint": "`rw` swaps `n` for its value and then only tries a quick `rfl`. That quick check does not unfold your own recursive functions.",
+              "explanation": "`rw [h]` replaces `n` with `2` and simplifies nothing, so the goal reads `pow2 (2 + 1) = 8` with `2 + 1` exactly as written. Its quick automatic `rfl` cannot unfold `pow2`, so the goal stays open until a full `rfl` runs the recursion.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 2"
+                  }
+                ],
+                "goal": "pow2 (n + 1) = 8"
+              },
+              "appliedTactic": "rw [h]",
+              "options": [
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 2"
+                    }
+                  ],
+                  "goal": "pow2 3 = 8"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 2"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "n",
+                      "type": "Nat"
+                    },
+                    {
+                      "name": "h",
+                      "type": "n = 2"
+                    }
+                  ],
+                  "goal": "pow2 (2 + 1) = 8"
+                }
+              ],
+              "correctIndex": 2
+            },
+            {
+              "id": "u10-l2-e14",
+              "kind": "tactic_step",
+              "prompt": "Use the answer for `k` to get the answer for `k + 1`: if `sumTo k = 10`, then `sumTo (k + 1) = k + 1 + 10`",
+              "subtitle": "This is the heart of recursion: one unfolding step exposes the smaller call, and a known fact about the smaller call finishes the job.",
+              "theoremSignature": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => (k + 1) + sumTo k\n\ntheorem sumTo_next (k : Nat) (hk : sumTo k = 10) : sumTo (k + 1) = k + 1 + 10 := by",
+              "hint": "`hk` mentions `sumTo k`, which the goal does not show yet. Unfold one step of the recursion before you rewrite.",
+              "explanation": "By definition `sumTo (k + 1)` is `k + 1 + sumTo k`, and `hk` says the smaller call equals `10`. After `rw [hk]` both sides read `k + 1 + 10`, which `rw` closes automatically.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "k",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "hk",
+                        "type": "sumTo k = 10"
+                      }
+                    ],
+                    "goal": "sumTo (k + 1) = k + 1 + 10"
+                  },
+                  "prompt": "The hypothesis talks about `sumTo k`, but the goal only shows `sumTo (k + 1)`. Unfold one recursive step:",
+                  "options": [
+                    {
+                      "code": "rw [hk]",
+                      "note": "There is no sumTo k in the goal yet"
+                    },
+                    {
+                      "code": "show k + 1 + sumTo k = k + 1 + 10",
+                      "note": "One step of the k + 1 branch"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Cannot compute sumTo for an unknown k"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "k",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "hk",
+                        "type": "sumTo k = 10"
+                      }
+                    ],
+                    "goal": "k + 1 + sumTo k = k + 1 + 10"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "k",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "hk",
+                        "type": "sumTo k = 10"
+                      }
+                    ],
+                    "goal": "k + 1 + sumTo k = k + 1 + 10"
+                  },
+                  "prompt": "The smaller call `sumTo k` is now visible. Use what you know about it:",
+                  "options": [
+                    {
+                      "code": "rw [hk]",
+                      "note": "Replaces sumTo k with 10; both sides then match"
+                    },
+                    {
+                      "code": "exact hk",
+                      "note": "hk proves sumTo k = 10, not this goal"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Still stuck on the unknown sumTo k"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "k",
+                        "type": "Nat"
+                      },
+                      {
+                        "name": "hk",
+                        "type": "sumTo k = 10"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u10-l2-e15",
+              "kind": "match_pairs",
+              "prompt": "Match each recursive branch of a function `f : Nat → Nat` with Lean's verdict",
+              "subtitle": "Lean accepts a recursive definition only if every input is covered and every recursive call uses a smaller input.",
+              "hint": "Compare the input of each recursive call with the pattern on the left of `=>`: is it smaller, the same, or is a base case missing?",
+              "explanation": "Calls on `k` (from `k + 1`), or on `k + 1` and `k` (from `k + 2`), shrink toward the base cases, so Lean can prove termination. Calling `f (k + 1)` again loops forever, and without a `| 0` branch the input `0` has no answer.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "| k + 1 => 1 + f k",
+                  "right": "Accepted: the call shrinks k + 1 to k"
+                },
+                {
+                  "id": "p2",
+                  "left": "| k + 1 => 1 + f (k + 1)",
+                  "right": "Rejected: same input again, so it never ends"
+                },
+                {
+                  "id": "p3",
+                  "left": "| k + 2 => f (k + 1) + f k",
+                  "right": "Accepted: both calls are below k + 2"
+                },
+                {
+                  "id": "p4",
+                  "left": "match n with | k + 1 => f k",
+                  "right": "Rejected: no base case, 0 is not covered"
+                }
               ]
             }
           ]
@@ -1669,6 +5140,476 @@
                   "code": "rfl",
                   "indent": 1
                 }
+              ]
+            },
+            {
+              "id": "u10-l3-e6",
+              "kind": "assemble",
+              "prompt": "Build a `Player` value named `\"Ada\"` with a `score` of `90`",
+              "subtitle": "Given `structure Player where name : String; score : Nat`, complete `def ada : Player := …` by giving every field a value inside braces.",
+              "editorTemplate": "structure Player where\n  name : String\n  score : Nat\n\ndef ada : Player := {{answer}}\ntheorem ada_score : ada.score = 90 := by rfl",
+              "hint": "Write `{`, then each `field := value` separated by a comma, then `}`.",
+              "explanation": "A structure value lists all of its fields as `field := value` between `{` and `}`. The fields may come in either order, but none may be left out, and `:=` (not `=` or `:`) assigns each value.",
+              "answerTokens": [
+                "{",
+                "name := \"Ada\"",
+                ",",
+                "score := 90",
+                "}"
+              ],
+              "altAnswers": [
+                [
+                  "{",
+                  "score := 90",
+                  ",",
+                  "name := \"Ada\"",
+                  "}"
+                ]
+              ],
+              "distractors": [
+                "name = \"Ada\"",
+                "score : 90",
+                "["
+              ]
+            },
+            {
+              "id": "u10-l3-e7",
+              "kind": "fill_sorry",
+              "prompt": "Complete `orZero`, which unwraps an `Option Nat` and falls back to `0` when nothing is inside",
+              "subtitle": "A `match` on an `Option` has two branches: `none` (nothing inside) and `some v` (a value `v` inside).",
+              "hint": "The result type is `Nat`, so both branches must return a plain number: the fallback, or the value bound by `some v`.",
+              "explanation": "`orZero (some 7)` takes the `some v` branch with `v = 7` and returns `7`, while `orZero none` returns the fallback `0`. Returning `o` or `some v` would not type-check, because the result must be a `Nat`.",
+              "codeTemplate": "def orZero (o : Option Nat) : Nat :=\n  match o with\n  | none => ___0___\n  | some v => ___1___\ntheorem orZero_some : orZero (some 7) = 7 := by rfl\ntheorem orZero_none : orZero none = 0 := by rfl",
+              "answers": [
+                "0",
+                "v"
+              ],
+              "choices": [
+                "0",
+                "v",
+                "none",
+                "some v",
+                "o"
+              ]
+            },
+            {
+              "id": "u10-l3-e8",
+              "kind": "match_pairs",
+              "prompt": "Match each list expression with the value `#eval` prints",
+              "subtitle": "`safeHead` is the function from this lesson: `none` for `[]`, and `some x` for `x :: _`.",
+              "hint": "`++` joins two lists, `.length` counts elements, and `safeHead` wraps the first element in `some` when there is one.",
+              "explanation": "`[1, 2] ++ [3]` glues the lists into `[1, 2, 3]`, `.length` counts three elements, and `safeHead` answers with an `Option`: `some 9` for a non-empty list and `none` for `[]`.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "[1, 2] ++ [3]",
+                  "right": "[1, 2, 3] (++ joins two lists)"
+                },
+                {
+                  "id": "p2",
+                  "left": "[4, 5, 6].length",
+                  "right": "3 (number of elements)"
+                },
+                {
+                  "id": "p3",
+                  "left": "safeHead [9, 8]",
+                  "right": "some 9 (first element, wrapped)"
+                },
+                {
+                  "id": "p4",
+                  "left": "safeHead []",
+                  "right": "none (nothing to return)"
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e9",
+              "kind": "tactic_step",
+              "prompt": "Evaluate `orZero (safeHead [8, 9])` from the inside out",
+              "subtitle": "The inner call turns a `List` into an `Option`; the outer call turns that `Option` back into a plain `Nat`.",
+              "theoremSignature": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x\n\ndef orZero (o : Option Nat) : Nat :=\n  match o with\n  | none => 0\n  | some v => v\n\ntheorem head_or_zero : orZero (safeHead [8, 9]) = 8 := by",
+              "hint": "`[8, 9]` is `8 :: [9]`, so `safeHead` takes its `x :: _` branch. Then `orZero` unwraps the result.",
+              "explanation": "`safeHead [8, 9]` matches `x :: _` with `x = 8` and returns `some 8`; then `orZero (some 8)` takes the `some v` branch and returns `8`. `show` checks the middle step, and `rfl` finishes.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "orZero (safeHead [8, 9]) = 8"
+                  },
+                  "prompt": "Evaluate the inner call first. What does `safeHead [8, 9]` return?",
+                  "options": [
+                    {
+                      "code": "show orZero none = 8",
+                      "note": "none is only for the empty list"
+                    },
+                    {
+                      "code": "show orZero (some 8) = 8",
+                      "note": "The first element, wrapped in some"
+                    },
+                    {
+                      "code": "show orZero (some 9) = 8",
+                      "note": "9 is the second element"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "orZero (some 8) = 8"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [],
+                    "goal": "orZero (some 8) = 8"
+                  },
+                  "prompt": "`orZero (some 8)` takes the `| some v => v` branch. Let Lean compute it:",
+                  "options": [
+                    {
+                      "code": "rfl",
+                      "note": "Unwraps some 8 to 8"
+                    },
+                    {
+                      "code": "show 0 = 8",
+                      "note": "0 is only the fallback for none"
+                    },
+                    {
+                      "code": "exact 8",
+                      "note": "8 is a number, not a proof"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e10",
+              "kind": "predict_goal",
+              "prompt": "What does `cases xs` do to a goal about a list `xs`?",
+              "subtitle": "Here `listLen` is this lesson's recursive length function: `[]` gives `0`, and `_ :: rest` gives `1 + listLen rest`.",
+              "contextCode": "def listLen (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | _ :: rest => 1 + listLen rest\n\nexample (xs : List Nat) : listLen xs = xs.length := by",
+              "hint": "A list has exactly two shapes, the same two that `match xs with` uses: empty, or a first element in front of a smaller list.",
+              "explanation": "`cases xs` makes one goal per list shape: `case nil` for `[]`, then `case cons` for `head✝ :: tail✝` (the names `zero` and `succ` belong to `Nat`). Finishing this proof for every list needs induction, which the Foundations track teaches.",
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "xs",
+                    "type": "List Nat"
+                  }
+                ],
+                "goal": "listLen xs = xs.length"
+              },
+              "appliedTactic": "cases xs",
+              "options": [
+                {
+                  "caseLabel": "case zero (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "listLen 0 = 0   -- followed by case succ"
+                },
+                {
+                  "caseLabel": "case nil (1 of 2)",
+                  "hypotheses": [],
+                  "goal": "listLen [] = [].length   -- followed by case cons"
+                },
+                {
+                  "hypotheses": [
+                    {
+                      "name": "xs",
+                      "type": "List Nat"
+                    }
+                  ],
+                  "goal": "No goals",
+                  "solved": true
+                }
+              ],
+              "correctIndex": 1
+            },
+            {
+              "id": "u10-l3-e11",
+              "kind": "match_pairs",
+              "prompt": "Match each edge-case expression with what Lean evaluates it to",
+              "subtitle": "`xs[i]?` is safe indexing: it returns an `Option`, so a bad index gives `none` instead of crashing. `xs.map f` applies `f` to every element.",
+              "hint": "Indexes count from `0`, so a two-element list only has positions `0` and `1`.",
+              "explanation": "`[10, 20][1]?` finds the second element, while index `2` is past the end and yields `none`. `map` transforms every element, and appending the empty list leaves a list unchanged.",
+              "pairs": [
+                {
+                  "id": "p1",
+                  "left": "[10, 20][1]?",
+                  "right": "some 20 (indexes start at 0)"
+                },
+                {
+                  "id": "p2",
+                  "left": "[10, 20][2]?",
+                  "right": "none (index 2 is out of range)"
+                },
+                {
+                  "id": "p3",
+                  "left": "[1, 2, 3].map (fun x => x * 2)",
+                  "right": "[2, 4, 6] (function applied to every element)"
+                },
+                {
+                  "id": "p4",
+                  "left": "[1, 2] ++ []",
+                  "right": "[1, 2] (appending [] changes nothing)"
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e12",
+              "kind": "fill_sorry",
+              "prompt": "Complete `lastOne`, which safely returns the last element of a list",
+              "subtitle": "The pattern `[x]` matches a list with exactly one element. It must come before `_ :: rest`, which matches that list too.",
+              "hint": "A one-element list already holds its last element: wrap it for the `Option`. Otherwise keep looking in the shorter list.",
+              "explanation": "`lastOne [4, 5, 6]` drops elements with `_ :: rest` until only `[6]` is left, then `[x]` returns `some 6`. Recursing on `xs` instead of `rest` would never shrink the list, so Lean would reject it.",
+              "codeTemplate": "def lastOne (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | [x] => ___0___\n  | _ :: rest => lastOne ___1___\ntheorem lastOne_three : lastOne [4, 5, 6] = some 6 := by rfl\ntheorem lastOne_empty : lastOne [] = none := by rfl",
+              "answers": [
+                "some x",
+                "rest"
+              ],
+              "choices": [
+                "some x",
+                "rest",
+                "none",
+                "some rest",
+                "xs"
+              ]
+            },
+            {
+              "id": "u10-l3-e13",
+              "kind": "order_lines",
+              "prompt": "Prove that `safeHead` agrees with Lean's built-in `xs.head?` on every list",
+              "subtitle": "In a proof, `cases xs with` names the two list shapes `nil` (for `[]`) and `cons x rest` (for `x :: rest`).",
+              "theoremSignature": "def safeHead (xs : List Nat) : Option Nat :=\n  match xs with\n  | [] => none\n  | x :: _ => some x\n\ntheorem safeHead_eq_head (xs : List Nat) : safeHead xs = xs.head? := by",
+              "hint": "The splitting line comes first. List cases are named `nil` and `cons`; they are not written like the `match` patterns `[]` and `x :: rest`.",
+              "explanation": "For `[]` both sides compute to `none`, and for `x :: rest` both compute to `some x`, so `rfl` closes each case. The patterns `[]` and `none` are not names of list cases, so those lines are rejected.",
+              "correctLines": [
+                {
+                  "id": "l1",
+                  "code": "cases xs with",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "| nil => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "| cons x rest => rfl",
+                  "indent": 1
+                }
+              ],
+              "altAnswers": [
+                [
+                  "cases xs with",
+                  "| cons x rest => rfl",
+                  "| nil => rfl"
+                ]
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "| [] => rfl",
+                  "indent": 1
+                },
+                {
+                  "id": "d2",
+                  "code": "| none => rfl",
+                  "indent": 1
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e14",
+              "kind": "tactic_step",
+              "prompt": "Prove `rectArea r = 12` for a rectangle whose fields you know: `r.width = 3` and `r.height = 4`",
+              "subtitle": "Field facts such as `hw : r.width = 3` can only be used once the fields are visible in the goal.",
+              "theoremSignature": "structure Rect where\n  width : Nat\n  height : Nat\n\ndef rectArea (r : Rect) : Nat := r.width * r.height\n\ntheorem rectArea_three_four (r : Rect) (hw : r.width = 3) (hh : r.height = 4) : rectArea r = 12 := by",
+              "hint": "`hw` and `hh` talk about fields that the goal does not mention yet. Unfold the definition first, then substitute one field at a time.",
+              "explanation": "`show` replaces `rectArea r` by its definition `r.width * r.height`. Then `rw [hw]` and `rw [hh]` substitute the field values, and the last rewrite leaves `3 * 4 = 12`, which Lean checks automatically.",
+              "steps": [
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "rectArea r = 12"
+                  },
+                  "prompt": "The goal hides the fields inside `rectArea r`. Make them visible:",
+                  "options": [
+                    {
+                      "code": "rw [hw]",
+                      "note": "No r.width appears in the goal yet"
+                    },
+                    {
+                      "code": "show r.width * r.height = 12",
+                      "note": "Unfolds rectArea r to its definition"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "Cannot multiply unknown field values"
+                    }
+                  ],
+                  "correctIndex": 1,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "r.width * r.height = 12"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "r.width * r.height = 12"
+                  },
+                  "prompt": "Substitute the width using `hw`:",
+                  "options": [
+                    {
+                      "code": "rw [hw]",
+                      "note": "Replaces r.width with 3"
+                    },
+                    {
+                      "code": "exact hw",
+                      "note": "hw proves r.width = 3, not the goal"
+                    },
+                    {
+                      "code": "rfl",
+                      "note": "The fields are still unknown to rfl"
+                    }
+                  ],
+                  "correctIndex": 0,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "3 * r.height = 12"
+                  }
+                },
+                {
+                  "stateBefore": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "3 * r.height = 12"
+                  },
+                  "prompt": "Substitute the height using `hh` to finish:",
+                  "options": [
+                    {
+                      "code": "rw [hw]",
+                      "note": "r.width no longer appears in the goal"
+                    },
+                    {
+                      "code": "exact hh",
+                      "note": "hh proves r.height = 4, not the goal"
+                    },
+                    {
+                      "code": "rw [hh]",
+                      "note": "Leaves 3 * 4 = 12, checked automatically"
+                    }
+                  ],
+                  "correctIndex": 2,
+                  "stateAfter": {
+                    "hypotheses": [
+                      {
+                        "name": "r",
+                        "type": "Rect"
+                      },
+                      {
+                        "name": "hw",
+                        "type": "r.width = 3"
+                      },
+                      {
+                        "name": "hh",
+                        "type": "r.height = 4"
+                      }
+                    ],
+                    "goal": "No goals",
+                    "solved": true
+                  }
+                }
+              ]
+            },
+            {
+              "id": "u10-l3-e15",
+              "kind": "assemble",
+              "prompt": "Return a copy of the player `p` whose `score` is one higher, keeping every other field",
+              "subtitle": "Inside `def levelUp (p : Player) : Player := …`, use record update syntax: `{ p with field := newValue }` copies `p` and changes only that field.",
+              "editorTemplate": "structure Player where\n  name : String\n  score : Nat\n\ndef levelUp (p : Player) : Player := {{answer}}\ntheorem levelUp_score : (levelUp { name := \"Ada\", score := 5 }).score = 6 := by rfl\ntheorem levelUp_name : (levelUp { name := \"Ada\", score := 5 }).name = \"Ada\" := by rfl",
+              "hint": "Open a brace, name the record you are copying, then `with`, then the one field that changes.",
+              "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged.",
+              "answerTokens": [
+                "{",
+                "p",
+                "with",
+                "score := p.score + 1",
+                "}"
+              ],
+              "distractors": [
+                "match",
+                "score = p.score + 1",
+                "p.score"
               ]
             }
           ]

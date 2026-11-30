@@ -179,6 +179,636 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u7-l1-e6",
+          "kind": "predict_goal",
+          "prompt": "What does the Infoview show after `rcases h with ⟨k, hk⟩` — naming the equation instead of writing `rfl`?",
+          "hint": "`a ∣ b` unfolds to `∃ k, b = a * k`. A name like `hk` keeps that equation as a hypothesis and substitutes nothing.",
+          "explanation": "You get the witness `k` and `hk : b = a * k`, while the goal still mentions `b`. Writing `rfl` instead of `hk` would have replaced `b` by `a * k` everywhere.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "ℕ"
+              },
+              {
+                "name": "h",
+                "type": "a ∣ b"
+              }
+            ],
+            "goal": "a ∣ b + a"
+          },
+          "appliedTactic": "rcases h with ⟨k, hk⟩",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a k",
+                  "type": "ℕ"
+                }
+              ],
+              "goal": "a ∣ a * k + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b k",
+                  "type": "ℕ"
+                },
+                {
+                  "name": "hk",
+                  "type": "b = a * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "a ∣ b + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b k",
+                  "type": "ℕ"
+                },
+                {
+                  "name": "hk",
+                  "type": "a = b * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "a ∣ b + a"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u7-l1-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove `a ∣ b → a ∣ c * b` step by step",
+          "hint": "Unpack `h` with `rfl` so that `b` becomes `a * k`, then find `m` with `c * (a * k) = a * m`.",
+          "explanation": "After substituting `b := a * k`, the witness `c * k` works because `c * (a * k) = a * (c * k)` is a commutative-ring identity, which `ring` proves.",
+          "theoremSignature": "theorem lg_dvd_mul_left_of (a b c : ℕ) (h : a ∣ b) : a ∣ c * b := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a ∣ b"
+                  }
+                ],
+                "goal": "a ∣ c * b"
+              },
+              "prompt": "Unpack `h : a ∣ b` and substitute `b := a * k` in one move:",
+              "options": [
+                {
+                  "code": "rcases h with ⟨k, rfl⟩",
+                  "note": "Unpacks ∃ and substitutes b"
+                },
+                {
+                  "code": "use c",
+                  "note": "c * b = a * c is false in general"
+                },
+                {
+                  "code": "ring",
+                  "note": "The goal is a divisibility, not an equation"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a c k",
+                    "type": "ℕ",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a ∣ c * (a * k)"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a c k",
+                    "type": "ℕ"
+                  }
+                ],
+                "goal": "a ∣ c * (a * k)"
+              },
+              "prompt": "The goal needs a witness `m` with `c * (a * k) = a * m`. Supply it:",
+              "options": [
+                {
+                  "code": "use a * k",
+                  "note": "Leaves c * (a * k) = a * (a * k)"
+                },
+                {
+                  "code": "use c * k",
+                  "note": "Leaves c * (a * k) = a * (c * k)"
+                },
+                {
+                  "code": "use c",
+                  "note": "Leaves c * (a * k) = a * c"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "a c k",
+                    "type": "ℕ"
+                  }
+                ],
+                "goal": "c * (a * k) = a * (c * k)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "a c k",
+                    "type": "ℕ"
+                  }
+                ],
+                "goal": "c * (a * k) = a * (c * k)"
+              },
+              "prompt": "Both sides are the same product, just regrouped. Close the identity:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Not true by merely unfolding definitions"
+                },
+                {
+                  "code": "use k",
+                  "note": "There is no ∃ left to instantiate"
+                },
+                {
+                  "code": "ring",
+                  "note": "Proves commutative-ring identities"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a c k",
+                    "type": "ℕ"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Show that `13` is prime and divides `91` (so `91` is not prime!)",
+          "hint": "Concrete primality is a job for `norm_num`; for `13 ∣ 91` the witness is the other factor of `91`.",
+          "explanation": "`norm_num` certifies `Nat.Prime 13`, and `use 7` works because `91 = 13 * 7` — the witness of `a ∣ b` is the cofactor `c` with `b = a * c`.",
+          "codeTemplate": "theorem lg_prime_dvd_91 : Nat.Prime 13 ∧ 13 ∣ 91 := by\n  constructor\n  · ___0___\n  · use ___1___",
+          "answers": [
+            "norm_num",
+            "7"
+          ],
+          "choices": [
+            "norm_num",
+            "7",
+            "ring",
+            "13",
+            "linarith"
+          ]
+        },
+        {
+          "id": "u7-l1-e9",
+          "kind": "match_pairs",
+          "prompt": "Match each Mathlib lemma with the statement it proves",
+          "hint": "In `dvd_mul_right a b` the extra factor `b` sits to the right of `a`; in `dvd_mul_left a b` it sits to the left.",
+          "explanation": "Mathlib names describe their statements: `dvd_refl a : a ∣ a`, `dvd_mul_right a b : a ∣ a * b`, `dvd_mul_left a b : a ∣ b * a`, and Euclid's theorem `Nat.exists_infinite_primes n`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "dvd_refl a",
+              "right": "a ∣ a"
+            },
+            {
+              "id": "p2",
+              "left": "dvd_mul_right a b",
+              "right": "a ∣ a * b"
+            },
+            {
+              "id": "p3",
+              "left": "dvd_mul_left a b",
+              "right": "a ∣ b * a"
+            },
+            {
+              "id": "p4",
+              "left": "Nat.exists_infinite_primes n",
+              "right": "∃ p, n ≤ p ∧ Nat.Prime p"
+            }
+          ]
+        },
+        {
+          "id": "u7-l1-e10",
+          "kind": "assemble",
+          "prompt": "Use Euclid's lemma: a prime dividing `a * b` divides `a` or `b`",
+          "hint": "`hp.dvd_mul : p ∣ a * b ↔ p ∣ a ∨ p ∣ b` is an `↔`; pick the direction that turns `h` into the goal.",
+          "explanation": "`Nat.Prime.dvd_mul` packages Euclid's lemma as an `↔`; its forward direction `.mp` sends `h : p ∣ a * b` to `p ∣ a ∨ p ∣ b`.",
+          "prefix": "theorem lg_euclid (p a b : ℕ) (hp : Nat.Prime p) (h : p ∣ a * b) : p ∣ a ∨ p ∣ b := by",
+          "answerTokens": [
+            "exact",
+            "hp.dvd_mul.mp",
+            "h"
+          ],
+          "distractors": [
+            "hp.dvd_mul.mpr",
+            "hp.two_le",
+            "ring",
+            "norm_num"
+          ]
+        },
+        {
+          "id": "u7-l1-e11",
+          "kind": "predict_goal",
+          "prompt": "Tricky: `b` also appears in `hb`. What does `rcases h with ⟨k, rfl⟩` leave behind?",
+          "hint": "`rfl` substitutes `b := a * k` in every place `b` occurs — other hypotheses included — and nowhere else.",
+          "explanation": "`b` is eliminated from the whole context, so `hb : 0 < b` becomes `hb : 0 < a * k`. The goal `0 < a` never mentioned `b`, so it is unchanged.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "ℕ"
+              },
+              {
+                "name": "hb",
+                "type": "0 < b"
+              },
+              {
+                "name": "h",
+                "type": "a ∣ b"
+              }
+            ],
+            "goal": "0 < a"
+          },
+          "appliedTactic": "rcases h with ⟨k, rfl⟩",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b k",
+                  "type": "ℕ"
+                },
+                {
+                  "name": "hb",
+                  "type": "0 < b"
+                },
+                {
+                  "name": "h",
+                  "type": "b = a * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 < a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a k",
+                  "type": "ℕ"
+                },
+                {
+                  "name": "hb",
+                  "type": "0 < a * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 < a * k"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a k",
+                  "type": "ℕ"
+                },
+                {
+                  "name": "hb",
+                  "type": "0 < a * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 < a"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u7-l1-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove that a divisor `d ≠ 1` of a prime `p` must be `p` itself",
+          "hint": "`hp.eq_one_or_self_of_dvd d hd : d = 1 ∨ d = p`. Split that `∨` and handle each case.",
+          "explanation": "A prime has only the divisors `1` and `p`. The case `d = 1` contradicts `h1 : d ≠ 1`, and the case `d = p` is the goal itself.",
+          "theoremSignature": "theorem lg_dvd_prime (p d : ℕ) (hp : Nat.Prime p) (hd : d ∣ p) (h1 : d ≠ 1) : d = p := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  }
+                ],
+                "goal": "d = p"
+              },
+              "prompt": "A prime's only divisors are `1` and itself. Split into those two cases:",
+              "options": [
+                {
+                  "code": "exact hp.two_le",
+                  "note": "Proves 2 ≤ p, not d = p"
+                },
+                {
+                  "code": "rcases hp.eq_one_or_self_of_dvd d hd with h | h",
+                  "note": "Cases d = 1 and d = p"
+                },
+                {
+                  "code": "rcases hd with ⟨k, rfl⟩",
+                  "note": "Replaces p by d * k and loses the case split"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "d = 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "d = p   -- followed by case inr with h : d = p"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inl (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "d = 1"
+                  }
+                ],
+                "goal": "d = p   -- followed by case inr with h : d = p"
+              },
+              "prompt": "Here `h : d = 1` clashes with `h1 : d ≠ 1`. Close this impossible case:",
+              "options": [
+                {
+                  "code": "contradiction",
+                  "note": "h and h1 contradict each other"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h says d = 1, but the goal is d = p"
+                },
+                {
+                  "code": "rfl",
+                  "note": "d and p are different variables"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case inr",
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "d = p",
+                    "highlight": true
+                  }
+                ],
+                "goal": "d = p"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case inr",
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "d = p"
+                  }
+                ],
+                "goal": "d = p"
+              },
+              "prompt": "In the remaining case, `h` is exactly the goal:",
+              "options": [
+                {
+                  "code": "exact hd",
+                  "note": "hd : d ∣ p is not an equation"
+                },
+                {
+                  "code": "contradiction",
+                  "note": "Nothing here is contradictory"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h : d = p matches ⊢ d = p"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "p d",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "Nat.Prime p"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d ∣ p"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "d ≠ 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "d = p"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l1-e13",
+          "kind": "order_lines",
+          "prompt": "Order the proof that a prime is never `1`",
+          "hint": "`p ≠ 1` means `p = 1 → False`: assume `h : p = 1`, rewrite it into `hp`, then use that `1` is not prime.",
+          "explanation": "After `intro h` and `rw [h] at hp`, the hypothesis reads `hp : Nat.Prime 1`, which `Nat.not_prime_one` turns into `False`.",
+          "theoremSignature": "theorem lg_prime_ne_one (p : ℕ) (hp : Nat.Prime p) : p ≠ 1 := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [h] at hp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact Nat.not_prime_one hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact Nat.not_prime_zero hp",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [h]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u7-l1-e14",
+          "kind": "fill_sorry",
+          "prompt": "Edge case: find a prime strictly greater than `n`",
+          "hint": "Euclid's theorem only promises `n ≤ p`. To get `n < p`, ask it for a prime that is at least one bigger.",
+          "explanation": "`Nat.exists_infinite_primes (n + 1)` yields `hle : n + 1 ≤ p`, and on `ℕ` the statement `n < p` is by definition `n + 1 ≤ p`, so `hle` fits exactly.",
+          "codeTemplate": "theorem lg_prime_above (n : ℕ) : ∃ p, n < p ∧ Nat.Prime p := by\n  rcases Nat.exists_infinite_primes ___0___ with ⟨p, hle, hp⟩\n  exact ⟨p, ___1___, hp⟩",
+          "answers": [
+            "(n + 1)",
+            "hle"
+          ],
+          "choices": [
+            "(n + 1)",
+            "hle",
+            "n",
+            "hp",
+            "p"
+          ]
+        },
+        {
+          "id": "u7-l1-e15",
+          "kind": "match_pairs",
+          "prompt": "Edge cases: match each statement about `0` and `1` with its truth",
+          "hint": "Unfold `a ∣ b` as `∃ c, b = a * c` and ask which `c` could possibly work.",
+          "explanation": "`one_dvd n` and `dvd_zero n` always hold, `0 ∣ n` forces `n = 0 * c = 0` (`zero_dvd_iff`), and `Nat.not_prime_one` says `1` is not prime.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "1 ∣ n",
+              "right": "Always true: n = 1 * n"
+            },
+            {
+              "id": "p2",
+              "left": "n ∣ 0",
+              "right": "Always true: 0 = n * 0"
+            },
+            {
+              "id": "p3",
+              "left": "0 ∣ n",
+              "right": "True only when n = 0"
+            },
+            {
+              "id": "p4",
+              "left": "Nat.Prime 1",
+              "right": "False: 1 is not prime"
+            }
+          ]
         }
       ]
     },
@@ -307,6 +937,811 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u7-l2-e6",
+          "kind": "predict_goal",
+          "prompt": "What does `intro x hx` do to the subset goal `⊢ A ∩ B ⊆ B`?",
+          "hint": "`S ⊆ T` means `∀ x, x ∈ S → x ∈ T`, so `intro` can peel off an element and its membership proof.",
+          "explanation": "`intro x hx` introduces an arbitrary `x : α` together with `hx : x ∈ A ∩ B`, leaving the membership goal `⊢ x ∈ B`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "A B",
+                "type": "Set α"
+              }
+            ],
+            "goal": "A ∩ B ⊆ B"
+          },
+          "appliedTactic": "intro x hx",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ A ∩ B ↔ x ∈ B"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "hx",
+                  "type": "x ∈ A ∩ B",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ B"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "hx",
+                  "type": "x ∈ B",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ A ∩ B"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u7-l2-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove union is commutative (`A ∪ B = B ∪ A`) with `ext` and `simp`",
+          "hint": "Reduce the set equality to membership of an arbitrary `x`; membership in `∪` is a disjunction (`∨`).",
+          "explanation": "After `ext x`, `simp` unfolds `x ∈ A ∪ B` to `x ∈ A ∨ x ∈ B`, and `or_comm` swaps the two sides — `and_comm` is the lemma for `∩`, not `∪`.",
+          "theoremSignature": "theorem lg_union_comm {α : Type} (A B : Set α) : A ∪ B = B ∪ A := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B",
+                    "type": "Set α"
+                  }
+                ],
+                "goal": "A ∪ B = B ∪ A"
+              },
+              "prompt": "Reduce the set equality to a statement about an arbitrary element:",
+              "options": [
+                {
+                  "code": "intro x",
+                  "note": "The goal is an equality, not ∀ or →"
+                },
+                {
+                  "code": "ext x",
+                  "note": "Set extensionality"
+                },
+                {
+                  "code": "constructor",
+                  "note": "An equality has no parts to split"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α",
+                    "highlight": true
+                  }
+                ],
+                "goal": "x ∈ A ∪ B ↔ x ∈ B ∪ A"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  }
+                ],
+                "goal": "x ∈ A ∪ B ↔ x ∈ B ∪ A"
+              },
+              "prompt": "Membership in `∪` is an `∨`. Close the equivalence with the matching commutativity lemma:",
+              "options": [
+                {
+                  "code": "simp [or_comm]",
+                  "note": "Unfolds ∪ and swaps ∨"
+                },
+                {
+                  "code": "simp [and_comm]",
+                  "note": "and_comm swaps ∧ — that is for ∩"
+                },
+                {
+                  "code": "rfl",
+                  "note": "P ∨ Q is not definitionally Q ∨ P"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l2-e8",
+          "kind": "fill_sorry",
+          "prompt": "Prove De Morgan's law `(A ∪ B)ᶜ = Aᶜ ∩ Bᶜ` with `ext` and proof search",
+          "hint": "First pass to an arbitrary element; what remains is pure logic about `x ∈ A` and `x ∈ B`, which Mathlib's search tactic handles.",
+          "explanation": "After `ext x` the goal is `x ∈ (A ∪ B)ᶜ ↔ x ∈ Aᶜ ∩ Bᶜ`, i.e. `¬(P ∨ Q) ↔ ¬P ∧ ¬Q` — exactly the kind of logical glue `aesop` finds automatically.",
+          "codeTemplate": "theorem lg_compl_union {α : Type} (A B : Set α) : (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ := by\n  ___0___\n  ___1___",
+          "answers": [
+            "ext x",
+            "aesop"
+          ],
+          "choices": [
+            "ext x",
+            "aesop",
+            "ring",
+            "intro x",
+            "linarith"
+          ]
+        },
+        {
+          "id": "u7-l2-e9",
+          "kind": "match_pairs",
+          "prompt": "Match each set-theoretic statement with its logical unfolding",
+          "hint": "`∩` is `∧` (and), `∪` is `∨` (or), `⊆` is an implication for every element, and `=` is an `↔` for every element.",
+          "explanation": "These unfoldings are what `simp`, `intro x hx` and `ext x` exploit: `Set.mem_inter_iff`, `Set.mem_union`, `Set.subset_def` and `Set.ext_iff`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "x ∈ A ∩ B",
+              "right": "x ∈ A ∧ x ∈ B"
+            },
+            {
+              "id": "p2",
+              "left": "x ∈ A ∪ B",
+              "right": "x ∈ A ∨ x ∈ B"
+            },
+            {
+              "id": "p3",
+              "left": "A ⊆ B",
+              "right": "∀ x, x ∈ A → x ∈ B"
+            },
+            {
+              "id": "p4",
+              "left": "A = B",
+              "right": "∀ x, x ∈ A ↔ x ∈ B"
+            }
+          ]
+        },
+        {
+          "id": "u7-l2-e10",
+          "kind": "order_lines",
+          "prompt": "Order the hand-written proof of `A ∩ B ⊆ A ∪ C` (no `aesop` this time!)",
+          "hint": "Take `x` with `hx : x ∈ A ∩ B`, choose the side of the union you can actually prove, then project the half you need out of `hx`.",
+          "explanation": "`x ∈ A ∪ C` is an `∨`, so `left` reduces it to `x ∈ A`; and `hx : x ∈ A ∩ B` is an `∧`, whose first component `hx.1` is exactly `x ∈ A`.",
+          "theoremSignature": "theorem lg_inter_subset_union {α : Type} (A B C : Set α) : A ∩ B ⊆ A ∪ C := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro x hx",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "left",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hx.1",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "right",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact hx.2",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u7-l2-e11",
+          "kind": "predict_goal",
+          "prompt": "Tricky: what does destructuring `hx : x ∈ A \\ B` with `⟨hA, hnB⟩` produce?",
+          "hint": "`x ∈ A \\ B` unfolds to `x ∈ A ∧ x ∉ B` — an `∧` whose second half is a negation. `rcases` replaces `hx` by its parts.",
+          "explanation": "`rcases hx with ⟨hA, hnB⟩` consumes `hx` and yields `hA : x ∈ A` and `hnB : x ∉ B`. Only one goal remains, because `∧` does not branch.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "A B",
+                "type": "Set α"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "hx",
+                "type": "x ∈ A \\ B"
+              }
+            ],
+            "goal": "x ∈ A"
+          },
+          "appliedTactic": "rcases hx with ⟨hA, hnB⟩",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "hA",
+                  "type": "x ∈ A",
+                  "highlight": true
+                },
+                {
+                  "name": "hnB",
+                  "type": "x ∈ B",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ A"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "hx",
+                  "type": "x ∈ A \\ B"
+                },
+                {
+                  "name": "hA",
+                  "type": "x ∈ A",
+                  "highlight": true
+                },
+                {
+                  "name": "hnB",
+                  "type": "x ∉ B",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ A"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "A B",
+                  "type": "Set α"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "hA",
+                  "type": "x ∈ A",
+                  "highlight": true
+                },
+                {
+                  "name": "hnB",
+                  "type": "x ∉ B",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ∈ A"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u7-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove `A ⊆ B ∩ C` from `A ⊆ B` and `A ⊆ C`, step by step",
+          "hint": "Introduce `x` and `hx`, split the `∩` goal into two memberships, and feed `hx` to each inclusion.",
+          "explanation": "An inclusion such as `hAB : A ⊆ B` acts like a function: `hAB hx` turns `hx : x ∈ A` into a proof of `x ∈ B`. Doing this for both halves of the `∧` proves `x ∈ B ∩ C`.",
+          "theoremSignature": "theorem lg_subset_inter {α : Type} (A B C : Set α) (hAB : A ⊆ B) (hAC : A ⊆ C) : A ⊆ B ∩ C := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  }
+                ],
+                "goal": "A ⊆ B ∩ C"
+              },
+              "prompt": "Start the subset proof: take an arbitrary element of `A`:",
+              "options": [
+                {
+                  "code": "intro x hx",
+                  "note": "x : α and hx : x ∈ A"
+                },
+                {
+                  "code": "ext x",
+                  "note": "ext is for equalities, not ⊆"
+                },
+                {
+                  "code": "constructor",
+                  "note": "⊆ is a ∀-statement: nothing to split yet"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A",
+                    "highlight": true
+                  }
+                ],
+                "goal": "x ∈ B ∩ C"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "x ∈ B ∩ C"
+              },
+              "prompt": "`x ∈ B ∩ C` is an `∧`. Split it into two goals:",
+              "options": [
+                {
+                  "code": "left",
+                  "note": "left / right are for ∨ (unions)"
+                },
+                {
+                  "code": "ext y",
+                  "note": "Not an equality"
+                },
+                {
+                  "code": "constructor",
+                  "note": "Splits ∧ into two goals"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "x ∈ B   -- followed by case right ⊢ x ∈ C"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "x ∈ B   -- followed by case right ⊢ x ∈ C"
+              },
+              "prompt": "Prove `x ∈ B` by feeding `hx` to the matching inclusion:",
+              "options": [
+                {
+                  "code": "exact hAC hx",
+                  "note": "Proves x ∈ C"
+                },
+                {
+                  "code": "exact hAB hx",
+                  "note": "hAB turns x ∈ A into x ∈ B"
+                },
+                {
+                  "code": "exact hx",
+                  "note": "hx : x ∈ A, not x ∈ B"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case right",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "x ∈ C"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case right",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "x ∈ C"
+              },
+              "prompt": "Same idea for the remaining goal `x ∈ C`:",
+              "options": [
+                {
+                  "code": "exact hAC hx",
+                  "note": "hAC turns x ∈ A into x ∈ C"
+                },
+                {
+                  "code": "exact hAB hx",
+                  "note": "Proves x ∈ B"
+                },
+                {
+                  "code": "exact hAC",
+                  "note": "Still needs the membership proof hx"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "A B C",
+                    "type": "Set α"
+                  },
+                  {
+                    "name": "hAB",
+                    "type": "A ⊆ B"
+                  },
+                  {
+                    "name": "hAC",
+                    "type": "A ⊆ C"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ∈ A"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Order the proof: if `A ⊆ B` then `A ∩ B = A`",
+          "hint": "`ext x` then `constructor` gives two implications. Left-to-right forgets `x ∈ B`; right-to-left must produce it from `h`.",
+          "explanation": "Forward, `hx.1` extracts `x ∈ A`. Backward, the pair `⟨hx, h hx⟩` supplies `x ∈ A` and then `x ∈ B`, obtained by applying the inclusion `h` to `hx`.",
+          "theoremSignature": "theorem lg_inter_eq_left {α : Type} (A B : Set α) (h : A ⊆ B) : A ∩ B = A := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "ext x",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact fun hx => hx.1",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact fun hx => ⟨hx, h hx⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact fun hx => ⟨h hx, hx⟩",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u7-l2-e14",
+          "kind": "assemble",
+          "prompt": "Mastery: prove `A ⊆ C` from `A ⊆ B` and `B ⊆ C` as a single function (term mode)",
+          "hint": "An inclusion like `hAB` is a function turning `hx : x ∈ A` into a proof of `x ∈ B`. Chain two of them.",
+          "explanation": "`hAB hx : x ∈ B`, and feeding that to `hBC` gives `x ∈ C` — transitivity of `⊆` is just function composition.",
+          "prefix": "theorem lg_subset_trans {α : Type} (A B C : Set α) (hAB : A ⊆ B) (hBC : B ⊆ C) : A ⊆ C :=",
+          "answerTokens": [
+            "fun",
+            "x",
+            "hx",
+            "=>",
+            "hBC",
+            "(hAB hx)"
+          ],
+          "distractors": [
+            "hAB",
+            "(hBC hx)",
+            "by",
+            "→"
+          ]
+        },
+        {
+          "id": "u7-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "Edge cases: match each membership statement with what it unfolds to",
+          "hint": "Nothing belongs to `∅`, everything belongs to `Set.univ`, and complement / difference introduce a negation.",
+          "explanation": "`simp` and `aesop` use exactly these facts (`Set.mem_empty_iff_false`, `Set.mem_univ`, `Set.mem_compl_iff`, `Set.mem_diff`) to turn set goals into pure logic.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "x ∈ (∅ : Set α)",
+              "right": "False"
+            },
+            {
+              "id": "p2",
+              "left": "x ∈ (Set.univ : Set α)",
+              "right": "True"
+            },
+            {
+              "id": "p3",
+              "left": "x ∈ Aᶜ",
+              "right": "x ∉ A"
+            },
+            {
+              "id": "p4",
+              "left": "x ∈ A \\ B",
+              "right": "x ∈ A ∧ x ∉ B"
+            }
+          ]
         }
       ]
     },
@@ -408,6 +1843,666 @@
             { "id": "p2", "left": "atTop", "right": "Filter representing n → ∞" },
             { "id": "p3", "left": "hu.add hv", "right": "Limit of sum equals sum of limits" },
             { "id": "p4", "left": "Metric.tendsto_atTop", "right": "Classical ε-N characterization" }
+          ]
+        },
+        {
+          "id": "u7-l3-e6",
+          "kind": "assemble",
+          "prompt": "Prove the difference law: `u n - v n` tends to `a - b`",
+          "hint": "Limit laws are methods on `Tendsto` proofs. Which one is named after subtraction, and in which order do the sequences appear?",
+          "explanation": "`hu.sub hv : Tendsto (fun n => u n - v n) atTop (𝓝 (a - b))`. Swapping to `hv.sub hu` would prove the limit of `v n - u n` instead.",
+          "prefix": "theorem lg_lim_sub (u v : ℕ → ℝ) (a b : ℝ) (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => u n - v n) atTop (𝓝 (a - b)) := by",
+          "answerTokens": [
+            "exact",
+            "hu.sub",
+            "hv"
+          ],
+          "distractors": [
+            "hu.add",
+            "hv.sub",
+            "hu",
+            "ring"
+          ]
+        },
+        {
+          "id": "u7-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove that `u n + 7` tends to `a + 7` by adding a constant to a convergent sequence",
+          "hint": "Mathlib has one-step laws for constants: `add_const` puts the constant on the right, `const_add` on the left.",
+          "explanation": "`hu.add_const 7 : Tendsto (fun k => u k + 7) atTop (𝓝 (a + 7))` is the goal up to the name of the bound variable, so `exact h` closes it.",
+          "theoremSignature": "theorem lg_lim_add_const (u : ℕ → ℝ) (a : ℝ) (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => u n + 7) atTop (𝓝 (a + 7)) := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "u",
+                    "type": "ℕ → ℝ"
+                  },
+                  {
+                    "name": "a",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hu",
+                    "type": "Tendsto u atTop (𝓝 a)"
+                  }
+                ],
+                "goal": "Tendsto (fun n => u n + 7) atTop (𝓝 (a + 7))"
+              },
+              "prompt": "Build the limit of `u n + 7` from `hu` (constant on the right):",
+              "options": [
+                {
+                  "code": "have h := hu.const_add 7",
+                  "note": "Limit of 7 + u k is 7 + a"
+                },
+                {
+                  "code": "have h := hu.mul_const 7",
+                  "note": "Limit of u k * 7 is a * 7"
+                },
+                {
+                  "code": "have h := hu.add_const 7",
+                  "note": "Limit of u k + 7 is a + 7"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "u",
+                    "type": "ℕ → ℝ"
+                  },
+                  {
+                    "name": "a",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hu",
+                    "type": "Tendsto u atTop (𝓝 a)"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tendsto (fun k => u k + 7) atTop (𝓝 (a + 7))",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Tendsto (fun n => u n + 7) atTop (𝓝 (a + 7))"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "u",
+                    "type": "ℕ → ℝ"
+                  },
+                  {
+                    "name": "a",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hu",
+                    "type": "Tendsto u atTop (𝓝 a)"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tendsto (fun k => u k + 7) atTop (𝓝 (a + 7))"
+                  }
+                ],
+                "goal": "Tendsto (fun n => u n + 7) atTop (𝓝 (a + 7))"
+              },
+              "prompt": "`h` and the goal differ only in the bound variable's name (`k` vs `n`). Finish:",
+              "options": [
+                {
+                  "code": "exact h",
+                  "note": "Same function, same limit"
+                },
+                {
+                  "code": "exact hu",
+                  "note": "hu is about u n, not u n + 7"
+                },
+                {
+                  "code": "rfl",
+                  "note": "The goal is a Tendsto statement, not an equation"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "u",
+                    "type": "ℕ → ℝ"
+                  },
+                  {
+                    "name": "a",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hu",
+                    "type": "Tendsto u atTop (𝓝 a)"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tendsto (fun k => u k + 7) atTop (𝓝 (a + 7))"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What new hypothesis does `have h := hu.const_mul 3` add?",
+          "hint": "`const_mul` puts the constant on the left of both the sequence and the limit — and `have` never changes the goal.",
+          "explanation": "`hu.const_mul 3 : Tendsto (fun k => 3 * u k) atTop (𝓝 (3 * a))`. Lean names the bound variable `k`, but it is the same function as `fun n => 3 * u n`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "u",
+                "type": "ℕ → ℝ"
+              },
+              {
+                "name": "a",
+                "type": "ℝ"
+              },
+              {
+                "name": "hu",
+                "type": "Tendsto u atTop (𝓝 a)"
+              }
+            ],
+            "goal": "Tendsto (fun n => 3 * u n) atTop (𝓝 (3 * a))"
+          },
+          "appliedTactic": "have h := hu.const_mul 3",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "a",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hu",
+                  "type": "Tendsto u atTop (𝓝 a)"
+                },
+                {
+                  "name": "h",
+                  "type": "Tendsto (fun k => u k * 3) atTop (𝓝 (a * 3))",
+                  "highlight": true
+                }
+              ],
+              "goal": "Tendsto (fun n => 3 * u n) atTop (𝓝 (3 * a))"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "a",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hu",
+                  "type": "Tendsto u atTop (𝓝 a)"
+                },
+                {
+                  "name": "h",
+                  "type": "Tendsto (fun k => 3 * u k) atTop (𝓝 (3 * a))",
+                  "highlight": true
+                }
+              ],
+              "goal": "Tendsto (fun n => 3 * u n) atTop (𝓝 (3 * a))"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "a",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hu",
+                  "type": "Tendsto u atTop (𝓝 a)"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u7-l3-e9",
+          "kind": "match_pairs",
+          "prompt": "Match each limit law with what it proves (given that `u n` tends to `a` and `v n` tends to `b`)",
+          "hint": "The method name mirrors the operation: `sub`, `mul`, `neg`; `const_mul c` multiplies by a constant on the left.",
+          "explanation": "Mathlib's algebraic limit laws are one-word methods on `Tendsto` proofs, so differences, products, negations and scalings of convergent sequences need no ε–N work.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "hu.sub hv",
+              "right": "u n - v n tends to a - b"
+            },
+            {
+              "id": "p2",
+              "left": "hu.mul hv",
+              "right": "u n * v n tends to a * b"
+            },
+            {
+              "id": "p3",
+              "left": "hu.const_mul c",
+              "right": "c * u n tends to c * a"
+            },
+            {
+              "id": "p4",
+              "left": "hu.neg",
+              "right": "-u n tends to -a"
+            }
+          ]
+        },
+        {
+          "id": "u7-l3-e10",
+          "kind": "fill_sorry",
+          "prompt": "Combine two laws: show that `3 * u n - v n` tends to `3 * a - b`",
+          "hint": "First scale `hu` by the constant `3` (constant on the left), then subtract `hv`.",
+          "explanation": "`hu.const_mul 3` proves that `3 * u n` tends to `3 * a`, and `.sub hv` subtracts the second limit. `mul_const` would produce `u n * 3`, which does not match the goal syntactically.",
+          "codeTemplate": "theorem lg_lim_combo (u v : ℕ → ℝ) (a b : ℝ) (hu : Tendsto u atTop (𝓝 a)) (hv : Tendsto v atTop (𝓝 b)) :\n    Tendsto (fun n => 3 * u n - v n) atTop (𝓝 (3 * a - b)) := by\n  have h3 := hu.___0___ 3\n  exact h3.___1___ hv",
+          "answers": [
+            "const_mul",
+            "sub"
+          ],
+          "choices": [
+            "const_mul",
+            "sub",
+            "mul_const",
+            "add",
+            "mul"
+          ]
+        },
+        {
+          "id": "u7-l3-e11",
+          "kind": "predict_goal",
+          "prompt": "Tricky: what is the ε–N goal after `rw [Metric.tendsto_atTop]`?",
+          "hint": "Convergence says: for every tolerance `ε` there is a threshold `N` (which may depend on `ε`) after which all terms are `ε`-close to `L`.",
+          "explanation": "The order of quantifiers matters: `∀ ε > 0, ∃ N, …` lets `N` depend on `ε`. The swapped version `∃ N, ∀ ε > 0, …` would force the sequence to be eventually equal to `L`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "u",
+                "type": "ℕ → ℝ"
+              },
+              {
+                "name": "L",
+                "type": "ℝ"
+              }
+            ],
+            "goal": "Tendsto u atTop (𝓝 L)"
+          },
+          "appliedTactic": "rw [Metric.tendsto_atTop]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "L",
+                  "type": "ℝ"
+                }
+              ],
+              "goal": "∃ N, ∀ ε > 0, ∀ n ≥ N, dist (u n) L < ε"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "L",
+                  "type": "ℝ"
+                }
+              ],
+              "goal": "∀ ε > 0, ∀ n, dist (u n) L < ε"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "u",
+                  "type": "ℕ → ℝ"
+                },
+                {
+                  "name": "L",
+                  "type": "ℝ"
+                }
+              ],
+              "goal": "∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u7-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Mastery: prove by hand (ε–N) that a constant sequence converges — no limit lemma allowed",
+          "subtitle": "The proof has already unfolded the limit with `rw [Metric.tendsto_atTop]` and introduced `ε` with `hε : ε > 0`.",
+          "hint": "You must produce a threshold `N` (any works!), take `n ≥ N`, and show `dist c c < ε`. Remember `dist_self : dist x x = 0`.",
+          "explanation": "Every term of a constant sequence is at distance `0` from the limit, so any `N` works: `rw [dist_self]` turns the goal into `0 < ε`, which is exactly `hε` (`ε > 0` is notation for `0 < ε`).",
+          "theoremSignature": "theorem lg_eps_const (c : ℝ) : Tendsto (fun _ : ℕ => c) atTop (𝓝 c) := by\n  rw [Metric.tendsto_atTop]\n  intro ε hε",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  }
+                ],
+                "goal": "∃ N, ∀ n ≥ N, dist c c < ε"
+              },
+              "prompt": "The goal asks for a threshold `N`. For a constant sequence any `N` works — supply one:",
+              "options": [
+                {
+                  "code": "intro N",
+                  "note": "∃ needs a witness, not an intro"
+                },
+                {
+                  "code": "use 0",
+                  "note": "Any N works; 0 is the simplest"
+                },
+                {
+                  "code": "exact hε",
+                  "note": "hε : ε > 0 is not the goal"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  }
+                ],
+                "goal": "∀ n ≥ 0, dist c c < ε"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  }
+                ],
+                "goal": "∀ n ≥ 0, dist c c < ε"
+              },
+              "prompt": "Now take an arbitrary index `n` beyond the threshold:",
+              "options": [
+                {
+                  "code": "intro n hn",
+                  "note": "n : ℕ and hn : n ≥ 0"
+                },
+                {
+                  "code": "use n",
+                  "note": "There is no n in scope yet"
+                },
+                {
+                  "code": "constructor",
+                  "note": "A ∀-statement has nothing to split"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  },
+                  {
+                    "name": "n",
+                    "type": "ℕ",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n ≥ 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "dist c c < ε"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  },
+                  {
+                    "name": "n",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n ≥ 0"
+                  }
+                ],
+                "goal": "dist c c < ε"
+              },
+              "prompt": "The distance from `c` to itself is `0`. Rewrite it:",
+              "options": [
+                {
+                  "code": "exact hε",
+                  "note": "Not yet: the goal still says dist c c"
+                },
+                {
+                  "code": "linarith",
+                  "note": "Treats dist c c as an unknown quantity"
+                },
+                {
+                  "code": "rw [dist_self]",
+                  "note": "dist x x = 0"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  },
+                  {
+                    "name": "n",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n ≥ 0"
+                  }
+                ],
+                "goal": "0 < ε"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case h",
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  },
+                  {
+                    "name": "n",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n ≥ 0"
+                  }
+                ],
+                "goal": "0 < ε"
+              },
+              "prompt": "The goal `0 < ε` is literally `hε : ε > 0`. Close it:",
+              "options": [
+                {
+                  "code": "exact hn",
+                  "note": "hn is about n, not ε"
+                },
+                {
+                  "code": "exact hε",
+                  "note": "ε > 0 unfolds to 0 < ε"
+                },
+                {
+                  "code": "rfl",
+                  "note": "< is not reflexive"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "c ε",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hε",
+                    "type": "ε > 0"
+                  },
+                  {
+                    "name": "n",
+                    "type": "ℕ"
+                  },
+                  {
+                    "name": "hn",
+                    "type": "n ≥ 0"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u7-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Edge case: order the proof that `u n + 2` tends to `2` when `u n` tends to `0`",
+          "hint": "`hu.add_const 2` proves a limit of `0 + 2`, which is not syntactically `2`. Clean it up before `exact`.",
+          "explanation": "`hu.add_const 2 : Tendsto (fun k => u k + 2) atTop (𝓝 (0 + 2))`; rewriting with `zero_add` turns `0 + 2` into `2`, and then `h` matches the goal exactly.",
+          "theoremSignature": "theorem lg_lim_shift (u : ℕ → ℝ) (hu : Tendsto u atTop (𝓝 0)) : Tendsto (fun n => u n + 2) atTop (𝓝 2) := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have h := hu.add_const 2",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [zero_add] at h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact h",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hu",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [add_zero] at h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u7-l3-e14",
+          "kind": "assemble",
+          "prompt": "Mastery: a sequence has at most one limit — conclude `a = b`",
+          "hint": "Mathlib's `tendsto_nhds_unique` takes the two convergence proofs, in the order matching `a = b`.",
+          "explanation": "`tendsto_nhds_unique ha hb : a = b` holds in any Hausdorff space. Passing `hb ha` instead would prove `b = a`, which `exact` does not accept for the goal `a = b`.",
+          "prefix": "theorem lg_lim_unique (u : ℕ → ℝ) (a b : ℝ) (ha : Tendsto u atTop (𝓝 a)) (hb : Tendsto u atTop (𝓝 b)) : a = b := by",
+          "answerTokens": [
+            "exact",
+            "tendsto_nhds_unique",
+            "ha",
+            "hb"
+          ],
+          "distractors": [
+            "tendsto_const_nhds",
+            "ha.add",
+            "rfl",
+            "ring"
+          ]
+        },
+        {
+          "id": "u7-l3-e15",
+          "kind": "fill_sorry",
+          "prompt": "Mastery: use a limit as a function of ε — get all late terms within distance `1` of `L`",
+          "hint": "Turn `hu` into its ε–N form, then feed it `ε = 1` together with a proof that `0 < 1`.",
+          "explanation": "After the rewrite, `hu : ∀ ε > 0, ∃ N, ∀ n ≥ N, dist (u n) L < ε` is a function: applying it to `1` and `one_pos : 0 < 1` returns exactly the goal.",
+          "codeTemplate": "theorem lg_eventually_close (u : ℕ → ℝ) (L : ℝ) (hu : Tendsto u atTop (𝓝 L)) :\n    ∃ N, ∀ n ≥ N, dist (u n) L < 1 := by\n  rw [___0___] at hu\n  exact hu 1 ___1___",
+          "answers": [
+            "Metric.tendsto_atTop",
+            "one_pos"
+          ],
+          "choices": [
+            "Metric.tendsto_atTop",
+            "one_pos",
+            "tendsto_const_nhds",
+            "hu",
+            "zero_add"
           ]
         }
       ]

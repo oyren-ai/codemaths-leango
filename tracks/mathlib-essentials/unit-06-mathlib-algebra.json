@@ -162,6 +162,575 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u6-l1-e6",
+          "kind": "predict_goal",
+          "prompt": "What does the Infoview show after `norm_num at h` tidies the hypothesis?",
+          "hint": "`at h` aims `norm_num` at the hypothesis instead of the goal: it drops `+ 0` and evaluates `2 + 3`.",
+          "explanation": "`norm_num at h` simplifies only `h`, turning `x + 0 = 2 + 3` into `x = 5`. The goal `⊢ x ^ 2 = 25` is untouched (next you would `rw [h]` and finish with `norm_num`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "x",
+                "type": "ℝ"
+              },
+              {
+                "name": "h",
+                "type": "x + 0 = 2 + 3"
+              }
+            ],
+            "goal": "x ^ 2 = 25"
+          },
+          "appliedTactic": "norm_num at h",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x + 0 = 2 + 3"
+                }
+              ],
+              "goal": "5 ^ 2 = 25"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x = 5",
+                  "highlight": true
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x = 5",
+                  "highlight": true
+                }
+              ],
+              "goal": "x ^ 2 = 25"
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u6-l1-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove an implication over ℤ: assume the equation, substitute it, then let `ring` expand",
+          "hint": "`ring` never reads hypotheses. Move the premise into the context, use it to rewrite the goal, and only then expand.",
+          "explanation": "After `intro h` and `rw [h]` the goal is the pure polynomial identity `(b + 3) ^ 2 = b ^ 2 + 6 * b + 9`, which `ring` proves in any commutative ring, including ℤ.",
+          "theoremSignature": "theorem lg_shift_square (a b : ℤ) : a = b + 3 → a ^ 2 = b ^ 2 + 6 * b + 9 := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℤ"
+                  }
+                ],
+                "goal": "a = b + 3 → a ^ 2 = b ^ 2 + 6 * b + 9"
+              },
+              "prompt": "The goal is an implication. Start by assuming its premise:",
+              "options": [
+                {
+                  "code": "rw [h]",
+                  "note": "There is no `h` yet: the premise is still part of the goal"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Assume the premise `a = b + 3`"
+                },
+                {
+                  "code": "rfl",
+                  "note": "An implication is not a definitional equality"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℤ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 3",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a ^ 2 = b ^ 2 + 6 * b + 9"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℤ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 3"
+                  }
+                ],
+                "goal": "a ^ 2 = b ^ 2 + 6 * b + 9"
+              },
+              "prompt": "`ring` cannot see `h`. Substitute `a` in the goal:",
+              "options": [
+                {
+                  "code": "exact h",
+                  "note": "`h` is `a = b + 3`, not the goal"
+                },
+                {
+                  "code": "rw [← h]",
+                  "note": "Searches the goal for `b + 3`, which is not there"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "Replace `a` with `b + 3`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℤ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 3"
+                  }
+                ],
+                "goal": "(b + 3) ^ 2 = b ^ 2 + 6 * b + 9"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "ℤ"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a = b + 3"
+                  }
+                ],
+                "goal": "(b + 3) ^ 2 = b ^ 2 + 6 * b + 9"
+              },
+              "prompt": "Both sides are now polynomials in `b`. Close the identity:",
+              "options": [
+                {
+                  "code": "ring",
+                  "note": "Expands the square and compares both sides"
+                },
+                {
+                  "code": "omega",
+                  "note": "Linear arithmetic only: it cannot expand a square"
+                },
+                {
+                  "code": "norm_num",
+                  "note": "Evaluates numerals, but does not expand `(b + 3) ^ 2`"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Pick the right solver for each goal: a concrete numeric inequality and a polynomial identity",
+          "hint": "`norm_num` computes with concrete numbers (including `<` and `>`); `ring` proves equations that hold for all values of the variables.",
+          "explanation": "`norm_num` evaluates `2 ^ 10 = 1024 > 1000` but cannot multiply out products of variables. `ring` proves the difference-of-cubes identity, but it only proves equalities, never `>`.",
+          "codeTemplate": "theorem lg_power_bound : (2 : ℝ) ^ 10 > 1000 := by\n  ___0___\n\ntheorem lg_cube_diff (a b : ℝ) : (a - b) * (a ^ 2 + a * b + b ^ 2) = a ^ 3 - b ^ 3 := by\n  ___1___",
+          "answers": [
+            "norm_num",
+            "ring"
+          ],
+          "choices": [
+            "norm_num",
+            "ring",
+            "rfl",
+            "omega",
+            "simp"
+          ]
+        },
+        {
+          "id": "u6-l1-e9",
+          "kind": "assemble",
+          "prompt": "A ball is at height `20 * t - 5 * t ^ 2` after `t` seconds. Assemble a one-line proof that at `t = 2` it is above `15`",
+          "hint": "Two tactics joined by `;`: first substitute the value of `t`, then let the numeric evaluator compare the numbers.",
+          "explanation": "`rw [ht]` turns the goal into `20 * 2 - 5 * 2 ^ 2 > 15`, and `norm_num` computes `20 > 15`. `ring` cannot finish here because the goal is an inequality, not an equation.",
+          "prefix": "theorem lg_height_check (t : ℝ) (ht : t = 2) : 20 * t - 5 * t ^ 2 > 15 := by",
+          "answerTokens": [
+            "rw [ht]",
+            ";",
+            "norm_num"
+          ],
+          "distractors": [
+            "ring",
+            "rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u6-l1-e10",
+          "kind": "order_lines",
+          "prompt": "A rectangle has length `l = 2 * w` and perimeter `p = 2 * (l + w)`. Order the proof that `p = 6 * w`",
+          "hint": "The goal only mentions `p`, so unfold `p` first; only then does `l` appear and can be replaced.",
+          "explanation": "`rw [hp]` gives `2 * (l + w) = 6 * w`, `rw [hl]` gives `2 * (2 * w + w) = 6 * w`, and `ring` finishes. Starting with `rw [hl]` fails because the goal contains no `l` yet.",
+          "theoremSignature": "theorem lg_perimeter (w l p : ℝ) (hl : l = 2 * w) (hp : p = 2 * (l + w)) : p = 6 * w := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [hp]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [hl]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "ring",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "omega",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u6-l1-e11",
+          "kind": "predict_goal",
+          "prompt": "Tricky: what is left of the goal after `rw [h]` here?",
+          "hint": "After rewriting, both sides are literally the same expression, and `rw` always tries `rfl` before handing the goal back.",
+          "explanation": "`rw [h]` replaces `x + 1` by `y`, giving `y ^ 2 = y ^ 2`, which `rw` closes automatically with `rfl`. No `ring` is needed (calling it afterwards would fail with \"no goals\").",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "x y",
+                "type": "ℝ"
+              },
+              {
+                "name": "h",
+                "type": "x + 1 = y"
+              }
+            ],
+            "goal": "(x + 1) ^ 2 = y ^ 2"
+          },
+          "appliedTactic": "rw [h]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x + 1 = y"
+                }
+              ],
+              "goal": "y ^ 2 = y ^ 2"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x + 1 = y"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "h",
+                  "type": "x + 1 = y"
+                }
+              ],
+              "goal": "(x + 1) ^ 2 = (x + 1) ^ 2"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u6-l1-e12",
+          "kind": "match_pairs",
+          "prompt": "Same symbols, different number systems: match each statement with its verdict",
+          "hint": "ℕ has no fractions and no negative numbers, so `/` rounds down and `-` stops at `0`. ℚ and ℤ compute exactly.",
+          "explanation": "`norm_num` proves the two ℕ statements and refutes the ℚ and ℤ ones. Always annotate numerals, e.g. `(7 : ℚ)`, so that Lean computes in the number system you mean.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "(7 : ℕ) / 2 = 3",
+              "right": "True: division in ℕ rounds down"
+            },
+            {
+              "id": "p2",
+              "left": "(7 : ℚ) / 2 = 3",
+              "right": "False: in ℚ the quotient is exactly 7/2"
+            },
+            {
+              "id": "p3",
+              "left": "(2 : ℕ) - 5 = 0",
+              "right": "True: subtraction in ℕ stops at 0"
+            },
+            {
+              "id": "p4",
+              "left": "(2 : ℤ) - 5 = 0",
+              "right": "False: in ℤ the difference is -3"
+            }
+          ]
+        },
+        {
+          "id": "u6-l1-e13",
+          "kind": "fill_sorry",
+          "prompt": "Same equation, two number systems: choose the tactic that closes each one",
+          "hint": "Over ℝ, subtraction can always be undone, so the identity is pure algebra. Over ℕ, `n - 3` is cut off at `0`, so the hypothesis `3 ≤ n` is essential.",
+          "explanation": "`ring` proves the ℝ version because ℝ is a commutative ring. In ℕ, `n - 3` is truncated subtraction, which is not a ring operation, so `ring` fails; `omega` understands ℕ subtraction and uses `h : 3 ≤ n`.",
+          "codeTemplate": "theorem lg_real_sub (x : ℝ) : (x - 3) * 2 + 6 = 2 * x := by\n  ___0___\n\ntheorem lg_nat_sub (n : ℕ) (h : 3 ≤ n) : (n - 3) * 2 + 6 = 2 * n := by\n  ___1___",
+          "answers": [
+            "ring",
+            "omega"
+          ],
+          "choices": [
+            "ring",
+            "omega",
+            "norm_num",
+            "rfl",
+            "positivity"
+          ]
+        },
+        {
+          "id": "u6-l1-e14",
+          "kind": "tactic_step",
+          "prompt": "Evaluate `y ^ 2 + y` when `y = x + 1` and `x = 2`, substituting in the right order",
+          "hint": "The goal mentions only `y`, and `hy` is the hypothesis that brings `x` in. Follow that chain, then evaluate the numbers.",
+          "explanation": "`rw [hy]` replaces `y` by `x + 1`, `rw [hx]` then replaces every `x` by `2`, and `norm_num` checks `(2 + 1) ^ 2 + (2 + 1) < 13`. `rw [hx]` cannot come first: the goal contains no `x` until `y` is unfolded.",
+          "theoremSignature": "theorem lg_subst_order (x y : ℝ) (hx : x = 2) (hy : y = x + 1) : y ^ 2 + y < 13 := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x = 2"
+                  },
+                  {
+                    "name": "hy",
+                    "type": "y = x + 1"
+                  }
+                ],
+                "goal": "y ^ 2 + y < 13"
+              },
+              "prompt": "The goal mentions only `y`. Which rewrite can fire first?",
+              "options": [
+                {
+                  "code": "rw [hx]",
+                  "note": "The goal contains no `x` yet, so there is nothing to rewrite"
+                },
+                {
+                  "code": "rw [hy]",
+                  "note": "Replace `y` with `x + 1`"
+                },
+                {
+                  "code": "norm_num",
+                  "note": "Nothing to compute yet: `y` is still a symbol"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x = 2"
+                  },
+                  {
+                    "name": "hy",
+                    "type": "y = x + 1"
+                  }
+                ],
+                "goal": "(x + 1) ^ 2 + (x + 1) < 13"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x = 2"
+                  },
+                  {
+                    "name": "hy",
+                    "type": "y = x + 1"
+                  }
+                ],
+                "goal": "(x + 1) ^ 2 + (x + 1) < 13"
+              },
+              "prompt": "Now only `x` is left. Replace it by its value:",
+              "options": [
+                {
+                  "code": "rw [hy]",
+                  "note": "No `y` is left in the goal"
+                },
+                {
+                  "code": "rfl",
+                  "note": "`<` is not proved by reflexivity"
+                },
+                {
+                  "code": "rw [hx]",
+                  "note": "Replace every `x` with `2`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x = 2"
+                  },
+                  {
+                    "name": "hy",
+                    "type": "y = x + 1"
+                  }
+                ],
+                "goal": "(2 + 1) ^ 2 + (2 + 1) < 13"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x = 2"
+                  },
+                  {
+                    "name": "hy",
+                    "type": "y = x + 1"
+                  }
+                ],
+                "goal": "(2 + 1) ^ 2 + (2 + 1) < 13"
+              },
+              "prompt": "The goal is now a comparison of concrete numbers. Finish it:",
+              "options": [
+                {
+                  "code": "ring",
+                  "note": "Normalizes to `12 < 13` but cannot decide an inequality"
+                },
+                {
+                  "code": "norm_num",
+                  "note": "Evaluates both sides and compares them"
+                },
+                {
+                  "code": "omega",
+                  "note": "Only for ℕ and ℤ: this goal lives in ℝ"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l1-e15",
+          "kind": "order_lines",
+          "prompt": "Order a two-part proof: a numeric fact about `x` and an identity that holds for every `y`",
+          "hint": "Split the `∧` first. The left goal needs `h` and number-crunching; the right goal is a polynomial identity.",
+          "explanation": "`constructor` creates the goals `x ^ 2 = 4` and `(y + 1) ^ 2 = y ^ 2 + 2 * y + 1`. The first bullet substitutes `x = 2` and lets `norm_num` check `2 ^ 2 = 4`; the second bullet is exactly a job for `ring`.",
+          "theoremSignature": "theorem lg_value_and_identity (x y : ℝ) (h : x = 2) : x ^ 2 = 4 ∧ (y + 1) ^ 2 = y ^ 2 + 2 * y + 1 := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· rw [h]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "norm_num",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "· ring",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· rfl",
+              "indent": 1
+            }
+          ]
         }
       ]
     },
@@ -253,6 +822,487 @@
             { "id": "p2", "left": "(h₁ : x ≤ y) (h₂ : y ≤ z) ⊢ x ≤ z", "right": "linarith" },
             { "id": "p3", "left": "(x + y)^2 = x^2 + 2*x*y + y^2", "right": "ring" },
             { "id": "p4", "left": "2 * x * y ≤ x ^ 2 + y ^ 2", "right": "nlinarith [sq_nonneg (x - y)]" }
+          ]
+        },
+        {
+          "id": "u6-l2-e6",
+          "kind": "tactic_step",
+          "prompt": "Show that `x ^ 3 + 2 * x` is positive for every positive real `x`",
+          "hint": "Name `x` and the assumption `0 < x` first. A sum of positive terms is then a sign check, not a linear-arithmetic fact.",
+          "explanation": "After `intro x hx`, `positivity` sees that `x ^ 3` and `2 * x` are positive because `hx : 0 < x`. `linarith` fails since `x ^ 3` is not linear, and even `nlinarith` would need a hint here.",
+          "theoremSignature": "theorem lg_pos_cubic : ∀ x : ℝ, 0 < x → 0 < x ^ 3 + 2 * x := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ (x : ℝ), 0 < x → 0 < x ^ 3 + 2 * x"
+              },
+              "prompt": "The solvers need a concrete `x` and its hypothesis in the context. First:",
+              "options": [
+                {
+                  "code": "positivity",
+                  "note": "Needs a goal shaped `0 < e`, not `∀ x, …`"
+                },
+                {
+                  "code": "linarith",
+                  "note": "Cannot look under `∀`: introduce `x` first"
+                },
+                {
+                  "code": "intro x hx",
+                  "note": "Fix `x` and assume `hx : 0 < x`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hx",
+                    "type": "0 < x",
+                    "highlight": true
+                  }
+                ],
+                "goal": "0 < x ^ 3 + 2 * x"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "0 < x"
+                  }
+                ],
+                "goal": "0 < x ^ 3 + 2 * x"
+              },
+              "prompt": "Every term is positive because `x` is. Which tactic checks signs structurally?",
+              "options": [
+                {
+                  "code": "linarith",
+                  "note": "`x ^ 3` is not a linear term"
+                },
+                {
+                  "code": "positivity",
+                  "note": "Sums and products of positive terms are positive"
+                },
+                {
+                  "code": "nlinarith",
+                  "note": "Without a hint it cannot certify `0 < x ^ 3`"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l2-e7",
+          "kind": "fill_sorry",
+          "prompt": "Choose the solver for each goal: a bound that follows from two hypotheses, and a sign that is obvious from the shape",
+          "hint": "`linarith` adds and subtracts hypotheses; `positivity` reads the shape of the expression (squares, products of non-negative factors).",
+          "explanation": "Subtracting `h1` from `h2` gives `price - cost ≥ 15`: a linear combination, found by `linarith`. `0 ≤ m ^ 2 * v ^ 2` uses no hypotheses at all: a product of squares is non-negative, which `positivity` certifies and `linarith` cannot.",
+          "codeTemplate": "theorem lg_profit (cost price : ℝ) (h1 : cost ≤ 40) (h2 : price ≥ 55) : price - cost ≥ 15 := by\n  ___0___\n\ntheorem lg_square_product (m v : ℝ) : 0 ≤ m ^ 2 * v ^ 2 := by\n  ___1___",
+          "answers": [
+            "linarith",
+            "positivity"
+          ],
+          "choices": [
+            "linarith",
+            "positivity",
+            "ring",
+            "omega",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u6-l2-e8",
+          "kind": "assemble",
+          "prompt": "Prove `6 * a - 9 ≤ a ^ 2` by handing `nlinarith` the right square",
+          "hint": "Move everything to one side: `a ^ 2 - 6 * a + 9` is a perfect square. Which one?",
+          "explanation": "`a ^ 2 - 6 * a + 9 = (a - 3) ^ 2 ≥ 0`. Given the hint `sq_nonneg (a - 3)`, `nlinarith` expands the square and the inequality becomes linear in the terms `a ^ 2` and `a`.",
+          "prefix": "theorem lg_complete_square (a : ℝ) : 6 * a - 9 ≤ a ^ 2 := by",
+          "answerTokens": [
+            "nlinarith",
+            "[sq_nonneg (a - 3)]"
+          ],
+          "distractors": [
+            "[sq_nonneg (a + 3)]",
+            "[sq_nonneg a]",
+            "positivity",
+            "ring"
+          ]
+        },
+        {
+          "id": "u6-l2-e9",
+          "kind": "order_lines",
+          "prompt": "Order the proof of two facts about a positive real `t`",
+          "hint": "Introduce `t` and its hypothesis, split the `∧`, then give each bullet the tactic that fits its goal.",
+          "explanation": "`0 < t ^ 2 + 1` is a sign check for `positivity` (no hypothesis needed), while `t / 2 < t` follows linearly from `ht : 0 < t`, so `linarith` proves it. Swapping the two tactics fails on both goals.",
+          "theoremSignature": "theorem lg_window : ∀ t : ℝ, 0 < t → 0 < t ^ 2 + 1 ∧ t / 2 < t := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro t ht",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· positivity",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· linarith",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· omega",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u6-l2-e10",
+          "kind": "match_pairs",
+          "prompt": "Match each tactic with what it needs in order to succeed",
+          "hint": "Ask of each tactic: does it read hypotheses, does it need a hint, or does it only look at the shape of the goal?",
+          "explanation": "`linarith` searches the context for linear facts, `nlinarith` also uses the extra facts you pass in brackets, `positivity` only inspects the shape of the goal, and `omega` is restricted to `ℕ` and `ℤ`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "linarith",
+              "right": "Linear hypotheses already in the context"
+            },
+            {
+              "id": "p2",
+              "left": "nlinarith [sq_nonneg (a - b)]",
+              "right": "Linear reasoning plus the supplied fact 0 ≤ (a - b) ^ 2"
+            },
+            {
+              "id": "p3",
+              "left": "positivity",
+              "right": "A goal shaped 0 ≤ e, 0 < e or e ≠ 0"
+            },
+            {
+              "id": "p4",
+              "left": "omega",
+              "right": "Linear arithmetic over ℕ and ℤ only"
+            }
+          ]
+        },
+        {
+          "id": "u6-l2-e11",
+          "kind": "predict_goal",
+          "prompt": "Analysis-style goal: what does `intro ε hε` produce from `∀ ε > 0, …`?",
+          "hint": "`∀ ε > 0, P ε` is shorthand for `∀ ε, ε > 0 → P ε`, so two things get introduced.",
+          "explanation": "`intro ε hε` names the real number `ε` and the hidden hypothesis `hε : ε > 0`, leaving `⊢ 0 < ε / 2`, which `positivity` (or `linarith`) closes using `hε`.",
+          "contextCode": "example : ∀ ε > (0 : ℝ), 0 < ε / 2 := by",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "∀ ε > 0, 0 < ε / 2"
+          },
+          "appliedTactic": "intro ε hε",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "ε",
+                  "type": "ℝ",
+                  "highlight": true
+                },
+                {
+                  "name": "hε",
+                  "type": "ε > 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 < ε / 2"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "ε",
+                  "type": "ℝ",
+                  "highlight": true
+                }
+              ],
+              "goal": "ε > 0 → 0 < ε / 2"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "ε",
+                  "type": "ℝ",
+                  "highlight": true
+                },
+                {
+                  "name": "hε",
+                  "type": "0 < ε / 2",
+                  "highlight": true
+                }
+              ],
+              "goal": "ε > 0"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u6-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Solve a 2×2 linear system: from `x + y = 5` and `x - y = 1`, deduce both unknowns",
+          "hint": "Split the `∧`, then let the linear-arithmetic solver combine `h1` and `h2` (add them for `x`, subtract them for `y`).",
+          "explanation": "`linarith` also proves equalities: adding `h1` and `h2` gives `2 * x = 6`, subtracting them gives `2 * y = 4`. It must be called on each goal separately because it cannot split `∧` itself.",
+          "theoremSignature": "theorem lg_solve_system (x y : ℝ) (h1 : x + y = 5) (h2 : x - y = 1) : x = 3 ∧ y = 2 := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 5"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 1"
+                  }
+                ],
+                "goal": "x = 3 ∧ y = 2"
+              },
+              "prompt": "The goal is a conjunction of two equations. First:",
+              "options": [
+                {
+                  "code": "linarith",
+                  "note": "Proves one comparison at a time, not an `∧`"
+                },
+                {
+                  "code": "constructor",
+                  "note": "Split the conjunction into two goals"
+                },
+                {
+                  "code": "rw [h1]",
+                  "note": "The goal contains no `x + y` to rewrite"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 5"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 1"
+                  }
+                ],
+                "goal": "x = 3"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case left (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 5"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 1"
+                  }
+                ],
+                "goal": "x = 3"
+              },
+              "prompt": "Prove `x = 3` from the two hypotheses:",
+              "options": [
+                {
+                  "code": "exact h1",
+                  "note": "`h1` says `x + y = 5`, not `x = 3`"
+                },
+                {
+                  "code": "linarith",
+                  "note": "Adds `h1` and `h2`: `2 * x = 6`"
+                },
+                {
+                  "code": "ring",
+                  "note": "Ignores `h1` and `h2`, so it cannot know `x = 3`"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 5"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 1"
+                  }
+                ],
+                "goal": "y = 2"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case right (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 5"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 1"
+                  }
+                ],
+                "goal": "y = 2"
+              },
+              "prompt": "Now the second unknown, `y = 2`:",
+              "options": [
+                {
+                  "code": "omega",
+                  "note": "Only for ℕ and ℤ: these are real numbers"
+                },
+                {
+                  "code": "norm_num",
+                  "note": "Uses no hypotheses, so `y = 2` stays open"
+                },
+                {
+                  "code": "linarith",
+                  "note": "Subtracts `h2` from `h1`: `2 * y = 4`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l2-e13",
+          "kind": "fill_sorry",
+          "prompt": "Edge case: which hypothesis makes the strict inequality `0 < x ^ 2` provable by `positivity`?",
+          "hint": "`x ^ 2` is always `≥ 0`. It is `> 0` exactly when one particular value of `x` is excluded.",
+          "explanation": "A square is zero only at `x = 0`, so `0 < x ^ 2` needs `x ≠ 0`, and `positivity` finds that hypothesis in the context. `0 ≤ x` and `x ≤ 0` still allow `x = 0`, and `0 ≤ x ^ 2` adds no information.",
+          "codeTemplate": "theorem lg_sq_pos (x : ℝ) (hx : ___0___) : 0 < x ^ 2 := by\n  positivity",
+          "answers": [
+            "x ≠ 0"
+          ],
+          "choices": [
+            "x ≠ 0",
+            "0 ≤ x",
+            "x ≤ 0",
+            "0 ≤ x ^ 2",
+            "x = 0"
+          ]
+        },
+        {
+          "id": "u6-l2-e14",
+          "kind": "assemble",
+          "prompt": "Do by hand what `nlinarith` does automatically: supply the square fact that lets `linarith` finish",
+          "hint": "`a * b ≤ (a ^ 2 + b ^ 2) / 2` is a rearrangement of `0 ≤ a ^ 2 - 2 * a * b + b ^ 2`. Which square expands to that?",
+          "explanation": "`sq_nonneg (a - b)` proves `0 ≤ (a - b) ^ 2`. Once that fact is named `h`, the goal is a linear combination of `h` in the terms `a ^ 2`, `a * b` and `b ^ 2`, so `linarith [h]` closes it.",
+          "editorTemplate": "theorem lg_amgm_by_hand (a b : ℝ) : a * b ≤ (a ^ 2 + b ^ 2) / 2 := by\n  {{answer}}\n  linarith [h]",
+          "answerTokens": [
+            "have h : 0 ≤ (a - b) ^ 2",
+            ":=",
+            "sq_nonneg (a - b)"
+          ],
+          "distractors": [
+            "have h : 0 ≤ (a + b) ^ 2",
+            "sq_nonneg (a + b)",
+            "by linarith"
+          ]
+        },
+        {
+          "id": "u6-l2-e15",
+          "kind": "order_lines",
+          "prompt": "Multiply two hypotheses by hand to prove `1 < a * b` from `1 < a` and `1 < b`",
+          "hint": "First record that `a - 1` and `b - 1` are positive, multiply those two facts with `mul_pos`, then let `linarith` finish.",
+          "explanation": "`h3 : 0 < (a - 1) * (b - 1)` expands to `a * b > a + b - 1`, and `a + b - 1 > 1` by `ha` and `hb`. `linarith` alone fails because it never multiplies hypotheses: that is exactly the extra step `nlinarith` automates.",
+          "theoremSignature": "theorem lg_product_gt_one (a b : ℝ) (ha : 1 < a) (hb : 1 < b) : 1 < a * b := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have h1 : 0 < a - 1 := by linarith",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have h2 : 0 < b - 1 := by linarith",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "have h3 : 0 < (a - 1) * (b - 1) := mul_pos h1 h2",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "linarith",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "have h2 : 0 < b - 1 := by linarith",
+              "have h1 : 0 < a - 1 := by linarith",
+              "have h3 : 0 < (a - 1) * (b - 1) := mul_pos h1 h2",
+              "linarith"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "positivity",
+              "indent": 1
+            }
           ]
         }
       ]
@@ -382,6 +1432,555 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u6-l3-e6",
+          "kind": "predict_goal",
+          "prompt": "What does the goal look like after `rw [h]`, just before `field_simp` cancels?",
+          "hint": "`rw [h]` only substitutes `a`. It does not simplify the fraction.",
+          "explanation": "The goal becomes `3 * b / b = 3`. Rewriting never cancels: cancelling `b` needs the fact `hb : b ≠ 0`, which is exactly what `field_simp` uses in the next step.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "ℝ"
+              },
+              {
+                "name": "hb",
+                "type": "b ≠ 0"
+              },
+              {
+                "name": "h",
+                "type": "a = 3 * b"
+              }
+            ],
+            "goal": "a / b = 3"
+          },
+          "appliedTactic": "rw [h]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "h",
+                  "type": "a = 3 * b"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "h",
+                  "type": "a = 3 * b"
+                }
+              ],
+              "goal": "3 * b / b = 3"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "h",
+                  "type": "a = 3 * b"
+                }
+              ],
+              "goal": "3 = 3"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u6-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Cancel a common factor, but only once its nonzero-ness is a hypothesis",
+          "hint": "Introduce `x` together with the assumption `x ≠ 0`; cancelling `x` is then a one-tactic job.",
+          "explanation": "`field_simp` may only cancel `x` when it can find a proof of `x ≠ 0`. After `intro x hx` that proof is in the context, and `2 * x / x = 2` closes immediately.",
+          "theoremSignature": "theorem lg_double_over_self : ∀ x : ℝ, x ≠ 0 → 2 * x / x = 2 := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ (x : ℝ), x ≠ 0 → 2 * x / x = 2"
+              },
+              "prompt": "The assumption `x ≠ 0` is still part of the goal. Move it into the context:",
+              "options": [
+                {
+                  "code": "field_simp",
+                  "note": "Cannot cancel `x` yet: `x ≠ 0` is not a hypothesis"
+                },
+                {
+                  "code": "intro x hx",
+                  "note": "Fix `x` and assume `hx : x ≠ 0`"
+                },
+                {
+                  "code": "rfl",
+                  "note": "The goal is a `∀` statement, not a definitional equality"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ≠ 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "2 * x / x = 2"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hx",
+                    "type": "x ≠ 0"
+                  }
+                ],
+                "goal": "2 * x / x = 2"
+              },
+              "prompt": "Now cancel the factor `x`:",
+              "options": [
+                {
+                  "code": "ring",
+                  "note": "Never uses `hx : x ≠ 0`, so it cannot cancel `x`"
+                },
+                {
+                  "code": "linarith",
+                  "note": "`x / x` is not a linear term"
+                },
+                {
+                  "code": "field_simp",
+                  "note": "Cancels `x` using `hx`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l3-e8",
+          "kind": "fill_sorry",
+          "prompt": "Justify each step of the `calc` chain",
+          "hint": "Step 1 replaces `a` using `h`; step 2 is pure algebra.",
+          "explanation": "`rw [h]` turns the first step into `(2 * b) ^ 2 = (2 * b) ^ 2`, closed by `rfl`; `ring` then expands `(2 * b) ^ 2 = 4 * b ^ 2`. Each `calc` line needs exactly the justification for its own small step.",
+          "codeTemplate": "theorem lg_calc_square (a b : ℝ) (h : a = 2 * b) : a ^ 2 = 4 * b ^ 2 := by\n  calc a ^ 2 = (2 * b) ^ 2 := by ___0___\n    _ = 4 * b ^ 2 := by ___1___",
+          "answers": [
+            "rw [h]",
+            "ring"
+          ],
+          "choices": [
+            "rw [h]",
+            "ring",
+            "rfl",
+            "omega",
+            "positivity"
+          ]
+        },
+        {
+          "id": "u6-l3-e9",
+          "kind": "assemble",
+          "prompt": "Finish the `calc` chain: add the last step, which evaluates `2 * 3 + 1`",
+          "hint": "A continuation line starts with `_`, which stands for the previous right-hand side.",
+          "explanation": "`_ = 7 := by norm_num` reads \"… and that equals 7, by computation\". The chain `2 * x + 1 = 2 * 3 + 1 = 7` now proves exactly the stated goal.",
+          "editorTemplate": "theorem lg_calc_eval (x : ℝ) (h : x = 3) : 2 * x + 1 = 7 := by\n  calc 2 * x + 1 = 2 * 3 + 1 := by rw [h]\n    {{answer}}",
+          "answerTokens": [
+            "_",
+            "=",
+            "7",
+            ":=",
+            "by norm_num"
+          ],
+          "distractors": [
+            "x",
+            "by rw [h]",
+            "calc"
+          ]
+        },
+        {
+          "id": "u6-l3-e10",
+          "kind": "order_lines",
+          "prompt": "Order the `calc` chain that evaluates `x ^ 2` when `x = y + 1` and `y = 2`",
+          "hint": "Each `_` continues from the previous right-hand side: first replace `x`, then `y`, then compute.",
+          "explanation": "The chain reads `x ^ 2 = (y + 1) ^ 2 = (2 + 1) ^ 2 = 9`. Every line proves one small equality, and Lean glues them together by transitivity.",
+          "theoremSignature": "theorem lg_calc_subst (x y : ℝ) (h1 : x = y + 1) (h2 : y = 2) : x ^ 2 = 9 := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "calc x ^ 2 = (y + 1) ^ 2 := by rw [h1]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "_ = (2 + 1) ^ 2 := by rw [h2]",
+              "indent": 2
+            },
+            {
+              "id": "l3",
+              "code": "_ = 9 := by norm_num",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "_ = 9 := by rw [h2]",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u6-l3-e11",
+          "kind": "predict_goal",
+          "prompt": "Common denominators by hand: what does `rw [div_add_div _ _ hb hd]` produce?",
+          "hint": "`div_add_div` states `a / b + c / d = (a * d + b * c) / (b * d)` and asks for proofs that `b` and `d` are nonzero.",
+          "explanation": "The two fractions are combined over the common denominator `b * d`. The arguments `hb` and `hd` are the side conditions of the rule; `field_simp` looks for such nonzero facts by itself, which is why they must be in the context.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b c d",
+                "type": "ℝ"
+              },
+              {
+                "name": "hb",
+                "type": "b ≠ 0"
+              },
+              {
+                "name": "hd",
+                "type": "d ≠ 0"
+              }
+            ],
+            "goal": "a / b + c / d = 1"
+          },
+          "appliedTactic": "rw [div_add_div _ _ hb hd]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "hd",
+                  "type": "d ≠ 0"
+                }
+              ],
+              "goal": "(a + c) / (b + d) = 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "hd",
+                  "type": "d ≠ 0"
+                }
+              ],
+              "goal": "(a * d + b * c) / (b * d) = 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "ℝ"
+                },
+                {
+                  "name": "hb",
+                  "type": "b ≠ 0"
+                },
+                {
+                  "name": "hd",
+                  "type": "d ≠ 0"
+                }
+              ],
+              "goal": "a * d + b * c = b * d"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u6-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Use a ratio hypothesis: clear its denominator, substitute, and finish with algebra",
+          "hint": "Work on the hypothesis first: once `h` no longer contains a division, it is an equation you can substitute into the goal.",
+          "explanation": "Because `hq : q ≠ 0`, `field_simp at h` may multiply `p / q = 1` through by `q`, giving `h : p = q`. Substituting makes the goal `2 * q = q + q`, which is a ring identity.",
+          "theoremSignature": "theorem lg_from_ratio (p q : ℝ) (hq : q ≠ 0) (h : p / q = 1) : 2 * p = p + q := by",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "p q",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "q ≠ 0"
+                  },
+                  {
+                    "name": "h",
+                    "type": "p / q = 1"
+                  }
+                ],
+                "goal": "2 * p = p + q"
+              },
+              "prompt": "The hypothesis `h` hides `p` inside a fraction. Clear the denominator in `h`:",
+              "options": [
+                {
+                  "code": "field_simp at h",
+                  "note": "Multiplies `h` through by `q`, using `hq`"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "The left side of `h`, `p / q`, does not occur in the goal"
+                },
+                {
+                  "code": "exact h",
+                  "note": "`h` is `p / q = 1`, not the goal"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "p q",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "q ≠ 0"
+                  },
+                  {
+                    "name": "h",
+                    "type": "p = q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "2 * p = p + q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "p q",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "q ≠ 0"
+                  },
+                  {
+                    "name": "h",
+                    "type": "p = q"
+                  }
+                ],
+                "goal": "2 * p = p + q"
+              },
+              "prompt": "Now `h` is an equation for `p`. Substitute it into the goal:",
+              "options": [
+                {
+                  "code": "exact h",
+                  "note": "`h` is `p = q`, not the goal"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "Replace every `p` with `q`"
+                },
+                {
+                  "code": "rfl",
+                  "note": "The two sides are not syntactically equal"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "p q",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "q ≠ 0"
+                  },
+                  {
+                    "name": "h",
+                    "type": "p = q"
+                  }
+                ],
+                "goal": "2 * q = q + q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "p q",
+                    "type": "ℝ"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "q ≠ 0"
+                  },
+                  {
+                    "name": "h",
+                    "type": "p = q"
+                  }
+                ],
+                "goal": "2 * q = q + q"
+              },
+              "prompt": "A pure algebraic identity in `q` is left. Close it:",
+              "options": [
+                {
+                  "code": "omega",
+                  "note": "Only for ℕ and ℤ: this goal lives in ℝ"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Real-number arithmetic is not checked by `rfl`"
+                },
+                {
+                  "code": "ring",
+                  "note": "Proves the identity `2 * q = q + q`"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u6-l3-e13",
+          "kind": "fill_sorry",
+          "prompt": "A `calc` chain may mix `=` and `<`: justify all three steps",
+          "hint": "Step 1 is an identity in `x`, step 2 substitutes `h`, step 3 compares two concrete numbers.",
+          "explanation": "`ring` proves the algebraic identity, `rw [h]` substitutes `x = 2`, and `norm_num` checks `2 * 2 + 1 < 6`. Lean chains `=`, `=`, `<` into the final `<`.",
+          "codeTemplate": "theorem lg_calc_bound (x : ℝ) (h : x = 2) : (x + 1) ^ 2 - x ^ 2 < 6 := by\n  calc (x + 1) ^ 2 - x ^ 2 = 2 * x + 1 := by ___0___\n    _ = 2 * 2 + 1 := by ___1___\n    _ < 6 := by ___2___",
+          "answers": [
+            "ring",
+            "rw [h]",
+            "norm_num"
+          ],
+          "choices": [
+            "ring",
+            "rw [h]",
+            "norm_num",
+            "rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u6-l3-e14",
+          "kind": "order_lines",
+          "prompt": "Order a `calc` chain that mixes `≤` and `=` to prove `a ≤ 2 * b`",
+          "hint": "Start from `a ≤ b` (that is `h1`), enlarge `b` to `b + b` using `0 ≤ b`, then rewrite `b + b` as `2 * b`.",
+          "explanation": "The chain `a ≤ b ≤ b + b = 2 * b` combines to `a ≤ 2 * b`. The middle step needs `h2 : 0 ≤ b` (hence `linarith`), and it must be `≤`: a strict `<` would require `0 < b`.",
+          "theoremSignature": "theorem lg_calc_ineq (a b : ℝ) (h1 : a ≤ b) (h2 : 0 ≤ b) : a ≤ 2 * b := by",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "calc a ≤ b := h1",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "_ ≤ b + b := by linarith",
+              "indent": 2
+            },
+            {
+              "id": "l3",
+              "code": "_ = 2 * b := by ring",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "_ < b + b := by linarith",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u6-l3-e15",
+          "kind": "match_pairs",
+          "prompt": "Match each fraction fact with the side condition needed to prove it",
+          "hint": "Look at what each fact divides by: every variable in a denominator must be known to be nonzero.",
+          "explanation": "`field_simp` cancels or clears a denominator only when it can prove that it is nonzero: from hypotheses such as `hx : x ≠ 0`, or automatically for numerals like `2`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "x / x = 1",
+              "right": "x ≠ 0"
+            },
+            {
+              "id": "p2",
+              "left": "a / b * b = a",
+              "right": "b ≠ 0"
+            },
+            {
+              "id": "p3",
+              "left": "1 / a + 1 / b = (a + b) / (a * b)",
+              "right": "a ≠ 0 and b ≠ 0"
+            },
+            {
+              "id": "p4",
+              "left": "x / 2 * 2 = x",
+              "right": "Nothing: 2 ≠ 0 is checked automatically"
+            }
+          ]
         }
       ]
     }

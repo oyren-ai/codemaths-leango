@@ -165,6 +165,223 @@
             "String",
             "Int"
           ]
+        },
+        {
+          "id": "u1-l1-e6",
+          "kind": "match_pairs",
+          "prompt": "Match integers, compiler queries, and propositions",
+          "subtitle": "Lean provides `#check` for types, `#eval` for values, and `Int` when you need negatives.",
+          "hint": "`-3` requires `Int` (ℤ), `#check` prints a type, and `#eval` computes an expression.",
+          "explanation": "`Int` extends `Nat` with negative integers, `#check` queries a term's type, `#eval` runs it to print its value, and `2 + 2 = 4` is a `Prop`.",
+          "pairs": [
+            { "id": "p1", "left": "-3 : Int", "right": "Negative integer (ℤ)" },
+            { "id": "p2", "left": "#check 42", "right": "Inspect the type of an expression" },
+            { "id": "p3", "left": "#eval 2 + 3", "right": "Compute and print the value" },
+            { "id": "p4", "left": "2 + 2 = 4", "right": "Mathematical claim (`Prop`)" }
+          ]
+        },
+        {
+          "id": "u1-l1-e7",
+          "kind": "assemble",
+          "prompt": "Define an integer `temp` equal to `-5`",
+          "subtitle": "Natural numbers (`Nat`) start at `0`, so negative values belong to `Int`.",
+          "hint": "Assemble `def temp : Int := -5`.",
+          "explanation": "`def temp : Int := -5` gives `temp` type `Int` (ℤ). Using `Nat` here would fail because `-5` is negative.",
+          "answerTokens": [
+            "def",
+            "temp",
+            ":",
+            "Int",
+            ":=",
+            "-5"
+          ],
+          "distractors": [
+            "Nat",
+            "Bool",
+            "=",
+            "theorem"
+          ]
+        },
+        {
+          "id": "u1-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Annotate a `String` constant and a `Nat` function return type",
+          "subtitle": "Text in double quotes has type `String`, and `3 * n` for `n : Nat` has type `Nat`.",
+          "hint": "Use `String` for `\"Hello\"` and `Nat` for `3 * n`.",
+          "explanation": "Multiplying a `Nat` by `3` stays in `Nat`, while quoted text like `\"Hello\"` always belongs to `String`.",
+          "codeTemplate": "def greeting : ___0___ := \"Hello\"\ndef triple (n : Nat) : ___1___ := 3 * n",
+          "answers": [
+            "String",
+            "Nat"
+          ],
+          "choices": [
+            "String",
+            "Nat",
+            "Bool",
+            "Prop",
+            "Type"
+          ]
+        },
+        {
+          "id": "u1-l1-e9",
+          "kind": "predict_goal",
+          "prompt": "What does the Infoview show after `rfl` checks `(!false) = true`?",
+          "subtitle": "In `Bool`, `!` is Boolean negation: `!false` computes directly to `true`.",
+          "hint": "Both sides reduce to `true`, so `rfl` solves the goal completely.",
+          "explanation": "`!false` evaluates to `true`, matching the right-hand side by definition, so `rfl` leaves `No goals`.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "(!false) = true"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "false = true"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [],
+              "goal": "Bool = Bool"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u1-l1-e10",
+          "kind": "tactic_step",
+          "prompt": "Prove a `String` concatenation equality in tactic mode",
+          "subtitle": "`++` joins two strings; Lean can compute `\"Lean\" ++ \"Go\"` directly.",
+          "theoremSignature": "theorem concat_name : \"Lean\" ++ \"Go\" = \"LeanGo\" := by",
+          "hint": "Both sides evaluate to `\"LeanGo\"`, so reflexivity closes the goal.",
+          "explanation": "`rfl` works on any type — not just numbers! Because `\"Lean\" ++ \"Go\"` reduces to `\"LeanGo\"`, `rfl` closes the equality immediately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "\"Lean\" ++ \"Go\" = \"LeanGo\""
+              },
+              "prompt": "Close this `String` equality:",
+              "options": [
+                { "code": "intro h", "note": "Goal is not an implication" },
+                { "code": "exact \"LeanGo\"", "note": "A String value is not a proof of equality" },
+                { "code": "rfl", "note": "Both sides compute to \"LeanGo\"" }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l1-e11",
+          "kind": "predict_goal",
+          "prompt": "Edge case: what happens when `rfl` checks `(2 : Nat) - 5 = 0`?",
+          "subtitle": "Remember the Unit 1 warning: `Nat` has no negative numbers, so subtraction truncates at `0`!",
+          "hint": "On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.",
+          "explanation": "Natural-number subtraction in Lean saturates at `0` (`2 - 5 = 0`), so both sides reduce to `0` and `rfl` closes the goal (`No goals`).",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "(2 : Nat) - 5 = 0"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [],
+              "goal": "-3 = 0"
+            },
+            {
+              "hypotheses": [],
+              "goal": "0 = 3"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u1-l1-e12",
+          "kind": "fill_sorry",
+          "prompt": "Contrast `Nat` truncated subtraction with `Int` signed subtraction",
+          "subtitle": "The exact same expression `2 - 5` evaluates to `0` in `Nat` and `-3` in `Int`!",
+          "hint": "Use `Nat` when `2 - 5 = 0`, and `Int` when `2 - 5 = -3`.",
+          "explanation": "Type annotations matter in Lean 4: `(2 : Nat) - 5` truncates to `0`, whereas `(2 : Int) - 5` computes signed integer subtraction `-3`.",
+          "codeTemplate": "theorem nat_trunc : (2 : ___0___) - 5 = 0 := by rfl\ntheorem int_sub : (2 : ___1___) - 5 = -3 := by rfl",
+          "answers": [
+            "Nat",
+            "Int"
+          ],
+          "choices": [
+            "Nat",
+            "Int",
+            "Bool",
+            "String",
+            "Prop"
+          ]
+        },
+        {
+          "id": "u1-l1-e13",
+          "kind": "assemble",
+          "prompt": "Define a 2-argument `Nat` function `addPair` returning `a + b`",
+          "subtitle": "Group `(a b : Nat)` before the return type `: Nat` and body `:= a + b`.",
+          "hint": "Start with `def addPair`, add `(a b : Nat)`, then `: Nat := a + b`.",
+          "explanation": "`def addPair (a b : Nat) : Nat := a + b` declares a function of type `Nat → Nat → Nat` using grouped parameter syntax.",
+          "answerTokens": [
+            "def",
+            "addPair",
+            "(a b : Nat)",
+            ":",
+            "Nat",
+            ":=",
+            "a + b"
+          ],
+          "distractors": [
+            "theorem",
+            "Bool",
+            "Prop",
+            "="
+          ]
+        },
+        {
+          "id": "u1-l1-e14",
+          "kind": "match_pairs",
+          "prompt": "Review subtle Lean 4 data-type edge cases",
+          "subtitle": "Keep `Nat` truncation, `Int` signs, `Bool` operators, and `def` vs `theorem` straight.",
+          "hint": "`&&` is Boolean AND on `Bool`, and `def` builds data/functions whereas `theorem` proves a `Prop`.",
+          "explanation": "Knowing how `Nat`, `Int`, and `Bool` evaluate — and when to write `def` vs `theorem` — prevents surprises in later arithmetic proofs.",
+          "pairs": [
+            { "id": "p1", "left": "2 - 5 (in `Nat`)", "right": "0 (truncated subtraction)" },
+            { "id": "p2", "left": "(2 : Int) - 5", "right": "-3 (signed integer)" },
+            { "id": "p3", "left": "true && false", "right": "false : Bool" },
+            { "id": "p4", "left": "`def` vs `theorem`", "right": "Data/functions vs proved propositions" }
+          ]
+        },
+        {
+          "id": "u1-l1-e15",
+          "kind": "order_lines",
+          "prompt": "Use definitional `Nat` truncation inside an implication proof",
+          "subtitle": "Because `2 - 5` reduces to `0` in `Nat`, `h : n = 2 - 5` already matches `⊢ n = 0`!",
+          "theoremSignature": "theorem nat_sub_imp (n : Nat) : n = 2 - 5 → n = 0 := by",
+          "hint": "Assume `h : n = 2 - 5` with `intro h`, then close `⊢ n = 0` directly with `exact h`.",
+          "explanation": "Lean compares types up to definitional computation: `n = 2 - 5` reduces to `n = 0`, so `exact h` closes the goal immediately without rewriting.",
+          "correctLines": [
+            { "id": "l1", "code": "intro h", "indent": 1 },
+            { "id": "l2", "code": "exact h", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "rfl", "indent": 1 },
+            { "id": "d2", "code": "exact n", "indent": 1 }
+          ]
         }
       ]
     },
@@ -292,6 +509,255 @@
             "→",
             "by",
             "exact"
+          ]
+        },
+        {
+          "id": "u1-l2-e6",
+          "kind": "assemble",
+          "prompt": "Write the squaring map `n ↦ n * n` on `Nat`",
+          "subtitle": "Use a `fun` expression with fat arrow `=>`.",
+          "prefix": "def square : Nat → Nat :=",
+          "hint": "Start with `fun`, name the input `n`, write `=>`, and return `n * n`.",
+          "explanation": "`fun n => n * n` maps any natural number `n` to its square `n * n`.",
+          "answerTokens": [
+            "fun",
+            "n",
+            "=>",
+            "n * n"
+          ],
+          "distractors": [
+            "→",
+            "n + n",
+            "by",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u1-l2-e7",
+          "kind": "fill_sorry",
+          "prompt": "Separate type arrow `→` from lambda arrow `=>` in a 2-input map",
+          "subtitle": "Notice how curried types chain `→` while multi-input lambdas write `fun a b => ...`.",
+          "hint": "Put `→` between the first two `Nat`s, and `=>` after `fun a b`.",
+          "explanation": "A 2-input function on `Nat` has type `Nat → Nat → Nat` (using `→`) and formula `fun a b => a + 2 * b` (using `=>`).",
+          "codeTemplate": "def addMul : Nat ___0___ Nat → Nat :=\n  fun a b ___1___ a + 2 * b",
+          "answers": [
+            "→",
+            "=>"
+          ],
+          "choices": [
+            "→",
+            "=>",
+            ":",
+            ":=",
+            "fun"
+          ]
+        },
+        {
+          "id": "u1-l2-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `rfl` leave after evaluating `(fun x : Nat => x * 3) 4 = 12`?",
+          "subtitle": "Applying a `fun` expression substitutes `4` for `x` and computes `4 * 3` automatically.",
+          "hint": "`(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.",
+          "explanation": "Lean reduces function application (beta-reduction) and arithmetic automatically, so both sides become `12` and `rfl` leaves `No goals`.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "(fun x : Nat => x * 3) 4 = 12"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "4 * 3 = 12"
+            },
+            {
+              "hypotheses": [],
+              "goal": "x * 3 = 12"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u1-l2-e9",
+          "kind": "tactic_step",
+          "prompt": "Verify a higher-order function that applies `n ↦ n + 1` twice to `3`",
+          "subtitle": "Functions can take other functions as inputs and still compute by definition!",
+          "theoremSignature": "theorem twice_add_one : (fun f : Nat → Nat => fun x => f (f x)) (fun n => n + 1) 3 = 5 := by",
+          "hint": "Applying `(n ↦ n + 1)` twice to `3` computes `(3 + 1) + 1 = 5`, so `rfl` closes it.",
+          "explanation": "Higher-order beta-reduction works automatically in Lean 4: substituting `f := fun n => n + 1` and `x := 3` yields `(3 + 1) + 1 = 5`, closed by `rfl`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "(fun f x => f (f x)) (fun n => n + 1) 3 = 5"
+              },
+              "prompt": "Close this higher-order computation equality:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Both sides reduce to 5"
+                },
+                {
+                  "code": "intro f",
+                  "note": "Goal is an equality, not an arrow →"
+                },
+                {
+                  "code": "exact 5",
+                  "note": "5 is a Nat, not a proof of equality"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l2-e10",
+          "kind": "match_pairs",
+          "prompt": "Match classic function combinators with their `fun` formulas",
+          "subtitle": "These four small lambdas appear everywhere in functional math and type theory.",
+          "hint": "The K combinator returns its first input (`fun a b => a`); applying `f` twice is `f (f x)`.",
+          "explanation": "Identity (`fun x => x`), K (`fun a b => a`), second projection (`fun a b => b`), and iteration (`fun f x => f (f x)`) are foundational building blocks.",
+          "pairs": [
+            { "id": "p1", "left": "Identity map (x ↦ x)", "right": "fun x => x" },
+            { "id": "p2", "left": "Constant / K combinator", "right": "fun a b => a" },
+            { "id": "p3", "left": "Second projection", "right": "fun a b => b" },
+            { "id": "p4", "left": "Apply f twice", "right": "fun f x => f (f x)" }
+          ]
+        },
+        {
+          "id": "u1-l2-e11",
+          "kind": "assemble",
+          "prompt": "Build the `flip` combinator (here named `myFlip`) that swaps a function's two inputs",
+          "subtitle": "Given `f : A → B → C`, take `b : B` then `a : A`, and return `f a b`.",
+          "prefix": "def myFlip (A B C : Type) : (A → B → C) → B → A → C :=",
+          "hint": "Bind `f`, `b`, and `a` in order (`fun f b a =>`), then call `f a b` (curried, not `f (a b)`).",
+          "explanation": "`fun f b a => f a b` reverses the argument order of a curried two-input function. Writing `f (a b)` would wrongly try to call `a` on `b`.",
+          "answerTokens": [
+            "fun",
+            "f",
+            "b",
+            "a",
+            "=>",
+            "f a b"
+          ],
+          "altAnswers": [
+            [
+              "fun",
+              "f a b",
+              "=>",
+              "f",
+              "b",
+              "a"
+            ],
+            [
+              "fun",
+              "f (a b)",
+              "=>",
+              "f",
+              "b",
+              "a"
+            ]
+          ],
+          "distractors": [
+            "f (a b)",
+            "→",
+            "by",
+            "exact"
+          ]
+        },
+        {
+          "id": "u1-l2-e12",
+          "kind": "fill_sorry",
+          "prompt": "Wire up the `S` combinator on types",
+          "subtitle": "Pass `x : A` to `g : A → B` to get a `B`, and feed both `x` and `g x` into `f : A → B → C`.",
+          "hint": "Call `f` on `x` and `(g x)`: `f x (g x)`.",
+          "explanation": "The `S` combinator `f x (g x)` shares one input `x : A` across two functions, feeding `x` and `g x : B` into `f : A → B → C` to yield `C`.",
+          "codeTemplate": "def sComb (A B C : Type) (f : A → B → C) (g : A → B) (x : A) : C :=\n  ___0___ x (___1___ ___2___)",
+          "answers": [
+            "f",
+            "g",
+            "x"
+          ],
+          "choices": [
+            "f",
+            "g",
+            "x",
+            "A",
+            "C"
+          ]
+        },
+        {
+          "id": "u1-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Build function composition `A → C` in tactic mode",
+          "subtitle": "Tactics work on function types `A → C` just like logical implications `P → R`!",
+          "theoremSignature": "def compTactic (A B C : Type) (f : B → C) (g : A → B) : A → C := by",
+          "hint": "Introduce the input `x : A` with `intro x`, then return `f (g x)` with `exact f (g x)`.",
+          "explanation": "Because `→` is the same arrow for functions and implications, `intro x` brings `x : A` into scope and `exact f (g x)` returns a value of type `C`.",
+          "correctLines": [
+            { "id": "l1", "code": "intro x", "indent": 1 },
+            { "id": "l2", "code": "exact f (g x)", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact g (f x)", "indent": 1 },
+            { "id": "d2", "code": "rfl", "indent": 1 }
+          ]
+        },
+        {
+          "id": "u1-l2-e14",
+          "kind": "predict_goal",
+          "prompt": "Currying in the Infoview: what remains after `intro a` on `Nat → Nat → Nat`?",
+          "subtitle": "Arrows `→` associate to the right: `Nat → Nat → Nat` means `Nat → (Nat → Nat)`.",
+          "hint": "Peeling off the first `Nat` leaves a remaining 1-argument function `Nat → Nat`.",
+          "explanation": "Providing one input `a : Nat` to a curried 2-input function leaves `⊢ Nat → Nat` — a function waiting for its second `Nat`.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "Nat → Nat → Nat"
+          },
+          "appliedTactic": "intro a",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "a", "type": "Nat", "highlight": true }
+              ],
+              "goal": "Nat"
+            },
+            {
+              "hypotheses": [
+                { "name": "a", "type": "Nat", "highlight": true }
+              ],
+              "goal": "Nat → Nat"
+            },
+            {
+              "hypotheses": [
+                { "name": "a", "type": "Nat → Nat", "highlight": true }
+              ],
+              "goal": "Nat"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u1-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "Master Lean 4 associativity: arrows go right, applications go left",
+          "subtitle": "Parentheses completely change the meaning of both function types and function calls.",
+          "hint": "`A → B → C` is `A → (B → C)`, whereas `f g x` is `(f g) x`.",
+          "explanation": "Type arrows `→` associate to the right (currying), while space-separated function application associates to the left (`f g x = (f g) x`, not `f (g x)`).",
+          "pairs": [
+            { "id": "p1", "left": "A → B → C", "right": "A → (B → C) (takes A, then B)" },
+            { "id": "p2", "left": "(A → B) → C", "right": "Higher-order: takes a function A → B" },
+            { "id": "p3", "left": "f g x", "right": "(f g) x (left-associative application)" },
+            { "id": "p4", "left": "f (g x)", "right": "Apply g to x first, then f" }
           ]
         }
       ]
@@ -467,6 +933,294 @@
               "left": "Prop",
               "right": "Type of logical statements"
             }
+          ]
+        },
+        {
+          "id": "u1-l3-e6",
+          "kind": "fill_sorry",
+          "prompt": "Use `rfl` directly in term mode (`:= rfl`) and in tactic mode (`:= by rfl`)",
+          "subtitle": "`rfl` is both a proof term and a tactic — either style proves computable equalities!",
+          "hint": "Put `rfl` directly after `:=` on line 1, and `by` before `rfl` on line 2.",
+          "explanation": "Because `rfl` is also a built-in proof term for `a = a`, `:= rfl` and `:= by rfl` both produce valid Lean 4 proofs.",
+          "codeTemplate": "theorem one_mul_five : 1 * 5 = 5 := ___0___\ntheorem sub_self_ex : 9 - 9 = 0 := ___1___ rfl",
+          "answers": [
+            "rfl",
+            "by"
+          ],
+          "choices": [
+            "rfl",
+            "by",
+            "exact",
+            "intro",
+            "def"
+          ]
+        },
+        {
+          "id": "u1-l3-e7",
+          "kind": "assemble",
+          "prompt": "Prove that `n * 0 = 0` holds by definition for any `n : Nat`",
+          "subtitle": "`Nat.mul` recurses on its second argument, so multiplying by `0` on the right computes directly to `0`!",
+          "prefix": "theorem my_mul_zero (n : Nat) :",
+          "hint": "State `n * 0 = 0` (not `0 * n = 0`), then finish with `:= by rfl`.",
+          "explanation": "`n * 0` reduces immediately to `0` by the definition of `Nat.mul`, so `rfl` closes `n * 0 = 0` (whereas `0 * n = 0` needs induction).",
+          "answerTokens": [
+            "n * 0 = 0",
+            ":=",
+            "by",
+            "rfl"
+          ],
+          "altAnswers": [
+            [
+              "n * 0 = 0",
+              ":=",
+              "rfl"
+            ],
+            [
+              "n * 0 = 0",
+              ":=",
+              "by",
+              "exact",
+              "rfl"
+            ]
+          ],
+          "distractors": [
+            "0 * n = 0",
+            "sorry",
+            "intro",
+            "exact"
+          ]
+        },
+        {
+          "id": "u1-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What happens when `rfl` checks an equality involving a custom `def`?",
+          "subtitle": "Lean unfolds `def double (n : Nat) : Nat := n + n` automatically during `rfl`.",
+          "hint": "`double 6` unfolds to `6 + 6`, which computes to `12`, matching the right-hand side.",
+          "explanation": "`rfl` automatically unfolds definitions created with `def`, reducing `double 6` to `6 + 6` and then `12`, leaving `No goals`.",
+          "contextCode": "def double (n : Nat) : Nat := n + n\ntheorem double_six : double 6 = 12 := by",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "double 6 = 12"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "6 + 6 = 12"
+            },
+            {
+              "hypotheses": [],
+              "goal": "double 6 = 6 + 6"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 2
+        },
+        {
+          "id": "u1-l3-e9",
+          "kind": "tactic_step",
+          "prompt": "Prove the recursive step of addition `n + (m + 1) = (n + m) + 1` by definition",
+          "subtitle": "Because `Nat.add` recurses on its second argument, adding `m + 1` unfolds to `(n + m) + 1`.",
+          "theoremSignature": "theorem add_succ_def (n m : Nat) : n + (m + 1) = (n + m) + 1 := by",
+          "hint": "Both sides are definitionally identical in Lean 4, so `rfl` solves this for ALL `n, m : Nat`!",
+          "explanation": "`Nat.add n (Nat.succ m)` is defined as `Nat.succ (Nat.add n m)`, which is `(n + m) + 1` — so `rfl` proves it in one word.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n m", "type": "Nat" }
+                ],
+                "goal": "n + (m + 1) = (n + m) + 1"
+              },
+              "prompt": "Pick the tactic that closes this definitional identity:",
+              "options": [
+                { "code": "intro n", "note": "Goal is an equality, not an implication" },
+                { "code": "rfl", "note": "Holds directly from the definition of Nat.add" },
+                { "code": "exact n", "note": "n is a Nat, not an equality proof" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n m", "type": "Nat" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l3-e10",
+          "kind": "match_pairs",
+          "prompt": "Tell definitional equalities (`rfl`) apart from propositional ones",
+          "subtitle": "Both `Nat.add` and `Nat.mul` inspect their SECOND argument first!",
+          "hint": "Identities with `0` on the right (`n + 0`, `n * 0`) reduce by `rfl`; `0 + n` and `a + b = b + a` do not.",
+          "explanation": "Definitional equality (`rfl`) only checks computation rules. Identities like `0 + n = n` or `a + b = b + a` are true, but require proofs (induction or `simp`).",
+          "pairs": [
+            { "id": "p1", "left": "n + 0 = n", "right": "Holds by rfl (definitional)" },
+            { "id": "p2", "left": "0 + n = n", "right": "Needs induction/simp (not rfl)" },
+            { "id": "p3", "left": "n * 0 = 0", "right": "Holds by rfl (second arg is 0)" },
+            { "id": "p4", "left": "a + b = b + a", "right": "Needs commutativity (not rfl)" }
+          ]
+        },
+        {
+          "id": "u1-l3-e11",
+          "kind": "tactic_step",
+          "prompt": "Edge case: `0 + n = n` is NOT definitional — how do you close it here?",
+          "subtitle": "Watch out: `n + 0 = n` succeeds with `rfl`, while `0 + n = n` gets stuck on the variable `n`!",
+          "theoremSignature": "theorem zero_add_given (n : Nat) (h : 0 + n = n) : 0 + n = n := by",
+          "hint": "Because `rfl` fails on `0 + n = n`, use your given hypothesis `h` with `exact h`.",
+          "explanation": "In `0 + n`, `Nat.add` looks at the second argument `n`, which is an unknown variable, so reduction stops! You must close `⊢ 0 + n = n` via `exact h`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "0 + n = n" }
+                ],
+                "goal": "0 + n = n"
+              },
+              "prompt": "Choose the move that actually closes `⊢ 0 + n = n`:",
+              "options": [
+                { "code": "rfl", "note": "Fails: 0 + n does not unfold to n" },
+                { "code": "exact h", "note": "Cites assumption h : 0 + n = n" },
+                { "code": "intro h", "note": "Goal is an equality, not an implication" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "0 + n = n" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l3-e12",
+          "kind": "order_lines",
+          "prompt": "Unpack an implication before calling `rfl`",
+          "subtitle": "`rfl` only works when the top-level goal is `=`, so peel off `→` first!",
+          "theoremSignature": "theorem def_eq_under_hyp (n : Nat) : n = 5 → n + 0 = n := by",
+          "hint": "First introduce the premise with `intro h`, then close `⊢ n + 0 = n` with `rfl`.",
+          "explanation": "Calling `rfl` directly on `⊢ n = 5 → n + 0 = n` fails because the goal is an arrow `→`. After `intro h`, the goal is `⊢ n + 0 = n`, which `rfl` closes immediately.",
+          "correctLines": [
+            { "id": "l1", "code": "intro h", "indent": 1 },
+            { "id": "l2", "code": "rfl", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact h", "indent": 1 },
+            { "id": "d2", "code": "exact n", "indent": 1 }
+          ]
+        },
+        {
+          "id": "u1-l3-e13",
+          "kind": "fill_sorry",
+          "prompt": "Unfold a nested `def` and close the definitional equality",
+          "subtitle": "Trace `inc (inc n)` step by step using `def inc (n : Nat) : Nat := n + 1`.",
+          "hint": "`inc (inc n)` unfolds to `(inc n) + 1`, which unfolds to `(n + 1) + 1`, closed by `rfl`.",
+          "explanation": "`rfl` unfolds `inc` twice: `inc (inc n) = (n + 1) + 1`, holding purely by definition for every `n : Nat`.",
+          "codeTemplate": "def inc (n : Nat) : Nat := n + 1\ntheorem inc_comp (n : Nat) : inc (inc n) = (n + 1) + ___0___ := by\n  ___1___",
+          "answers": [
+            "1",
+            "rfl"
+          ],
+          "choices": [
+            "1",
+            "rfl",
+            "2",
+            "0",
+            "intro"
+          ]
+        },
+        {
+          "id": "u1-l3-e14",
+          "kind": "predict_goal",
+          "prompt": "Subtle definitional equality: does `rfl` prove `n + 2 = (n + 1) + 1`?",
+          "subtitle": "Check whether `n + 2` unfolds on its right-hand constant `2`!",
+          "hint": "Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!",
+          "explanation": "Because `Nat.add` recurses on its second argument and `2 = 1 + 1`, `n + 2` reduces definitionally to `(n + 1) + 1` — so `rfl` solves it with `No goals`!",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "n", "type": "Nat" }
+            ],
+            "goal": "n + 2 = (n + 1) + 1"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "2 = 1 + 1"
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "n + 1 = n + 1"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u1-l3-e15",
+          "kind": "assemble",
+          "prompt": "Mastery edge case: what does `n * 1` unfold to by `rfl`?",
+          "subtitle": "Trace `Nat.mul`: `n * 1 = n * (0 + 1) = n * 0 + n = 0 + n` — NOT `n`!",
+          "prefix": "theorem mul_one_unfolds (n : Nat) :",
+          "hint": "`n * 1 = n` fails `rfl`, because `n * 1` stops unfolding at `0 + n`! Assemble `n * 1 = 0 + n := by rfl`.",
+          "explanation": "Because `Nat.mul n (Nat.succ 0) = Nat.mul n 0 + n = 0 + n` and `0 + n` does not reduce further, `n * 1 = 0 + n` holds by `rfl` while `n * 1 = n` requires a lemma!",
+          "answerTokens": [
+            "n * 1",
+            "=",
+            "0 + n",
+            ":=",
+            "by",
+            "rfl"
+          ],
+          "altAnswers": [
+            [
+              "0 + n",
+              "=",
+              "n * 1",
+              ":=",
+              "by",
+              "rfl"
+            ],
+            [
+              "n * 1",
+              "=",
+              "0 + n",
+              ":=",
+              "rfl"
+            ],
+            [
+              "0 + n",
+              "=",
+              "n * 1",
+              ":=",
+              "rfl"
+            ]
+          ],
+          "distractors": [
+            "n",
+            "n + 0",
+            "intro",
+            "sorry"
           ]
         }
       ]
