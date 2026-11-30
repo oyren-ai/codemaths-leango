@@ -686,6 +686,7 @@
           "prompt": "Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`",
           "subtitle": "Both branches return a `String`, matching the function's return type.",
           "prefix": "def grade (score : Nat) : String :=",
+          "suffix": "\ntheorem grade_pass_test : grade 75 = \"pass\" := by rfl\ntheorem grade_retry_test : grade 40 = \"retry\" := by rfl",
           "hint": "Follow the pattern `if <cond> then <yes> else <no>`.",
           "explanation": "`if score ≥ 60 then \"pass\" else \"retry\"` checks the score and returns the matching `String`.",
           "answerTokens": [
@@ -757,7 +758,7 @@
                 "type": "Nat"
               }
             ],
-            "goal": "(if true then x + 1 else 0) = 1 + x"
+            "goal": "(if true = true then x + 1 else 0) = 1 + x"
           },
           "appliedTactic": "simp",
           "options": [
@@ -1372,6 +1373,7 @@
           "prompt": "Return `true` only when `hasTicket` AND `isOpen` are both `true`",
           "subtitle": "Combine the two `Bool` parameters using `&&`.",
           "prefix": "def canEnter (hasTicket isOpen : Bool) : Bool :=",
+          "suffix": "\ntheorem canEnter_test : canEnter true true = true ∧ canEnter true false = false ∧ canEnter false true = false ∧ canEnter false false = false := by decide",
           "hint": "Put `&&` between `hasTicket` and `isOpen`.",
           "explanation": "`hasTicket && isOpen` evaluates to `true` only when both flags are `true`.",
           "answerTokens": [
@@ -1399,7 +1401,7 @@
           "subtitle": "Notice how one function (`isWorkday`) can call another (`isWeekend`).",
           "hint": "Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.",
           "explanation": "Building small helper functions like `isWeekend` and reusing them inside `isWorkday` keeps programs modular and readable.",
-          "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)",
+          "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)\ntheorem isWeekend_test : isWeekend true false = true := by rfl\ntheorem isWorkday_test : isWorkday false false = true := by rfl",
           "answers": [
             "||",
             "!"
@@ -1506,8 +1508,12 @@
                   "note": "Evaluates false && false to false"
                 },
                 {
-                  "code": "sorry",
-                  "note": "Leaves case false unproven"
+                  "code": "cases b",
+                  "note": "`b` was already split; this case has no `b` left"
+                },
+                {
+                  "code": "intro h",
+                  "note": "Not an implication"
                 }
               ],
               "correctIndex": 0,
@@ -1530,8 +1536,12 @@
                   "note": "Evaluates true && false to false"
                 },
                 {
-                  "code": "sorry",
-                  "note": "Leaves case true unproven"
+                  "code": "exact false",
+                  "note": "`false` is a `Bool` value, not a proof"
+                },
+                {
+                  "code": "cases b",
+                  "note": "`b` was already split; this case has no `b` left"
                 }
               ],
               "correctIndex": 0,

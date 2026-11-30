@@ -31,7 +31,7 @@
     {
       "tactic": "∃ x : Nat, P x   (⟨w, proof⟩ / cases)",
       "mathMeaning": "Exhibit a witness w (to prove ∃), or fix an x with P(x) (to use ∃).",
-      "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `use w` followed by proving `P w`). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
+      "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `exists w`, which fills in the witness and leaves `P w` to prove unless it is immediate). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
       "whenToUse": "`exact ⟨w, proof⟩` when `∃` is in the goal; `cases h with | intro x hx =>` when `∃` is in a hypothesis.",
       "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
     },
@@ -73,7 +73,7 @@
           "explanation": "In dependent type theory, `∀` is a generalized arrow—so `intro n` works identically!",
           "stateBefore": {
             "hypotheses": [],
-            "goal": "∀ n : Nat, n + 0 = n"
+            "goal": "∀ (n : Nat), n + 0 = n"
           },
           "appliedTactic": "intro n",
           "options": [
@@ -135,7 +135,7 @@
             {
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "∀ x : Nat, ∃ y : Nat, y = x + 1"
+                "goal": "∀ (x : Nat), ∃ y, y = x + 1"
               },
               "prompt": "Pick an arbitrary `x : Nat`:",
               "options": [
@@ -158,7 +158,7 @@
                     "highlight": true
                   }
                 ],
-                "goal": "∃ y : Nat, y = x + 1"
+                "goal": "∃ y, y = x + 1"
               }
             },
             {
@@ -169,7 +169,7 @@
                     "type": "Nat"
                   }
                 ],
-                "goal": "∃ y : Nat, y = x + 1"
+                "goal": "∃ y, y = x + 1"
               },
               "prompt": "Provide the witness for `y`:",
               "options": [
@@ -1527,7 +1527,7 @@
                     "type": "0 + n = n"
                   }
                 ],
-                "goal": "(0 + n) + 1 = n + 1"
+                "goal": "(0 + n).succ = n + 1"
               }
             },
             {
@@ -1543,7 +1543,7 @@
                     "type": "0 + n = n"
                   }
                 ],
-                "goal": "(0 + n) + 1 = n + 1"
+                "goal": "(0 + n).succ = n + 1"
               },
               "prompt": "Rewrite `0 + n` to `n` using `ih`:",
               "options": [

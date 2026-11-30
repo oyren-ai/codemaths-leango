@@ -74,6 +74,10 @@
           "stateBefore": {
             "hypotheses": [
               {
+                "name": "a b c",
+                "type": "Nat"
+              },
+              {
                 "name": "h1",
                 "type": "a = b"
               },
@@ -89,6 +93,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
+                {
                   "name": "h1",
                   "type": "a = b"
                 },
@@ -102,6 +110,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
+                {
                   "name": "h1",
                   "type": "a = b"
                 },
@@ -114,6 +126,10 @@
             },
             {
               "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
                 {
                   "name": "h1",
                   "type": "a = b"
@@ -132,13 +148,17 @@
           "id": "u4-l1-e2",
           "kind": "tactic_step",
           "prompt": "Chain two rewrites to prove equality transitivity",
-          "theoremSignature": "theorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by",
+          "theoremSignature": "theorem eq_chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by",
           "hint": "First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.",
           "explanation": "In Lean 4, `rw` automatically tries `rfl` after rewriting—so `rw [h2]` finishes `c = c`!",
           "steps": [
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
                   {
                     "name": "h1",
                     "type": "a = b"
@@ -166,6 +186,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
                     "name": "h1",
                     "type": "a = b"
                   },
@@ -180,6 +204,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
                   {
                     "name": "h1",
                     "type": "a = b"
@@ -207,6 +235,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
                     "name": "h1",
                     "type": "a = b"
                   },
@@ -224,10 +256,10 @@
         {
           "id": "u4-l1-e3",
           "kind": "assemble",
-          "prompt": "Rewrite backwards using `←` to prove `b = a` from `h : a = b`",
-          "prefix": "theorem eq_flip (h : a = b) : b = a := by",
-          "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left.",
-          "explanation": "`rw [← h]` replaces `b` with `a`, turning `⊢ b = a` into `a = a`, which `rw` closes!",
+          "prompt": "Rewrite backwards using `←` to prove `b = 5` from `h : 2 + 3 = b`",
+          "prefix": "theorem eq_back (b : Nat) (h : 2 + 3 = b) : b = 5 := by",
+          "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left, turning `b` into `2 + 3`.",
+          "explanation": "`rw [← h]` replaces `b` with `2 + 3`, turning `⊢ b = 5` into `⊢ 2 + 3 = 5`, which `rw` closes by computation. A forward `rw [h]` fails: it looks for `2 + 3` in the goal, and there is none.",
           "answerTokens": [
             "rw",
             "[",
@@ -269,6 +301,10 @@
           "stateBefore": {
             "hypotheses": [
               {
+                "name": "a b",
+                "type": "Nat"
+              },
+              {
                 "name": "f",
                 "type": "Nat → Nat"
               },
@@ -284,6 +320,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
                   "name": "f",
                   "type": "Nat → Nat"
                 },
@@ -298,6 +338,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
                   "name": "f",
                   "type": "Nat → Nat"
                 },
@@ -310,6 +354,10 @@
             },
             {
               "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
                 {
                   "name": "f",
                   "type": "Nat → Nat"
@@ -882,7 +930,7 @@
             "⟩"
           ],
           "distractors": [
-            "h.1",
+            "h.2",
             "rfl",
             "intro"
           ]
@@ -891,13 +939,17 @@
           "id": "u4-l2-e3",
           "kind": "tactic_step",
           "prompt": "Use `h : P ↔ Q` with `rw` on a proposition!",
-          "theoremSignature": "theorem iff_rw (h : P ↔ Q) (hq : Q) : P := by",
+          "theoremSignature": "theorem iff_rw (P Q : Prop) (h : P ↔ Q) (hq : Q) : P := by",
           "hint": "`rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!",
           "explanation": "In Lean 4, `rw` can rewrite propositions using `↔` hypotheses as well as equalities.",
           "steps": [
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "h",
                     "type": "P ↔ Q"
@@ -925,6 +977,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "h",
                     "type": "P ↔ Q"
                   },
@@ -939,6 +995,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "h",
                     "type": "P ↔ Q"
@@ -965,6 +1025,10 @@
               "correctIndex": 0,
               "stateAfter": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "h",
                     "type": "P ↔ Q"
@@ -1371,7 +1435,7 @@
                     "type": "P ↔ Q"
                   }
                 ],
-                "goal": "¬ P ↔ ¬ Q"
+                "goal": "¬P ↔ ¬Q"
               },
               "prompt": "Split `¬ P ↔ ¬ Q` into both directions:",
               "options": [
@@ -1398,7 +1462,7 @@
                     "type": "P ↔ Q"
                   }
                 ],
-                "goal": "¬ P → ¬ Q"
+                "goal": "¬P → ¬Q"
               }
             },
             {
@@ -1414,7 +1478,7 @@
                     "type": "P ↔ Q"
                   }
                 ],
-                "goal": "¬ P → ¬ Q"
+                "goal": "¬P → ¬Q"
               },
               "prompt": "Prove `¬ P → ¬ Q` (which direction of `h` turns `hq : Q` into `P`?):",
               "options": [
@@ -1441,7 +1505,7 @@
                     "type": "P ↔ Q"
                   }
                 ],
-                "goal": "¬ Q → ¬ P"
+                "goal": "¬Q → ¬P"
               }
             },
             {
@@ -1457,7 +1521,7 @@
                     "type": "P ↔ Q"
                   }
                 ],
-                "goal": "¬ Q → ¬ P"
+                "goal": "¬Q → ¬P"
               },
               "prompt": "Prove `¬ Q → ¬ P` (which direction of `h` turns `hp : P` into `Q`?):",
               "options": [
@@ -1707,7 +1771,7 @@
                 "type": "Nat"
               }
             ],
-            "goal": "(n + 0) + (0 + m) = m + n"
+            "goal": "n + 0 + (0 + m) = m + n"
           },
           "appliedTactic": "simp",
           "options": [

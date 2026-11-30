@@ -149,7 +149,7 @@
               "distractors": [
                 "#check",
                 "def",
-                "+",
+                "*",
                 ":="
               ]
             },
@@ -503,7 +503,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(17 / 5) * 5 + 17 % 5 = 17"
+                    "goal": "17 / 5 * 5 + 17 % 5 = 17"
                   },
                   "prompt": "Replace `17 / 5` and `17 % 5` with their evaluated values:",
                   "options": [
@@ -538,8 +538,12 @@
                       "note": "Both sides compute to 17"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves the check unproven"
+                      "code": "exact 17",
+                      "note": "`17` is a number, not a proof of the equation"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "The goal is an equation, not an implication"
                     }
                   ],
                   "correctIndex": 0,
@@ -1197,7 +1201,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(-3 : Int) + (-4) = -7"
+                    "goal": "-3 + -4 = -7"
                   },
                   "prompt": "Pick the tactic that verifies `(-3 : Int) + (-4) = -7`:",
                   "options": [
@@ -1310,7 +1314,7 @@
                     "type": "Int"
                   }
                 ],
-                "goal": "(let d : Int := -2; z + d) = z - 2"
+                "goal": "(let d := -2; z + d) = z - 2"
               },
               "appliedTactic": "dsimp",
               "options": [
@@ -1366,7 +1370,7 @@
                         "type": "z = 5"
                       }
                     ],
-                    "goal": "(let spend : Int := 12; z - spend) = -7"
+                    "goal": "(let spend := 12; z - spend) = -7"
                   },
                   "prompt": "Expand the local `let` binding `spend`:",
                   "options": [
@@ -1421,6 +1425,10 @@
                     {
                       "code": "rfl",
                       "note": "Cannot evaluate unknown z"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "`h` proves `z = 5`, not this equation"
                     }
                   ],
                   "correctIndex": 0,
@@ -1459,8 +1467,12 @@
                       "note": "Evaluates (5 : Int) - 12 to -7"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves the proof incomplete"
+                      "code": "rw [h]",
+                      "note": "The goal no longer contains `z`"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "`h` proves `z = 5`, not this equation"
                     }
                   ],
                   "correctIndex": 0,
@@ -2392,6 +2404,7 @@
               "prompt": "Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`",
               "subtitle": "Both branches return a `String`, matching the function's return type.",
               "prefix": "def grade (score : Nat) : String :=",
+              "suffix": "\ntheorem grade_pass_test : grade 75 = \"pass\" := by rfl\ntheorem grade_retry_test : grade 40 = \"retry\" := by rfl",
               "hint": "Follow the pattern `if <cond> then <yes> else <no>`.",
               "explanation": "`if score ≥ 60 then \"pass\" else \"retry\"` checks the score and returns the matching `String`.",
               "answerTokens": [
@@ -2463,7 +2476,7 @@
                     "type": "Nat"
                   }
                 ],
-                "goal": "(if true then x + 1 else 0) = 1 + x"
+                "goal": "(if true = true then x + 1 else 0) = 1 + x"
               },
               "appliedTactic": "simp",
               "options": [
@@ -3078,6 +3091,7 @@
               "prompt": "Return `true` only when `hasTicket` AND `isOpen` are both `true`",
               "subtitle": "Combine the two `Bool` parameters using `&&`.",
               "prefix": "def canEnter (hasTicket isOpen : Bool) : Bool :=",
+              "suffix": "\ntheorem canEnter_test : canEnter true true = true ∧ canEnter true false = false ∧ canEnter false true = false ∧ canEnter false false = false := by decide",
               "hint": "Put `&&` between `hasTicket` and `isOpen`.",
               "explanation": "`hasTicket && isOpen` evaluates to `true` only when both flags are `true`.",
               "answerTokens": [
@@ -3105,7 +3119,7 @@
               "subtitle": "Notice how one function (`isWorkday`) can call another (`isWeekend`).",
               "hint": "Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.",
               "explanation": "Building small helper functions like `isWeekend` and reusing them inside `isWorkday` keeps programs modular and readable.",
-              "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)",
+              "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)\ntheorem isWeekend_test : isWeekend true false = true := by rfl\ntheorem isWorkday_test : isWorkday false false = true := by rfl",
               "answers": [
                 "||",
                 "!"
@@ -3212,8 +3226,12 @@
                       "note": "Evaluates false && false to false"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves case false unproven"
+                      "code": "cases b",
+                      "note": "`b` was already split; this case has no `b` left"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Not an implication"
                     }
                   ],
                   "correctIndex": 0,
@@ -3236,8 +3254,12 @@
                       "note": "Evaluates true && false to false"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves case true unproven"
+                      "code": "exact false",
+                      "note": "`false` is a `Bool` value, not a proof"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "`b` was already split; this case has no `b` left"
                     }
                   ],
                   "correctIndex": 0,
@@ -3849,7 +3871,7 @@
         ],
         "watchOut": [
           "Lean 4 enforces **exhaustiveness** on `match` (you must cover every possible case) and **termination** on recursion (recursive calls must shrink the input toward the base case).",
-          "Always place a wildcard branch `| _ => ...` **last** — putting it first swallows every later pattern.",
+          "Place a wildcard branch `| _ => ...` last. Lean tries branches from top to bottom, so a wildcard placed first would catch every value, and Lean rejects the branches after it as redundant alternatives.",
           "On `List`, `::` prepends a single element (`1 :: [2, 3] = [1, 2, 3]`), while `++` joins two lists (`[1] ++ [2, 3] = [1, 2, 3]`)."
         ]
       },
@@ -3956,6 +3978,7 @@
               "prompt": "Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`",
               "subtitle": "Remember: the specific case `| 0 => true` must come before the wildcard `| _ => false`.",
               "prefix": "def isZero (n : Nat) : Bool :=",
+              "suffix": "\ntheorem isZero_test : isZero 0 = true ∧ isZero 3 = false := by decide",
               "hint": "Start with `match n with`, then `| 0 => true`, then `| _ => false`.",
               "explanation": "Lean checks patterns top-to-bottom, so `0` matches the first branch and every positive `Nat` falls through to `| _ => false`.",
               "answerTokens": [
@@ -3978,7 +4001,7 @@
               "subtitle": "Matching `| k + 1 =>` unpacks a positive natural number into its predecessor `k`.",
               "hint": "Return `0` in the base branch and `k` in the `k + 1` branch.",
               "explanation": "`| k + 1 => k` safely extracts the predecessor of any positive natural number (e.g., `predNat 5 = 4`) while `| 0 => 0` keeps `0` at `0`.",
-              "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___",
+              "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___\ntheorem predNat_test : predNat 5 = 4 := by rfl",
               "answers": [
                 "0",
                 "k"
@@ -4467,7 +4490,7 @@
               "subtitle": "Base case `sumTo 0` is `0`, and `sumTo (k + 1)` adds `(k + 1)` to `sumTo k`.",
               "hint": "Put `0` for the base case and call `sumTo` recursively on `k`.",
               "explanation": "Because `sumTo` calls itself on the strictly smaller number `k`, Lean automatically verifies that `sumTo` terminates for every `n : Nat`.",
-              "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k",
+              "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k\ntheorem sumTo_test : sumTo 3 = 6 := by rfl",
               "answers": [
                 "0",
                 "sumTo"
@@ -4487,7 +4510,7 @@
               "subtitle": "For multiplication, the base case must be `1` (not `0`!).",
               "hint": "Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.",
               "explanation": "If the base case were `0`, multiplying by `0` would collapse every factorial to `0`! With `| 0 => 1`, `fact 4` evaluates to `4 * 3 * 2 * 1 * 1 = 24`.",
-              "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k",
+              "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k\ntheorem fact_test : fact 4 = 24 := by rfl",
               "answers": [
                 "1",
                 "*"
@@ -4507,7 +4530,7 @@
               "subtitle": "Stop at `[0]` when `n = 0`, and prepend `k + 1` onto `countdown k` using `::`.",
               "hint": "Use `[0]` as the base list and `::` to prepend a single element to a list.",
               "explanation": "`(k + 1) :: countdown k` places `k + 1` at the front of the smaller countdown, so `countdown 3` produces `[3, 2, 1, 0]`.",
-              "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k",
+              "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k\ntheorem countdown_test : countdown 2 = [2, 1, 0] := by rfl",
               "answers": [
                 "[0]",
                 "::"
@@ -4522,7 +4545,7 @@
             },
             {
               "id": "u10-l2-e5",
-              "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}",
+              "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}\ntheorem pow2_test : pow2 5 = 32 := by rfl",
               "kind": "assemble",
               "prompt": "Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`",
               "subtitle": "Inside `def pow2 (n : Nat) : Nat`, complete the `| k + 1 =>` branch.",
@@ -5109,7 +5132,7 @@
               "subtitle": "Case-split `o : Option Nat` with `cases o with` and verify both constructors with `rfl`.",
               "theoremSignature": "theorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by",
               "hint": "Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.",
-              "explanation": "You just finished the Programming track! In Lean 4, the exact same `Option`, `List`, and `Bool` values you program with can also be verified mathematically—continue to **Foundations** whenever you are ready to write full proofs.",
+              "explanation": "Case-splitting `o : Option Nat` leaves exactly two cases, `none` and `some n`. In each one `o.isSome || o.isNone` computes to `true`, so `rfl` closes it.",
               "correctLines": [
                 {
                   "id": "l1",
@@ -5598,7 +5621,7 @@
               "subtitle": "Inside `def levelUp (p : Player) : Player := …`, use record update syntax: `{ p with field := newValue }` copies `p` and changes only that field.",
               "editorTemplate": "structure Player where\n  name : String\n  score : Nat\n\ndef levelUp (p : Player) : Player := {{answer}}\ntheorem levelUp_score : (levelUp { name := \"Ada\", score := 5 }).score = 6 := by rfl\ntheorem levelUp_name : (levelUp { name := \"Ada\", score := 5 }).name = \"Ada\" := by rfl",
               "hint": "Open a brace, name the record you are copying, then `with`, then the one field that changes.",
-              "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged.",
+              "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged. That completes the Programming track! The `Option`, `List` and `Bool` values you program with can also be reasoned about with proofs: continue to Lean 4 Foundations whenever you are ready.",
               "answerTokens": [
                 "{",
                 "p",

@@ -280,7 +280,7 @@
               "distractors": [
                 "#check",
                 "def",
-                "+",
+                "*",
                 ":="
               ]
             },
@@ -634,7 +634,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(17 / 5) * 5 + 17 % 5 = 17"
+                    "goal": "17 / 5 * 5 + 17 % 5 = 17"
                   },
                   "prompt": "Replace `17 / 5` and `17 % 5` with their evaluated values:",
                   "options": [
@@ -669,8 +669,12 @@
                       "note": "Both sides compute to 17"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves the check unproven"
+                      "code": "exact 17",
+                      "note": "`17` is a number, not a proof of the equation"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "The goal is an equation, not an implication"
                     }
                   ],
                   "correctIndex": 0,
@@ -1328,7 +1332,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(-3 : Int) + (-4) = -7"
+                    "goal": "-3 + -4 = -7"
                   },
                   "prompt": "Pick the tactic that verifies `(-3 : Int) + (-4) = -7`:",
                   "options": [
@@ -1441,7 +1445,7 @@
                     "type": "Int"
                   }
                 ],
-                "goal": "(let d : Int := -2; z + d) = z - 2"
+                "goal": "(let d := -2; z + d) = z - 2"
               },
               "appliedTactic": "dsimp",
               "options": [
@@ -1497,7 +1501,7 @@
                         "type": "z = 5"
                       }
                     ],
-                    "goal": "(let spend : Int := 12; z - spend) = -7"
+                    "goal": "(let spend := 12; z - spend) = -7"
                   },
                   "prompt": "Expand the local `let` binding `spend`:",
                   "options": [
@@ -1552,6 +1556,10 @@
                     {
                       "code": "rfl",
                       "note": "Cannot evaluate unknown z"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "`h` proves `z = 5`, not this equation"
                     }
                   ],
                   "correctIndex": 0,
@@ -1590,8 +1598,12 @@
                       "note": "Evaluates (5 : Int) - 12 to -7"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves the proof incomplete"
+                      "code": "rw [h]",
+                      "note": "The goal no longer contains `z`"
+                    },
+                    {
+                      "code": "exact h",
+                      "note": "`h` proves `z = 5`, not this equation"
                     }
                   ],
                   "correctIndex": 0,
@@ -2523,6 +2535,7 @@
               "prompt": "Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`",
               "subtitle": "Both branches return a `String`, matching the function's return type.",
               "prefix": "def grade (score : Nat) : String :=",
+              "suffix": "\ntheorem grade_pass_test : grade 75 = \"pass\" := by rfl\ntheorem grade_retry_test : grade 40 = \"retry\" := by rfl",
               "hint": "Follow the pattern `if <cond> then <yes> else <no>`.",
               "explanation": "`if score ≥ 60 then \"pass\" else \"retry\"` checks the score and returns the matching `String`.",
               "answerTokens": [
@@ -2594,7 +2607,7 @@
                     "type": "Nat"
                   }
                 ],
-                "goal": "(if true then x + 1 else 0) = 1 + x"
+                "goal": "(if true = true then x + 1 else 0) = 1 + x"
               },
               "appliedTactic": "simp",
               "options": [
@@ -3209,6 +3222,7 @@
               "prompt": "Return `true` only when `hasTicket` AND `isOpen` are both `true`",
               "subtitle": "Combine the two `Bool` parameters using `&&`.",
               "prefix": "def canEnter (hasTicket isOpen : Bool) : Bool :=",
+              "suffix": "\ntheorem canEnter_test : canEnter true true = true ∧ canEnter true false = false ∧ canEnter false true = false ∧ canEnter false false = false := by decide",
               "hint": "Put `&&` between `hasTicket` and `isOpen`.",
               "explanation": "`hasTicket && isOpen` evaluates to `true` only when both flags are `true`.",
               "answerTokens": [
@@ -3236,7 +3250,7 @@
               "subtitle": "Notice how one function (`isWorkday`) can call another (`isWeekend`).",
               "hint": "Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.",
               "explanation": "Building small helper functions like `isWeekend` and reusing them inside `isWorkday` keeps programs modular and readable.",
-              "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)",
+              "codeTemplate": "def isWeekend (isSat isSun : Bool) : Bool :=\n  isSat ___0___ isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ___1___ (isWeekend isSat isSun)\ntheorem isWeekend_test : isWeekend true false = true := by rfl\ntheorem isWorkday_test : isWorkday false false = true := by rfl",
               "answers": [
                 "||",
                 "!"
@@ -3343,8 +3357,12 @@
                       "note": "Evaluates false && false to false"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves case false unproven"
+                      "code": "cases b",
+                      "note": "`b` was already split; this case has no `b` left"
+                    },
+                    {
+                      "code": "intro h",
+                      "note": "Not an implication"
                     }
                   ],
                   "correctIndex": 0,
@@ -3367,8 +3385,12 @@
                       "note": "Evaluates true && false to false"
                     },
                     {
-                      "code": "sorry",
-                      "note": "Leaves case true unproven"
+                      "code": "exact false",
+                      "note": "`false` is a `Bool` value, not a proof"
+                    },
+                    {
+                      "code": "cases b",
+                      "note": "`b` was already split; this case has no `b` left"
                     }
                   ],
                   "correctIndex": 0,
@@ -3980,7 +4002,7 @@
         ],
         "watchOut": [
           "Lean 4 enforces **exhaustiveness** on `match` (you must cover every possible case) and **termination** on recursion (recursive calls must shrink the input toward the base case).",
-          "Always place a wildcard branch `| _ => ...` **last** — putting it first swallows every later pattern.",
+          "Place a wildcard branch `| _ => ...` last. Lean tries branches from top to bottom, so a wildcard placed first would catch every value, and Lean rejects the branches after it as redundant alternatives.",
           "On `List`, `::` prepends a single element (`1 :: [2, 3] = [1, 2, 3]`), while `++` joins two lists (`[1] ++ [2, 3] = [1, 2, 3]`)."
         ]
       },
@@ -4087,6 +4109,7 @@
               "prompt": "Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`",
               "subtitle": "Remember: the specific case `| 0 => true` must come before the wildcard `| _ => false`.",
               "prefix": "def isZero (n : Nat) : Bool :=",
+              "suffix": "\ntheorem isZero_test : isZero 0 = true ∧ isZero 3 = false := by decide",
               "hint": "Start with `match n with`, then `| 0 => true`, then `| _ => false`.",
               "explanation": "Lean checks patterns top-to-bottom, so `0` matches the first branch and every positive `Nat` falls through to `| _ => false`.",
               "answerTokens": [
@@ -4109,7 +4132,7 @@
               "subtitle": "Matching `| k + 1 =>` unpacks a positive natural number into its predecessor `k`.",
               "hint": "Return `0` in the base branch and `k` in the `k + 1` branch.",
               "explanation": "`| k + 1 => k` safely extracts the predecessor of any positive natural number (e.g., `predNat 5 = 4`) while `| 0 => 0` keeps `0` at `0`.",
-              "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___",
+              "codeTemplate": "def predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => ___1___\ntheorem predNat_test : predNat 5 = 4 := by rfl",
               "answers": [
                 "0",
                 "k"
@@ -4598,7 +4621,7 @@
               "subtitle": "Base case `sumTo 0` is `0`, and `sumTo (k + 1)` adds `(k + 1)` to `sumTo k`.",
               "hint": "Put `0` for the base case and call `sumTo` recursively on `k`.",
               "explanation": "Because `sumTo` calls itself on the strictly smaller number `k`, Lean automatically verifies that `sumTo` terminates for every `n : Nat`.",
-              "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k",
+              "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) + ___1___ k\ntheorem sumTo_test : sumTo 3 = 6 := by rfl",
               "answers": [
                 "0",
                 "sumTo"
@@ -4618,7 +4641,7 @@
               "subtitle": "For multiplication, the base case must be `1` (not `0`!).",
               "hint": "Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.",
               "explanation": "If the base case were `0`, multiplying by `0` would collapse every factorial to `0`! With `| 0 => 1`, `fact 4` evaluates to `4 * 3 * 2 * 1 * 1 = 24`.",
-              "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k",
+              "codeTemplate": "def fact (n : Nat) : Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ fact k\ntheorem fact_test : fact 4 = 24 := by rfl",
               "answers": [
                 "1",
                 "*"
@@ -4638,7 +4661,7 @@
               "subtitle": "Stop at `[0]` when `n = 0`, and prepend `k + 1` onto `countdown k` using `::`.",
               "hint": "Use `[0]` as the base list and `::` to prepend a single element to a list.",
               "explanation": "`(k + 1) :: countdown k` places `k + 1` at the front of the smaller countdown, so `countdown 3` produces `[3, 2, 1, 0]`.",
-              "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k",
+              "codeTemplate": "def countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => ___0___\n  | k + 1 => (k + 1) ___1___ countdown k\ntheorem countdown_test : countdown 2 = [2, 1, 0] := by rfl",
               "answers": [
                 "[0]",
                 "::"
@@ -4653,7 +4676,7 @@
             },
             {
               "id": "u10-l2-e5",
-              "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}",
+              "editorTemplate": "def pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => {{answer}}\ntheorem pow2_test : pow2 5 = 32 := by rfl",
               "kind": "assemble",
               "prompt": "Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`",
               "subtitle": "Inside `def pow2 (n : Nat) : Nat`, complete the `| k + 1 =>` branch.",
@@ -5240,7 +5263,7 @@
               "subtitle": "Case-split `o : Option Nat` with `cases o with` and verify both constructors with `rfl`.",
               "theoremSignature": "theorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by",
               "hint": "Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.",
-              "explanation": "You just finished the Programming track! In Lean 4, the exact same `Option`, `List`, and `Bool` values you program with can also be verified mathematically—continue to **Foundations** whenever you are ready to write full proofs.",
+              "explanation": "Case-splitting `o : Option Nat` leaves exactly two cases, `none` and `some n`. In each one `o.isSome || o.isNone` computes to `true`, so `rfl` closes it.",
               "correctLines": [
                 {
                   "id": "l1",
@@ -5729,7 +5752,7 @@
               "subtitle": "Inside `def levelUp (p : Player) : Player := …`, use record update syntax: `{ p with field := newValue }` copies `p` and changes only that field.",
               "editorTemplate": "structure Player where\n  name : String\n  score : Nat\n\ndef levelUp (p : Player) : Player := {{answer}}\ntheorem levelUp_score : (levelUp { name := \"Ada\", score := 5 }).score = 6 := by rfl\ntheorem levelUp_name : (levelUp { name := \"Ada\", score := 5 }).name = \"Ada\" := by rfl",
               "hint": "Open a brace, name the record you are copying, then `with`, then the one field that changes.",
-              "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged.",
+              "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged. That completes the Programming track! The `Option`, `List` and `Bool` values you program with can also be reasoned about with proofs: continue to Lean 4 Foundations whenever you are ready.",
               "answerTokens": [
                 "{",
                 "p",
@@ -5910,7 +5933,7 @@
               ],
               "distractors": [
                 ":=",
-                "Nat",
+                "Type",
                 "Prop",
                 "by"
               ]
@@ -7915,7 +7938,7 @@
               "explanation": "Natural-number subtraction in Lean saturates at `0` (`2 - 5 = 0`), so both sides reduce to `0` and `rfl` closes the goal (`No goals`).",
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "(2 : Nat) - 5 = 0"
+                "goal": "2 - 5 = 0"
               },
               "appliedTactic": "rfl",
               "options": [
@@ -8172,7 +8195,7 @@
                 "b",
                 "→",
                 "by",
-                "exact"
+                ","
               ]
             },
             {
@@ -8225,7 +8248,7 @@
               "explanation": "Lean reduces function application (beta-reduction) and arithmetic automatically, so both sides become `12` and `rfl` leaves `No goals`.",
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "(fun x : Nat => x * 3) 4 = 12"
+                "goal": "(fun x => x * 3) 4 = 12"
               },
               "appliedTactic": "rfl",
               "options": [
@@ -8543,7 +8566,16 @@
               "prompt": "Complete the proof that every n equals itself",
               "prefix": "theorem my_eq_self (n : Nat) :",
               "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
-              "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
+              "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`. Writing `:= rfl` without `by` also works: then `rfl` is the proof term itself.",
+              "altAnswers": [
+                [
+                  "n",
+                  "=",
+                  "n",
+                  ":=",
+                  "rfl"
+                ]
+              ],
               "answerTokens": [
                 "n",
                 "=",
@@ -8761,7 +8793,7 @@
                         "type": "Nat"
                       }
                     ],
-                    "goal": "n + (m + 1) = (n + m) + 1"
+                    "goal": "n + (m + 1) = n + m + 1"
                   },
                   "prompt": "Pick the tactic that closes this definitional identity:",
                   "options": [
@@ -8945,7 +8977,7 @@
                     "type": "Nat"
                   }
                 ],
-                "goal": "n + 2 = (n + 1) + 1"
+                "goal": "n + 2 = n + 1 + 1"
               },
               "appliedTactic": "rfl",
               "options": [
@@ -9360,8 +9392,8 @@
               "distractors": [
                 "hp",
                 "by",
-                "intro",
-                "exact"
+                "→",
+                ","
               ]
             },
             {
@@ -10054,11 +10086,7 @@
               "stateBefore": {
                 "hypotheses": [
                   {
-                    "name": "P",
-                    "type": "Prop"
-                  },
-                  {
-                    "name": "Q",
+                    "name": "P Q",
                     "type": "Prop"
                   },
                   {
@@ -10077,6 +10105,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
+                    {
                       "name": "hp",
                       "type": "P"
                     },
@@ -10090,6 +10122,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
+                    {
                       "name": "hp",
                       "type": "P"
                     },
@@ -10102,6 +10138,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
                     {
                       "name": "hp",
                       "type": "P"
@@ -10124,6 +10164,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -10151,6 +10195,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hp",
                         "type": "P"
                       },
@@ -10165,6 +10213,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -10191,6 +10243,10 @@
                   "correctIndex": 1,
                   "stateAfter": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -11071,15 +11127,7 @@
               "stateBefore": {
                 "hypotheses": [
                   {
-                    "name": "P",
-                    "type": "Prop"
-                  },
-                  {
-                    "name": "Q",
-                    "type": "Prop"
-                  },
-                  {
-                    "name": "R",
+                    "name": "P Q R",
                     "type": "Prop"
                   },
                   {
@@ -11097,6 +11145,10 @@
               "options": [
                 {
                   "hypotheses": [
+                    {
+                      "name": "P Q R",
+                      "type": "Prop"
+                    },
                     {
                       "name": "hp",
                       "type": "P"
@@ -11116,6 +11168,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "P Q R",
+                      "type": "Prop"
+                    },
+                    {
                       "name": "hp",
                       "type": "P"
                     },
@@ -11128,6 +11184,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "P Q R",
+                      "type": "Prop"
+                    },
                     {
                       "name": "hq",
                       "type": "R",
@@ -11145,7 +11205,16 @@
               "kind": "assemble",
               "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
               "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
-              "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`.",
+              "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`. The `: Q` annotation is optional: `have hq := hpq hp` lets Lean infer the type.",
+              "altAnswers": [
+                [
+                  "have",
+                  "hq",
+                  ":=",
+                  "hpq",
+                  "hp"
+                ]
+              ],
               "answerTokens": [
                 "have",
                 "hq",
@@ -11157,7 +11226,7 @@
               ],
               "distractors": [
                 "apply",
-                "by",
+                "intro",
                 "→"
               ]
             },
@@ -11172,6 +11241,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q R",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -11203,6 +11276,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q R",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hp",
                         "type": "P"
                       },
@@ -11226,6 +11303,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q R",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -11260,6 +11341,10 @@
                   "correctIndex": 0,
                   "stateAfter": {
                     "hypotheses": [
+                      {
+                        "name": "P Q R",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hp",
                         "type": "P"
@@ -12244,6 +12329,10 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hp",
                     "type": "P"
                   },
@@ -12260,6 +12349,10 @@
                   "caseLabel": "case left (1 of 2)",
                   "hypotheses": [
                     {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
+                    {
                       "name": "hp",
                       "type": "P"
                     },
@@ -12272,6 +12365,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "P Q",
+                      "type": "Prop"
+                    },
                     {
                       "name": "h",
                       "type": "P ∧ Q",
@@ -12602,7 +12699,7 @@
                         "type": "Prop"
                       }
                     ],
-                    "goal": "P → Q → P ∧ (Q ∧ P)"
+                    "goal": "P → Q → P ∧ Q ∧ P"
                   },
                   "prompt": "Assume both `hp : P` and `hq : Q`:",
                   "options": [
@@ -12634,7 +12731,7 @@
                         "highlight": true
                       }
                     ],
-                    "goal": "P ∧ (Q ∧ P)"
+                    "goal": "P ∧ Q ∧ P"
                   }
                 },
                 {
@@ -12653,7 +12750,7 @@
                         "type": "Q"
                       }
                     ],
-                    "goal": "P ∧ (Q ∧ P)"
+                    "goal": "P ∧ Q ∧ P"
                   },
                   "prompt": "Split the outer conjunction `P ∧ (Q ∧ P)`:",
                   "options": [
@@ -12868,7 +12965,7 @@
                         "type": "Prop"
                       }
                     ],
-                    "goal": "((P ∧ Q) → R) → P → Q → R"
+                    "goal": "(P ∧ Q → R) → P → Q → R"
                   },
                   "prompt": "Introduce all three premises:",
                   "options": [
@@ -13143,13 +13240,17 @@
               "id": "u3-l2-e1",
               "kind": "tactic_step",
               "prompt": "Prove `P ∨ Q` when you have `hq : Q`",
-              "theoremSignature": "theorem or_right (hq : Q) : P ∨ Q := by",
+              "theoremSignature": "theorem or_right (P Q : Prop) (hq : Q) : P ∨ Q := by",
               "hint": "We have `Q`, which is the RIGHT side of `P ∨ Q`.",
               "explanation": "`right` commits to proving the right disjunct `Q`, changing `⊢ P ∨ Q` to `⊢ Q`.",
               "steps": [
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hq",
                         "type": "Q"
@@ -13173,6 +13274,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hq",
                         "type": "Q"
                       }
@@ -13183,6 +13288,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hq",
                         "type": "Q"
@@ -13205,6 +13314,10 @@
                   "correctIndex": 0,
                   "stateAfter": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "hq",
                         "type": "Q"
@@ -13755,7 +13868,7 @@
                       },
                       {
                         "name": "h",
-                        "type": "(P ∧ Q) ∨ (P ∧ R)"
+                        "type": "P ∧ Q ∨ P ∧ R"
                       }
                     ],
                     "goal": "P ∧ (Q ∨ R)"
@@ -13952,7 +14065,7 @@
                     "type": "Prop"
                   }
                 ],
-                "goal": "¬ P"
+                "goal": "¬P"
               },
               "appliedTactic": "intro hp",
               "options": [
@@ -13978,7 +14091,7 @@
                     },
                     {
                       "name": "hp",
-                      "type": "¬ P",
+                      "type": "¬P",
                       "highlight": true
                     }
                   ],
@@ -14000,7 +14113,7 @@
               "id": "u3-l3-e2",
               "kind": "tactic_step",
               "prompt": "Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`",
-              "theoremSignature": "theorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
+              "theoremSignature": "theorem contrapose (P Q : Prop) (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
               "hint": "Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.",
               "explanation": "Because `hnq : Q → False`, applying `hnq` turns `⊢ False` into `⊢ Q`, solved by `hpq hp`.",
               "steps": [
@@ -14008,15 +14121,19 @@
                   "stateBefore": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       }
                     ],
-                    "goal": "¬ P"
+                    "goal": "¬P"
                   },
                   "prompt": "Unfold `⊢ ¬ P` by assuming `P`:",
                   "options": [
@@ -14034,12 +14151,16 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       },
                       {
                         "name": "hp",
@@ -14054,12 +14175,16 @@
                   "stateBefore": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       },
                       {
                         "name": "hp",
@@ -14084,12 +14209,16 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       },
                       {
                         "name": "hp",
@@ -14103,12 +14232,16 @@
                   "stateBefore": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       },
                       {
                         "name": "hp",
@@ -14133,12 +14266,16 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "hpq",
                         "type": "P → Q"
                       },
                       {
                         "name": "hnq",
-                        "type": "¬ Q"
+                        "type": "¬Q"
                       },
                       {
                         "name": "hp",
@@ -14245,7 +14382,7 @@
                         "type": "Prop"
                       }
                     ],
-                    "goal": "P → ¬ ¬ P"
+                    "goal": "P → ¬¬P"
                   },
                   "prompt": "Assume `hp : P`:",
                   "options": [
@@ -14272,7 +14409,7 @@
                         "highlight": true
                       }
                     ],
-                    "goal": "¬ ¬ P"
+                    "goal": "¬¬P"
                   }
                 },
                 {
@@ -14287,7 +14424,7 @@
                         "type": "P"
                       }
                     ],
-                    "goal": "¬ ¬ P"
+                    "goal": "¬¬P"
                   },
                   "prompt": "Unfold the outer `¬` by assuming `hnp : ¬ P`:",
                   "options": [
@@ -14314,7 +14451,7 @@
                       },
                       {
                         "name": "hnp",
-                        "type": "¬ P",
+                        "type": "¬P",
                         "highlight": true
                       }
                     ],
@@ -14334,7 +14471,7 @@
                       },
                       {
                         "name": "hnp",
-                        "type": "¬ P"
+                        "type": "¬P"
                       }
                     ],
                     "goal": "False"
@@ -14364,7 +14501,7 @@
                       },
                       {
                         "name": "hnp",
-                        "type": "¬ P"
+                        "type": "¬P"
                       }
                     ],
                     "goal": "No goals",
@@ -14430,7 +14567,7 @@
                   },
                   {
                     "name": "hnp",
-                    "type": "¬ P"
+                    "type": "¬P"
                   }
                 ],
                 "goal": "Q"
@@ -14449,7 +14586,7 @@
                     },
                     {
                       "name": "hnp",
-                      "type": "¬ P"
+                      "type": "¬P"
                     }
                   ],
                   "goal": "False"
@@ -14466,10 +14603,10 @@
                     },
                     {
                       "name": "hnp",
-                      "type": "¬ P"
+                      "type": "¬P"
                     }
                   ],
-                  "goal": "¬ Q"
+                  "goal": "¬Q"
                 },
                 {
                   "hypotheses": [
@@ -14533,10 +14670,10 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
-                    "goal": "¬ P ∧ ¬ Q"
+                    "goal": "¬P ∧ ¬Q"
                   },
                   "prompt": "Split the conjunction `¬ P ∧ ¬ Q`:",
                   "options": [
@@ -14560,10 +14697,10 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
-                    "goal": "¬ P"
+                    "goal": "¬P"
                   }
                 },
                 {
@@ -14576,10 +14713,10 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
-                    "goal": "¬ P"
+                    "goal": "¬P"
                   },
                   "prompt": "Prove `⊢ ¬ P` by contradicting `h : ¬ (P ∨ Q)`:",
                   "options": [
@@ -14603,10 +14740,10 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
-                    "goal": "¬ Q"
+                    "goal": "¬Q"
                   }
                 },
                 {
@@ -14619,10 +14756,10 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
-                    "goal": "¬ Q"
+                    "goal": "¬Q"
                   },
                   "prompt": "Prove `⊢ ¬ Q` symmetrically:",
                   "options": [
@@ -14645,7 +14782,7 @@
                       },
                       {
                         "name": "h",
-                        "type": "¬ (P ∨ Q)"
+                        "type": "¬(P ∨ Q)"
                       }
                     ],
                     "goal": "No goals",
@@ -14867,6 +15004,10 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
                     "name": "h1",
                     "type": "a = b"
                   },
@@ -14882,6 +15023,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "a b c",
+                      "type": "Nat"
+                    },
+                    {
                       "name": "h1",
                       "type": "a = b"
                     },
@@ -14895,6 +15040,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "a b c",
+                      "type": "Nat"
+                    },
+                    {
                       "name": "h1",
                       "type": "a = b"
                     },
@@ -14907,6 +15056,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "a b c",
+                      "type": "Nat"
+                    },
                     {
                       "name": "h1",
                       "type": "a = b"
@@ -14925,13 +15078,17 @@
               "id": "u4-l1-e2",
               "kind": "tactic_step",
               "prompt": "Chain two rewrites to prove equality transitivity",
-              "theoremSignature": "theorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by",
+              "theoremSignature": "theorem eq_chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by",
               "hint": "First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.",
               "explanation": "In Lean 4, `rw` automatically tries `rfl` after rewriting—so `rw [h2]` finishes `c = c`!",
               "steps": [
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
                       {
                         "name": "h1",
                         "type": "a = b"
@@ -14959,6 +15116,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
+                      {
                         "name": "h1",
                         "type": "a = b"
                       },
@@ -14973,6 +15134,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
                       {
                         "name": "h1",
                         "type": "a = b"
@@ -15000,6 +15165,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "a b c",
+                        "type": "Nat"
+                      },
+                      {
                         "name": "h1",
                         "type": "a = b"
                       },
@@ -15017,10 +15186,10 @@
             {
               "id": "u4-l1-e3",
               "kind": "assemble",
-              "prompt": "Rewrite backwards using `←` to prove `b = a` from `h : a = b`",
-              "prefix": "theorem eq_flip (h : a = b) : b = a := by",
-              "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left.",
-              "explanation": "`rw [← h]` replaces `b` with `a`, turning `⊢ b = a` into `a = a`, which `rw` closes!",
+              "prompt": "Rewrite backwards using `←` to prove `b = 5` from `h : 2 + 3 = b`",
+              "prefix": "theorem eq_back (b : Nat) (h : 2 + 3 = b) : b = 5 := by",
+              "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left, turning `b` into `2 + 3`.",
+              "explanation": "`rw [← h]` replaces `b` with `2 + 3`, turning `⊢ b = 5` into `⊢ 2 + 3 = 5`, which `rw` closes by computation. A forward `rw [h]` fails: it looks for `2 + 3` in the goal, and there is none.",
               "answerTokens": [
                 "rw",
                 "[",
@@ -15062,6 +15231,10 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
                     "name": "f",
                     "type": "Nat → Nat"
                   },
@@ -15077,6 +15250,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "a b",
+                      "type": "Nat"
+                    },
+                    {
                       "name": "f",
                       "type": "Nat → Nat"
                     },
@@ -15091,6 +15268,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "a b",
+                      "type": "Nat"
+                    },
+                    {
                       "name": "f",
                       "type": "Nat → Nat"
                     },
@@ -15103,6 +15284,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "a b",
+                      "type": "Nat"
+                    },
                     {
                       "name": "f",
                       "type": "Nat → Nat"
@@ -15675,7 +15860,7 @@
                 "⟩"
               ],
               "distractors": [
-                "h.1",
+                "h.2",
                 "rfl",
                 "intro"
               ]
@@ -15684,13 +15869,17 @@
               "id": "u4-l2-e3",
               "kind": "tactic_step",
               "prompt": "Use `h : P ↔ Q` with `rw` on a proposition!",
-              "theoremSignature": "theorem iff_rw (h : P ↔ Q) (hq : Q) : P := by",
+              "theoremSignature": "theorem iff_rw (P Q : Prop) (h : P ↔ Q) (hq : Q) : P := by",
               "hint": "`rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!",
               "explanation": "In Lean 4, `rw` can rewrite propositions using `↔` hypotheses as well as equalities.",
               "steps": [
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "h",
                         "type": "P ↔ Q"
@@ -15718,6 +15907,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
+                      {
                         "name": "h",
                         "type": "P ↔ Q"
                       },
@@ -15732,6 +15925,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "h",
                         "type": "P ↔ Q"
@@ -15758,6 +15955,10 @@
                   "correctIndex": 0,
                   "stateAfter": {
                     "hypotheses": [
+                      {
+                        "name": "P Q",
+                        "type": "Prop"
+                      },
                       {
                         "name": "h",
                         "type": "P ↔ Q"
@@ -16168,7 +16369,7 @@
                         "type": "P ↔ Q"
                       }
                     ],
-                    "goal": "¬ P ↔ ¬ Q"
+                    "goal": "¬P ↔ ¬Q"
                   },
                   "prompt": "Split `¬ P ↔ ¬ Q` into both directions:",
                   "options": [
@@ -16195,7 +16396,7 @@
                         "type": "P ↔ Q"
                       }
                     ],
-                    "goal": "¬ P → ¬ Q"
+                    "goal": "¬P → ¬Q"
                   }
                 },
                 {
@@ -16211,7 +16412,7 @@
                         "type": "P ↔ Q"
                       }
                     ],
-                    "goal": "¬ P → ¬ Q"
+                    "goal": "¬P → ¬Q"
                   },
                   "prompt": "Prove `¬ P → ¬ Q` (which direction of `h` turns `hq : Q` into `P`?):",
                   "options": [
@@ -16238,7 +16439,7 @@
                         "type": "P ↔ Q"
                       }
                     ],
-                    "goal": "¬ Q → ¬ P"
+                    "goal": "¬Q → ¬P"
                   }
                 },
                 {
@@ -16254,7 +16455,7 @@
                         "type": "P ↔ Q"
                       }
                     ],
-                    "goal": "¬ Q → ¬ P"
+                    "goal": "¬Q → ¬P"
                   },
                   "prompt": "Prove `¬ Q → ¬ P` (which direction of `h` turns `hp : P` into `Q`?):",
                   "options": [
@@ -16504,7 +16705,7 @@
                     "type": "Nat"
                   }
                 ],
-                "goal": "(n + 0) + (0 + m) = m + n"
+                "goal": "n + 0 + (0 + m) = m + n"
               },
               "appliedTactic": "simp",
               "options": [
@@ -17011,7 +17212,7 @@
         {
           "tactic": "∃ x : Nat, P x   (⟨w, proof⟩ / cases)",
           "mathMeaning": "Exhibit a witness w (to prove ∃), or fix an x with P(x) (to use ∃).",
-          "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `use w` followed by proving `P w`). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
+          "summary": "To **prove** `⊢ ∃ x, P x`, give a concrete witness `w` and a proof of `P w` with `exact ⟨w, proof⟩` (or `exists w`, which fills in the witness and leaves `P w` to prove unless it is immediate). To **use** `h : ∃ x, P x`, unpack it with `cases h with | intro x hx =>`.",
           "whenToUse": "`exact ⟨w, proof⟩` when `∃` is in the goal; `cases h with | intro x hx =>` when `∃` is in a hypothesis.",
           "example": "theorem exists_even : ∃ n : Nat, 2 * n = 8 := by\n  exact ⟨4, rfl⟩"
         },
@@ -17053,7 +17254,7 @@
               "explanation": "In dependent type theory, `∀` is a generalized arrow—so `intro n` works identically!",
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "∀ n : Nat, n + 0 = n"
+                "goal": "∀ (n : Nat), n + 0 = n"
               },
               "appliedTactic": "intro n",
               "options": [
@@ -17115,7 +17316,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "∀ x : Nat, ∃ y : Nat, y = x + 1"
+                    "goal": "∀ (x : Nat), ∃ y, y = x + 1"
                   },
                   "prompt": "Pick an arbitrary `x : Nat`:",
                   "options": [
@@ -17138,7 +17339,7 @@
                         "highlight": true
                       }
                     ],
-                    "goal": "∃ y : Nat, y = x + 1"
+                    "goal": "∃ y, y = x + 1"
                   }
                 },
                 {
@@ -17149,7 +17350,7 @@
                         "type": "Nat"
                       }
                     ],
-                    "goal": "∃ y : Nat, y = x + 1"
+                    "goal": "∃ y, y = x + 1"
                   },
                   "prompt": "Provide the witness for `y`:",
                   "options": [
@@ -18507,7 +18708,7 @@
                         "type": "0 + n = n"
                       }
                     ],
-                    "goal": "(0 + n) + 1 = n + 1"
+                    "goal": "(0 + n).succ = n + 1"
                   }
                 },
                 {
@@ -18523,7 +18724,7 @@
                         "type": "0 + n = n"
                       }
                     ],
-                    "goal": "(0 + n) + 1 = n + 1"
+                    "goal": "(0 + n).succ = n + 1"
                   },
                   "prompt": "Rewrite `0 + n` to `n` using `ih`:",
                   "options": [
@@ -19283,8 +19484,8 @@
             {
               "id": "u6-l1-e1",
               "kind": "assemble",
-              "prompt": "Import Mathlib tactics and prove the binomial square identity over ℝ",
-              "hint": "Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.",
+              "prompt": "Prove the binomial square identity over ℝ with a Mathlib tactic",
+              "hint": "Mathlib is already imported here. Close the polynomial identity with `ring`.",
               "explanation": "Mathlib's `ring` normalizes both sides of any commutative ring (or semiring) identity without using hypotheses.",
               "prefix": "theorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := ",
               "answerTokens": [
@@ -19309,7 +19510,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+                    "goal": "3 / 4 + 1 / 4 = 1"
                   },
                   "prompt": "Pick the Mathlib tactic that evaluates rational numbers",
                   "options": [
@@ -20127,17 +20328,20 @@
               "correctLines": [
                 {
                   "id": "l1",
-                  "code": "intro a b ha hb"
+                  "code": "intro a b ha hb",
+                  "indent": 1
                 },
                 {
                   "id": "l2",
-                  "code": "linarith"
+                  "code": "linarith",
+                  "indent": 1
                 }
               ],
               "distractorLines": [
                 {
                   "id": "d1",
-                  "code": "exact ha"
+                  "code": "exact ha",
+                  "indent": 1
                 }
               ]
             },
@@ -20728,17 +20932,25 @@
               "correctLines": [
                 {
                   "id": "c1",
-                  "code": "calc (a + 1) ^ 2 - a ^ 2"
+                  "code": "calc (a + 1) ^ 2 - a ^ 2",
+                  "indent": 1
                 },
                 {
                   "id": "c2",
                   "code": "= (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring",
-                  "indent": 1
+                  "indent": 2
                 },
                 {
                   "id": "c3",
                   "code": "_ = 2 * a + 1 := by ring",
-                  "indent": 1
+                  "indent": 2
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "_ = 2 * a := by ring",
+                  "indent": 2
                 }
               ]
             },
@@ -20780,9 +20992,9 @@
             {
               "id": "u6-l3-e5",
               "kind": "predict_goal",
-              "prompt": "Why does `field_simp` require `hx : x ≠ 0` in context?",
-              "hint": "Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.",
-              "explanation": "If `x ≠ 0` is already in context, `field_simp` discharges the nonzero side condition automatically instead of leaving an extra `x ≠ 0` subgoal.",
+              "prompt": "With `hx : x ≠ 0` in context, what does `field_simp` do to `x * (1 / x) = 1`?",
+              "hint": "`field_simp` cancels `x` against `1 / x` only when it can show `x ≠ 0`, and `hx` says exactly that.",
+              "explanation": "With `hx : x ≠ 0` available, `field_simp` cancels `x * (1 / x)` to `1` and the goal closes. Without `hx` it cannot cancel and stops at `⊢ x / x = 1`; it never adds an `x ≠ 0` subgoal of its own.",
               "stateBefore": {
                 "hypotheses": [
                   {
@@ -20817,18 +21029,26 @@
                     {
                       "name": "x",
                       "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
                     }
                   ],
-                  "goal": "x = 0"
+                  "goal": "x / x = 1"
                 },
                 {
                   "hypotheses": [
                     {
                       "name": "x",
                       "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
                     }
                   ],
-                  "goal": "1 / x = x"
+                  "goal": "x ≠ 0"
                 }
               ],
               "correctIndex": 0
@@ -21444,14 +21664,14 @@
           "mathMeaning": "Two sets are equal iff they have the same elements; two functions iff they agree at every x.",
           "summary": "Applies extensionality to turn `⊢ A = B` (for sets) into `⊢ x ∈ A ↔ x ∈ B`, or `⊢ f = g` (for functions) into `⊢ f x = g x`, introducing an arbitrary `x`.",
           "whenToUse": "As the very first step whenever proving two sets (`Set α`) or two functions (`α → β`) are equal.",
-          "example": "example (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]"
+          "example": "example {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]"
         },
         {
           "tactic": "aesop",
           "mathMeaning": "Automated structural & logical proof search.",
           "summary": "Mathlib's general-purpose proof search tactic that automatically applies `intro`, `cases`, `constructor`, set-membership rules, and registered lemmas.",
           "whenToUse": "For routine set inclusions (`A ∩ B ⊆ B`), logical glue, or straightforward structural goals.",
-          "example": "example (A B : Set α) : A ∩ B ⊆ B := by\n  aesop"
+          "example": "example {α : Type} (A B : Set α) : A ∩ B ⊆ B := by\n  aesop"
         },
         {
           "tactic": "Filter.Tendsto u atTop (𝓝 L)",
@@ -21522,20 +21742,31 @@
               "theoremSignature": "theorem my_dvd_trans (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by",
               "correctLines": [
                 {
+                  "id": "l1",
+                  "code": "rcases hab with ⟨k, rfl⟩",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rcases hbc with ⟨m, rfl⟩",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "use k * m",
+                  "indent": 1
+                },
+                {
+                  "id": "l4",
+                  "code": "ring",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
                   "id": "d1",
-                  "code": "rcases hab with ⟨k, rfl⟩"
-                },
-                {
-                  "id": "d2",
-                  "code": "rcases hbc with ⟨m, rfl⟩"
-                },
-                {
-                  "id": "d3",
-                  "code": "use k * m"
-                },
-                {
-                  "id": "d4",
-                  "code": "ring"
+                  "code": "use k",
+                  "indent": 1
                 }
               ],
               "altAnswers": [
@@ -22289,11 +22520,15 @@
               "prompt": "Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`",
               "hint": "Two sets are equal iff they have the same elements — start with `ext x`!",
               "explanation": "`ext x` reduces `A ∩ B = B ∩ A` to `x ∈ A ∩ B ↔ x ∈ B ∩ A`, which `simp [and_comm]` closes immediately.",
-              "theoremSignature": "theorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by",
+              "theoremSignature": "theorem inter_comm_demo {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by",
               "steps": [
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "α",
+                        "type": "Type"
+                      },
                       {
                         "name": "A B",
                         "type": "Set α"
@@ -22320,6 +22555,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "α",
+                        "type": "Type"
+                      },
+                      {
                         "name": "A B",
                         "type": "Set α"
                       },
@@ -22335,6 +22574,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "α",
+                        "type": "Type"
+                      },
                       {
                         "name": "A B",
                         "type": "Set α"
@@ -22395,8 +22638,8 @@
               "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
               "subtitle": "Introduce the element as `x` and its membership hypothesis as `hx`, then invoke proof search.",
               "hint": "Introduce an element and its membership proof before using aesop.",
-              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
-              "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
+              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules. On its own, `aesop` does not unfold `⊆`, which is why `intro x hx` comes first.",
+              "prefix": "theorem inter_union_sub {α : Type} (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
               "answerTokens": [
                 "by",
                 "intro",
@@ -22450,6 +22693,10 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
                     "name": "A",
                     "type": "Set α"
                   }
@@ -22460,6 +22707,10 @@
               "options": [
                 {
                   "hypotheses": [
+                    {
+                      "name": "α",
+                      "type": "Type"
+                    },
                     {
                       "name": "A",
                       "type": "Set α"
@@ -22475,6 +22726,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "α",
+                      "type": "Type"
+                    },
+                    {
                       "name": "A",
                       "type": "Set α"
                     }
@@ -22483,6 +22738,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "α",
+                      "type": "Type"
+                    },
                     {
                       "name": "A",
                       "type": "Set α"
@@ -23350,7 +23609,7 @@
                         "type": "ℝ"
                       }
                     ],
-                    "goal": "Tendsto (fun _ : ℕ => c) atTop (𝓝 c)"
+                    "goal": "Tendsto (fun x => c) atTop (𝓝 c)"
                   },
                   "prompt": "Close the constant-sequence limit goal",
                   "options": [
@@ -23385,16 +23644,26 @@
               "theoremSignature": "theorem lim_affine (u : ℕ → ℝ) (a : ℝ) (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
               "correctLines": [
                 {
-                  "id": "a1",
-                  "code": "have h1 := hu.const_mul 2"
+                  "id": "l1",
+                  "code": "have h1 := hu.const_mul 2",
+                  "indent": 1
                 },
                 {
-                  "id": "a2",
-                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds"
+                  "id": "l2",
+                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds",
+                  "indent": 1
                 },
                 {
-                  "id": "a3",
-                  "code": "exact h1.add h2"
+                  "id": "l3",
+                  "code": "exact h1.add h2",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact h1.mul h2",
+                  "indent": 1
                 }
               ],
               "altAnswers": [

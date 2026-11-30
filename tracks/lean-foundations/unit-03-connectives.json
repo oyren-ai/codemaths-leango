@@ -75,6 +75,10 @@
           "stateBefore": {
             "hypotheses": [
               {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
                 "name": "hp",
                 "type": "P"
               },
@@ -91,6 +95,10 @@
               "caseLabel": "case left (1 of 2)",
               "hypotheses": [
                 {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
                   "name": "hp",
                   "type": "P"
                 },
@@ -103,6 +111,10 @@
             },
             {
               "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
                 {
                   "name": "h",
                   "type": "P ∧ Q",
@@ -433,7 +445,7 @@
                     "type": "Prop"
                   }
                 ],
-                "goal": "P → Q → P ∧ (Q ∧ P)"
+                "goal": "P → Q → P ∧ Q ∧ P"
               },
               "prompt": "Assume both `hp : P` and `hq : Q`:",
               "options": [
@@ -465,7 +477,7 @@
                     "highlight": true
                   }
                 ],
-                "goal": "P ∧ (Q ∧ P)"
+                "goal": "P ∧ Q ∧ P"
               }
             },
             {
@@ -484,7 +496,7 @@
                     "type": "Q"
                   }
                 ],
-                "goal": "P ∧ (Q ∧ P)"
+                "goal": "P ∧ Q ∧ P"
               },
               "prompt": "Split the outer conjunction `P ∧ (Q ∧ P)`:",
               "options": [
@@ -699,7 +711,7 @@
                     "type": "Prop"
                   }
                 ],
-                "goal": "((P ∧ Q) → R) → P → Q → R"
+                "goal": "(P ∧ Q → R) → P → Q → R"
               },
               "prompt": "Introduce all three premises:",
               "options": [
@@ -974,13 +986,17 @@
           "id": "u3-l2-e1",
           "kind": "tactic_step",
           "prompt": "Prove `P ∨ Q` when you have `hq : Q`",
-          "theoremSignature": "theorem or_right (hq : Q) : P ∨ Q := by",
+          "theoremSignature": "theorem or_right (P Q : Prop) (hq : Q) : P ∨ Q := by",
           "hint": "We have `Q`, which is the RIGHT side of `P ∨ Q`.",
           "explanation": "`right` commits to proving the right disjunct `Q`, changing `⊢ P ∨ Q` to `⊢ Q`.",
           "steps": [
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hq",
                     "type": "Q"
@@ -1004,6 +1020,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hq",
                     "type": "Q"
                   }
@@ -1014,6 +1034,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hq",
                     "type": "Q"
@@ -1036,6 +1060,10 @@
               "correctIndex": 0,
               "stateAfter": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hq",
                     "type": "Q"
@@ -1581,7 +1609,7 @@
                   },
                   {
                     "name": "h",
-                    "type": "(P ∧ Q) ∨ (P ∧ R)"
+                    "type": "P ∧ Q ∨ P ∧ R"
                   }
                 ],
                 "goal": "P ∧ (Q ∨ R)"
@@ -1778,7 +1806,7 @@
                 "type": "Prop"
               }
             ],
-            "goal": "¬ P"
+            "goal": "¬P"
           },
           "appliedTactic": "intro hp",
           "options": [
@@ -1804,7 +1832,7 @@
                 },
                 {
                   "name": "hp",
-                  "type": "¬ P",
+                  "type": "¬P",
                   "highlight": true
                 }
               ],
@@ -1826,7 +1854,7 @@
           "id": "u3-l3-e2",
           "kind": "tactic_step",
           "prompt": "Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`",
-          "theoremSignature": "theorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
+          "theoremSignature": "theorem contrapose (P Q : Prop) (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by",
           "hint": "Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.",
           "explanation": "Because `hnq : Q → False`, applying `hnq` turns `⊢ False` into `⊢ Q`, solved by `hpq hp`.",
           "steps": [
@@ -1834,15 +1862,19 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   }
                 ],
-                "goal": "¬ P"
+                "goal": "¬P"
               },
               "prompt": "Unfold `⊢ ¬ P` by assuming `P`:",
               "options": [
@@ -1860,12 +1892,16 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   },
                   {
                     "name": "hp",
@@ -1880,12 +1916,16 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   },
                   {
                     "name": "hp",
@@ -1910,12 +1950,16 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   },
                   {
                     "name": "hp",
@@ -1929,12 +1973,16 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   },
                   {
                     "name": "hp",
@@ -1959,12 +2007,16 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hpq",
                     "type": "P → Q"
                   },
                   {
                     "name": "hnq",
-                    "type": "¬ Q"
+                    "type": "¬Q"
                   },
                   {
                     "name": "hp",
@@ -2069,7 +2121,7 @@
                     "type": "Prop"
                   }
                 ],
-                "goal": "P → ¬ ¬ P"
+                "goal": "P → ¬¬P"
               },
               "prompt": "Assume `hp : P`:",
               "options": [
@@ -2096,7 +2148,7 @@
                     "highlight": true
                   }
                 ],
-                "goal": "¬ ¬ P"
+                "goal": "¬¬P"
               }
             },
             {
@@ -2111,7 +2163,7 @@
                     "type": "P"
                   }
                 ],
-                "goal": "¬ ¬ P"
+                "goal": "¬¬P"
               },
               "prompt": "Unfold the outer `¬` by assuming `hnp : ¬ P`:",
               "options": [
@@ -2138,7 +2190,7 @@
                   },
                   {
                     "name": "hnp",
-                    "type": "¬ P",
+                    "type": "¬P",
                     "highlight": true
                   }
                 ],
@@ -2158,7 +2210,7 @@
                   },
                   {
                     "name": "hnp",
-                    "type": "¬ P"
+                    "type": "¬P"
                   }
                 ],
                 "goal": "False"
@@ -2188,7 +2240,7 @@
                   },
                   {
                     "name": "hnp",
-                    "type": "¬ P"
+                    "type": "¬P"
                   }
                 ],
                 "goal": "No goals",
@@ -2254,7 +2306,7 @@
               },
               {
                 "name": "hnp",
-                "type": "¬ P"
+                "type": "¬P"
               }
             ],
             "goal": "Q"
@@ -2273,7 +2325,7 @@
                 },
                 {
                   "name": "hnp",
-                  "type": "¬ P"
+                  "type": "¬P"
                 }
               ],
               "goal": "False"
@@ -2290,10 +2342,10 @@
                 },
                 {
                   "name": "hnp",
-                  "type": "¬ P"
+                  "type": "¬P"
                 }
               ],
-              "goal": "¬ Q"
+              "goal": "¬Q"
             },
             {
               "hypotheses": [
@@ -2357,10 +2409,10 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
-                "goal": "¬ P ∧ ¬ Q"
+                "goal": "¬P ∧ ¬Q"
               },
               "prompt": "Split the conjunction `¬ P ∧ ¬ Q`:",
               "options": [
@@ -2384,10 +2436,10 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
-                "goal": "¬ P"
+                "goal": "¬P"
               }
             },
             {
@@ -2400,10 +2452,10 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
-                "goal": "¬ P"
+                "goal": "¬P"
               },
               "prompt": "Prove `⊢ ¬ P` by contradicting `h : ¬ (P ∨ Q)`:",
               "options": [
@@ -2427,10 +2479,10 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
-                "goal": "¬ Q"
+                "goal": "¬Q"
               }
             },
             {
@@ -2443,10 +2495,10 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
-                "goal": "¬ Q"
+                "goal": "¬Q"
               },
               "prompt": "Prove `⊢ ¬ Q` symmetrically:",
               "options": [
@@ -2469,7 +2521,7 @@
                   },
                   {
                     "name": "h",
-                    "type": "¬ (P ∨ Q)"
+                    "type": "¬(P ∨ Q)"
                   }
                 ],
                 "goal": "No goals",

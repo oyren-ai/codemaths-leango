@@ -289,7 +289,7 @@
           "explanation": "Natural-number subtraction in Lean saturates at `0` (`2 - 5 = 0`), so both sides reduce to `0` and `rfl` closes the goal (`No goals`).",
           "stateBefore": {
             "hypotheses": [],
-            "goal": "(2 : Nat) - 5 = 0"
+            "goal": "2 - 5 = 0"
           },
           "appliedTactic": "rfl",
           "options": [
@@ -508,7 +508,7 @@
             "b",
             "→",
             "by",
-            "exact"
+            ","
           ]
         },
         {
@@ -561,7 +561,7 @@
           "explanation": "Lean reduces function application (beta-reduction) and arithmetic automatically, so both sides become `12` and `rfl` leaves `No goals`.",
           "stateBefore": {
             "hypotheses": [],
-            "goal": "(fun x : Nat => x * 3) 4 = 12"
+            "goal": "(fun x => x * 3) 4 = 12"
           },
           "appliedTactic": "rfl",
           "options": [
@@ -819,7 +819,10 @@
           "prompt": "Complete the proof that every n equals itself",
           "prefix": "theorem my_eq_self (n : Nat) :",
           "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
-          "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
+          "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`. Writing `:= rfl` without `by` also works: then `rfl` is the proof term itself.",
+          "altAnswers": [
+            ["n", "=", "n", ":=", "rfl"]
+          ],
           "answerTokens": [
             "n",
             "=",
@@ -1034,7 +1037,7 @@
                 "hypotheses": [
                   { "name": "n m", "type": "Nat" }
                 ],
-                "goal": "n + (m + 1) = (n + m) + 1"
+                "goal": "n + (m + 1) = n + m + 1"
               },
               "prompt": "Pick the tactic that closes this definitional identity:",
               "options": [
@@ -1150,7 +1153,7 @@
             "hypotheses": [
               { "name": "n", "type": "Nat" }
             ],
-            "goal": "n + 2 = (n + 1) + 1"
+            "goal": "n + 2 = n + 1 + 1"
           },
           "appliedTactic": "rfl",
           "options": [

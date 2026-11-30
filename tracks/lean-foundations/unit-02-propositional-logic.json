@@ -287,8 +287,8 @@
           "distractors": [
             "hp",
             "by",
-            "intro",
-            "exact"
+            "→",
+            ","
           ]
         },
         {
@@ -981,11 +981,7 @@
           "stateBefore": {
             "hypotheses": [
               {
-                "name": "P",
-                "type": "Prop"
-              },
-              {
-                "name": "Q",
+                "name": "P Q",
                 "type": "Prop"
               },
               {
@@ -1004,6 +1000,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
                   "name": "hp",
                   "type": "P"
                 },
@@ -1017,6 +1017,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
                   "name": "hp",
                   "type": "P"
                 },
@@ -1029,6 +1033,10 @@
             },
             {
               "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
                 {
                   "name": "hp",
                   "type": "P"
@@ -1051,6 +1059,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"
@@ -1078,6 +1090,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hp",
                     "type": "P"
                   },
@@ -1092,6 +1108,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"
@@ -1118,6 +1138,10 @@
               "correctIndex": 1,
               "stateAfter": {
                 "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"
@@ -1998,15 +2022,7 @@
           "stateBefore": {
             "hypotheses": [
               {
-                "name": "P",
-                "type": "Prop"
-              },
-              {
-                "name": "Q",
-                "type": "Prop"
-              },
-              {
-                "name": "R",
+                "name": "P Q R",
                 "type": "Prop"
               },
               {
@@ -2024,6 +2040,10 @@
           "options": [
             {
               "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
                 {
                   "name": "hp",
                   "type": "P"
@@ -2043,6 +2063,10 @@
             {
               "hypotheses": [
                 {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
                   "name": "hp",
                   "type": "P"
                 },
@@ -2055,6 +2079,10 @@
             },
             {
               "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
                 {
                   "name": "hq",
                   "type": "R",
@@ -2072,7 +2100,10 @@
           "kind": "assemble",
           "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
           "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
-          "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`.",
+          "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`. The `: Q` annotation is optional: `have hq := hpq hp` lets Lean infer the type.",
+          "altAnswers": [
+            ["have", "hq", ":=", "hpq", "hp"]
+          ],
           "answerTokens": [
             "have",
             "hq",
@@ -2084,7 +2115,7 @@
           ],
           "distractors": [
             "apply",
-            "by",
+            "intro",
             "→"
           ]
         },
@@ -2099,6 +2130,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"
@@ -2130,6 +2165,10 @@
               "stateAfter": {
                 "hypotheses": [
                   {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
                     "name": "hp",
                     "type": "P"
                   },
@@ -2153,6 +2192,10 @@
             {
               "stateBefore": {
                 "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"
@@ -2187,6 +2230,10 @@
               "correctIndex": 0,
               "stateAfter": {
                 "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
                   {
                     "name": "hp",
                     "type": "P"

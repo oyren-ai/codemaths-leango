@@ -113,7 +113,7 @@
           "distractors": [
             "#check",
             "def",
-            "+",
+            "*",
             ":="
           ]
         },
@@ -467,7 +467,7 @@
             {
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "(17 / 5) * 5 + 17 % 5 = 17"
+                "goal": "17 / 5 * 5 + 17 % 5 = 17"
               },
               "prompt": "Replace `17 / 5` and `17 % 5` with their evaluated values:",
               "options": [
@@ -502,8 +502,12 @@
                   "note": "Both sides compute to 17"
                 },
                 {
-                  "code": "sorry",
-                  "note": "Leaves the check unproven"
+                  "code": "exact 17",
+                  "note": "`17` is a number, not a proof of the equation"
+                },
+                {
+                  "code": "intro h",
+                  "note": "The goal is an equation, not an implication"
                 }
               ],
               "correctIndex": 0,
@@ -1161,7 +1165,7 @@
             {
               "stateBefore": {
                 "hypotheses": [],
-                "goal": "(-3 : Int) + (-4) = -7"
+                "goal": "-3 + -4 = -7"
               },
               "prompt": "Pick the tactic that verifies `(-3 : Int) + (-4) = -7`:",
               "options": [
@@ -1274,7 +1278,7 @@
                 "type": "Int"
               }
             ],
-            "goal": "(let d : Int := -2; z + d) = z - 2"
+            "goal": "(let d := -2; z + d) = z - 2"
           },
           "appliedTactic": "dsimp",
           "options": [
@@ -1330,7 +1334,7 @@
                     "type": "z = 5"
                   }
                 ],
-                "goal": "(let spend : Int := 12; z - spend) = -7"
+                "goal": "(let spend := 12; z - spend) = -7"
               },
               "prompt": "Expand the local `let` binding `spend`:",
               "options": [
@@ -1385,6 +1389,10 @@
                 {
                   "code": "rfl",
                   "note": "Cannot evaluate unknown z"
+                },
+                {
+                  "code": "exact h",
+                  "note": "`h` proves `z = 5`, not this equation"
                 }
               ],
               "correctIndex": 0,
@@ -1423,8 +1431,12 @@
                   "note": "Evaluates (5 : Int) - 12 to -7"
                 },
                 {
-                  "code": "sorry",
-                  "note": "Leaves the proof incomplete"
+                  "code": "rw [h]",
+                  "note": "The goal no longer contains `z`"
+                },
+                {
+                  "code": "exact h",
+                  "note": "`h` proves `z = 5`, not this equation"
                 }
               ],
               "correctIndex": 0,
