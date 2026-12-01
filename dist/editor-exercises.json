@@ -697,8 +697,8 @@
     "hint": "Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.",
     "explanation": "`dsimp` unfolds the `let` binding `d` to `-2`, producing `z + -2 = z - 2` (it does not automatically rewrite addition of a negative into subtraction).",
     "filename": "u8_l3_e9.lean",
-    "starterCode": "-- LeanGo Exercise: u8-l3-e9\n-- Unit 1: Values, Variables & Types — Types & #check\n-- Prompt: What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?\n-- Hint: Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.\n\nexample (z : Int) : (let d : Int := -2; z + d) = z - 2 := by\n  dsimp\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u8-l3-e9\n-- Unit 1: Values, Variables & Types — Types & #check\n-- Prompt: What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?\n-- Hint: Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.\n\nexample (z : Int) : (let d : Int := -2; z + d) = z - 2 := by\n  dsimp\n  all_goals sorry\n\n-- Expected goal: z + -2 = z - 2\n",
+    "starterCode": "-- LeanGo Exercise: u8-l3-e9\n-- Unit 1: Values, Variables & Types — Types & #check\n-- Prompt: What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?\n-- Hint: Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.\n\nexample (z : Int) : (let d := -2; z + d) = z - 2 := by\n  dsimp\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u8-l3-e9\n-- Unit 1: Values, Variables & Types — Types & #check\n-- Prompt: What does `dsimp` turn `(let d : Int := -2; z + d) = z - 2` into?\n-- Hint: Replace `d` with `-2` inside `z + d`, leaving `z + -2 = z - 2`.\n\nexample (z : Int) : (let d := -2; z + d) = z - 2 := by\n  dsimp\n  all_goals sorry\n\n-- Expected goal: z + -2 = z - 2\n",
     "needsMathlib": false
   },
   {
@@ -1111,8 +1111,8 @@
     "hint": "Follow the pattern `if <cond> then <yes> else <no>`.",
     "explanation": "`if score ≥ 60 then \"pass\" else \"retry\"` checks the score and returns the matching `String`.",
     "filename": "u9_l2_e2.lean",
-    "starterCode": "-- LeanGo Exercise: u9-l2-e2\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`\n-- Hint: Follow the pattern `if <cond> then <yes> else <no>`.\n\ndef grade (score : Nat) : String := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u9-l2-e2\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`\n-- Hint: Follow the pattern `if <cond> then <yes> else <no>`.\n\ndef grade (score : Nat) : String := if score ≥ 60 then \"pass\" else \"retry\"\n",
+    "starterCode": "-- LeanGo Exercise: u9-l2-e2\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`\n-- Hint: Follow the pattern `if <cond> then <yes> else <no>`.\n\ndef grade (score : Nat) : String := by\n  sorry\n\ntheorem grade_pass_test : grade 75 = \"pass\" := by\n  sorry\n\ntheorem grade_retry_test : grade 40 = \"retry\" := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u9-l2-e2\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: Return `\"pass\"` if `score ≥ 60`, otherwise `\"retry\"`\n-- Hint: Follow the pattern `if <cond> then <yes> else <no>`.\n\ndef grade (score : Nat) : String := if score ≥ 60 then \"pass\" else \"retry\"\ntheorem grade_pass_test : grade 75 = \"pass\" := by rfl\ntheorem grade_retry_test : grade 40 = \"retry\" := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1165,8 +1165,8 @@
     "hint": "`if true then x + 1 else 0` simplifies directly to `x + 1`.",
     "explanation": "`simp` knows that `if true then a else b` reduces to `a`, leaving `x + 1 = 1 + x`.",
     "filename": "u9_l2_e5.lean",
-    "starterCode": "-- LeanGo Exercise: u9-l2-e5\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: What does `simp` simplify `(if true then x + 1 else 0) = 1 + x` to?\n-- Hint: `if true then x + 1 else 0` simplifies directly to `x + 1`.\n\nexample (x : Nat) : (if true then x + 1 else 0) = 1 + x := by\n  simp\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u9-l2-e5\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: What does `simp` simplify `(if true then x + 1 else 0) = 1 + x` to?\n-- Hint: `if true then x + 1 else 0` simplifies directly to `x + 1`.\n\nexample (x : Nat) : (if true then x + 1 else 0) = 1 + x := by\n  simp\n  all_goals sorry\n\n-- Expected goal: x + 1 = 1 + x\n",
+    "starterCode": "-- LeanGo Exercise: u9-l2-e5\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: What does `simp` simplify `(if true then x + 1 else 0) = 1 + x` to?\n-- Hint: `if true then x + 1 else 0` simplifies directly to `x + 1`.\n\nexample (x : Nat) : (if true = true then x + 1 else 0) = 1 + x := by\n  simp\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u9-l2-e5\n-- Unit 2: Functions, Conditionals & Booleans — Conditionals & Comparisons\n-- Prompt: What does `simp` simplify `(if true then x + 1 else 0) = 1 + x` to?\n-- Hint: `if true then x + 1 else 0` simplifies directly to `x + 1`.\n\nexample (x : Nat) : (if true = true then x + 1 else 0) = 1 + x := by\n  simp\n  all_goals sorry\n\n-- Expected goal: x + 1 = 1 + x\n",
     "needsMathlib": false
   },
   {
@@ -1381,8 +1381,8 @@
     "hint": "Put `&&` between `hasTicket` and `isOpen`.",
     "explanation": "`hasTicket && isOpen` evaluates to `true` only when both flags are `true`.",
     "filename": "u9_l3_e2.lean",
-    "starterCode": "-- LeanGo Exercise: u9-l3-e2\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Return `true` only when `hasTicket` AND `isOpen` are both `true`\n-- Hint: Put `&&` between `hasTicket` and `isOpen`.\n\ndef canEnter (hasTicket isOpen : Bool) : Bool := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u9-l3-e2\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Return `true` only when `hasTicket` AND `isOpen` are both `true`\n-- Hint: Put `&&` between `hasTicket` and `isOpen`.\n\ndef canEnter (hasTicket isOpen : Bool) : Bool := hasTicket && isOpen\n",
+    "starterCode": "-- LeanGo Exercise: u9-l3-e2\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Return `true` only when `hasTicket` AND `isOpen` are both `true`\n-- Hint: Put `&&` between `hasTicket` and `isOpen`.\n\ndef canEnter (hasTicket isOpen : Bool) : Bool := by\n  sorry\n\ntheorem canEnter_test : canEnter true true = true ∧ canEnter true false = false ∧ canEnter false true = false ∧ canEnter false false = false := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u9-l3-e2\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Return `true` only when `hasTicket` AND `isOpen` are both `true`\n-- Hint: Put `&&` between `hasTicket` and `isOpen`.\n\ndef canEnter (hasTicket isOpen : Bool) : Bool := hasTicket && isOpen\ntheorem canEnter_test : canEnter true true = true ∧ canEnter true false = false ∧ canEnter false true = false ∧ canEnter false false = false := by decide\n",
     "needsMathlib": false
   },
   {
@@ -1399,8 +1399,8 @@
     "hint": "Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.",
     "explanation": "Building small helper functions like `isWeekend` and reusing them inside `isWorkday` keeps programs modular and readable.",
     "filename": "u9_l3_e3.lean",
-    "starterCode": "-- LeanGo Exercise: u9-l3-e3\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Define `isWeekend` (OR) and `isWorkday` (NOT weekend)\n-- Hint: Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.\n\n-- def isWeekend (isSat isSun : Bool) : Bool :=\n--   isSat ___0___ isSun\n-- def isWorkday (isSat isSun : Bool) : Bool :=\n--   ___1___ (isWeekend isSat isSun)\n\ndef isWeekend (isSat isSun : Bool) : Bool := by\n  sorry\n\ndef isWorkday (isSat isSun : Bool) : Bool := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u9-l3-e3\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Define `isWeekend` (OR) and `isWorkday` (NOT weekend)\n-- Hint: Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.\n\ndef isWeekend (isSat isSun : Bool) : Bool :=\n  isSat || isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ! (isWeekend isSat isSun)\n",
+    "starterCode": "-- LeanGo Exercise: u9-l3-e3\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Define `isWeekend` (OR) and `isWorkday` (NOT weekend)\n-- Hint: Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.\n\n-- def isWeekend (isSat isSun : Bool) : Bool :=\n--   isSat ___0___ isSun\n-- def isWorkday (isSat isSun : Bool) : Bool :=\n--   ___1___ (isWeekend isSat isSun)\n-- theorem isWeekend_test : isWeekend true false = true := by rfl\n-- theorem isWorkday_test : isWorkday false false = true := by rfl\n\ndef isWeekend (isSat isSun : Bool) : Bool := by\n  sorry\n\ndef isWorkday (isSat isSun : Bool) : Bool := by\n  sorry\n\ntheorem isWeekend_test : isWeekend true false = true := by\n  sorry\n\ntheorem isWorkday_test : isWorkday false false = true := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u9-l3-e3\n-- Unit 2: Functions, Conditionals & Booleans — Boolean Logic (&&, ||, !)\n-- Prompt: Define `isWeekend` (OR) and `isWorkday` (NOT weekend)\n-- Hint: Use `||` for \"Saturday or Sunday\", and `!` to negate `isWeekend`.\n\ndef isWeekend (isSat isSun : Bool) : Bool :=\n  isSat || isSun\ndef isWorkday (isSat isSun : Bool) : Bool :=\n  ! (isWeekend isSat isSun)\ntheorem isWeekend_test : isWeekend true false = true := by rfl\ntheorem isWorkday_test : isWorkday false false = true := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1669,8 +1669,8 @@
     "hint": "Start with `match n with`, then `| 0 => true`, then `| _ => false`.",
     "explanation": "Lean checks patterns top-to-bottom, so `0` matches the first branch and every positive `Nat` falls through to `| _ => false`.",
     "filename": "u10_l1_e3.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l1-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`\n-- Hint: Start with `match n with`, then `| 0 => true`, then `| _ => false`.\n\ndef isZero (n : Nat) : Bool := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l1-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`\n-- Hint: Start with `match n with`, then `| 0 => true`, then `| _ => false`.\n\ndef isZero (n : Nat) : Bool := match n with | 0 => true | _ => false\n",
+    "starterCode": "-- LeanGo Exercise: u10-l1-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`\n-- Hint: Start with `match n with`, then `| 0 => true`, then `| _ => false`.\n\ndef isZero (n : Nat) : Bool := by\n  sorry\n\ntheorem isZero_test : isZero 0 = true ∧ isZero 3 = false := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l1-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Write `isZero` with `match`: `0` maps to `true`, wildcard `_` maps to `false`\n-- Hint: Start with `match n with`, then `| 0 => true`, then `| _ => false`.\n\ndef isZero (n : Nat) : Bool := match n with | 0 => true | _ => false\ntheorem isZero_test : isZero 0 = true ∧ isZero 3 = false := by decide\n",
     "needsMathlib": false
   },
   {
@@ -1687,8 +1687,8 @@
     "hint": "Return `0` in the base branch and `k` in the `k + 1` branch.",
     "explanation": "`| k + 1 => k` safely extracts the predecessor of any positive natural number (e.g., `predNat 5 = 4`) while `| 0 => 0` keeps `0` at `0`.",
     "filename": "u10_l1_e4.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l1-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Complete `predNat` to return `0` for `0` and `k` for `k + 1`\n-- Hint: Return `0` in the base branch and `k` in the `k + 1` branch.\n\n-- def predNat (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => ___1___\n\ndef predNat (n : Nat) : Nat := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l1-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Complete `predNat` to return `0` for `0` and `k` for `k + 1`\n-- Hint: Return `0` in the base branch and `k` in the `k + 1` branch.\n\ndef predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => k\n",
+    "starterCode": "-- LeanGo Exercise: u10-l1-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Complete `predNat` to return `0` for `0` and `k` for `k + 1`\n-- Hint: Return `0` in the base branch and `k` in the `k + 1` branch.\n\n-- def predNat (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => ___1___\n-- theorem predNat_test : predNat 5 = 4 := by rfl\n\ndef predNat (n : Nat) : Nat := by\n  sorry\n\ntheorem predNat_test : predNat 5 = 4 := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l1-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Pattern Matching (match)\n-- Prompt: Complete `predNat` to return `0` for `0` and `k` for `k + 1`\n-- Hint: Return `0` in the base branch and `k` in the `k + 1` branch.\n\ndef predNat (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => k\ntheorem predNat_test : predNat 5 = 4 := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1921,8 +1921,8 @@
     "hint": "Put `0` for the base case and call `sumTo` recursively on `k`.",
     "explanation": "Because `sumTo` calls itself on the strictly smaller number `k`, Lean automatically verifies that `sumTo` terminates for every `n : Nat`.",
     "filename": "u10_l2_e2.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l2-e2\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `sumTo` (`0 + 1 + … + n`)\n-- Hint: Put `0` for the base case and call `sumTo` recursively on `k`.\n\n-- def sumTo (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) + ___1___ k\n\ndef sumTo (n : Nat) : Nat := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l2-e2\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `sumTo` (`0 + 1 + … + n`)\n-- Hint: Put `0` for the base case and call `sumTo` recursively on `k`.\n\ndef sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => (k + 1) + sumTo k\n",
+    "starterCode": "-- LeanGo Exercise: u10-l2-e2\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `sumTo` (`0 + 1 + … + n`)\n-- Hint: Put `0` for the base case and call `sumTo` recursively on `k`.\n\n-- def sumTo (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) + ___1___ k\n-- theorem sumTo_test : sumTo 3 = 6 := by rfl\n\ndef sumTo (n : Nat) : Nat := by\n  sorry\n\ntheorem sumTo_test : sumTo 3 = 6 := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l2-e2\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `sumTo` (`0 + 1 + … + n`)\n-- Hint: Put `0` for the base case and call `sumTo` recursively on `k`.\n\ndef sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => (k + 1) + sumTo k\ntheorem sumTo_test : sumTo 3 = 6 := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1939,8 +1939,8 @@
     "hint": "Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.",
     "explanation": "If the base case were `0`, multiplying by `0` would collapse every factorial to `0`! With `| 0 => 1`, `fact 4` evaluates to `4 * 3 * 2 * 1 * 1 = 24`.",
     "filename": "u10_l2_e3.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l2-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)\n-- Hint: Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.\n\n-- def fact (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) ___1___ fact k\n\ndef fact (n : Nat) : Nat := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l2-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)\n-- Hint: Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.\n\ndef fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\n",
+    "starterCode": "-- LeanGo Exercise: u10-l2-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)\n-- Hint: Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.\n\n-- def fact (n : Nat) : Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) ___1___ fact k\n-- theorem fact_test : fact 4 = 24 := by rfl\n\ndef fact (n : Nat) : Nat := by\n  sorry\n\ntheorem fact_test : fact 4 = 24 := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l2-e3\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete recursive `fact` (factorial: `0! = 1`, `(k + 1)! = (k + 1) * k!`)\n-- Hint: Use `1` when `n` is `0`, and multiply `(k + 1)` by `fact k` with `*`.\n\ndef fact (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => (k + 1) * fact k\ntheorem fact_test : fact 4 = 24 := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1957,8 +1957,8 @@
     "hint": "Use `[0]` as the base list and `::` to prepend a single element to a list.",
     "explanation": "`(k + 1) :: countdown k` places `k + 1` at the front of the smaller countdown, so `countdown 3` produces `[3, 2, 1, 0]`.",
     "filename": "u10_l2_e4.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l2-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete `countdown` returning `[n, n - 1, …, 0]`\n-- Hint: Use `[0]` as the base list and `::` to prepend a single element to a list.\n\n-- def countdown (n : Nat) : List Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) ___1___ countdown k\n\ndef countdown (n : Nat) : List Nat := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l2-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete `countdown` returning `[n, n - 1, …, 0]`\n-- Hint: Use `[0]` as the base list and `::` to prepend a single element to a list.\n\ndef countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => [0]\n  | k + 1 => (k + 1) :: countdown k\n",
+    "starterCode": "-- LeanGo Exercise: u10-l2-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete `countdown` returning `[n, n - 1, …, 0]`\n-- Hint: Use `[0]` as the base list and `::` to prepend a single element to a list.\n\n-- def countdown (n : Nat) : List Nat :=\n--   match n with\n--   | 0 => ___0___\n--   | k + 1 => (k + 1) ___1___ countdown k\n-- theorem countdown_test : countdown 2 = [2, 1, 0] := by rfl\n\ndef countdown (n : Nat) : List Nat := by\n  sorry\n\ntheorem countdown_test : countdown 2 = [2, 1, 0] := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l2-e4\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Complete `countdown` returning `[n, n - 1, …, 0]`\n-- Hint: Use `[0]` as the base list and `::` to prepend a single element to a list.\n\ndef countdown (n : Nat) : List Nat :=\n  match n with\n  | 0 => [0]\n  | k + 1 => (k + 1) :: countdown k\ntheorem countdown_test : countdown 2 = [2, 1, 0] := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -1975,8 +1975,8 @@
     "hint": "Multiply `2` by the recursive call `pow2 k`.",
     "explanation": "With base case `| 0 => 1` and recursive step `| k + 1 => 2 * pow2 k`, `pow2 4` computes `2 * 2 * 2 * 2 * 1 = 16`.",
     "filename": "u10_l2_e5.lean",
-    "starterCode": "-- LeanGo Exercise: u10-l2-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`\n-- Hint: Multiply `2` by the recursive call `pow2 k`.\n\n-- def pow2 (n : Nat) : Nat :=\n--   match n with\n--   | 0 => 1\n--   | k + 1 => ___\n",
-    "solutionCode": "-- LeanGo Exercise: u10-l2-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`\n-- Hint: Multiply `2` by the recursive call `pow2 k`.\n\ndef pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => 2 * pow2 k\n",
+    "starterCode": "-- LeanGo Exercise: u10-l2-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`\n-- Hint: Multiply `2` by the recursive call `pow2 k`.\n\n-- def pow2 (n : Nat) : Nat :=\n--   match n with\n--   | 0 => 1\n--   | k + 1 => ___\n-- theorem pow2_test : pow2 5 = 32 := by rfl\n",
+    "solutionCode": "-- LeanGo Exercise: u10-l2-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Recursion in Lean 4\n-- Prompt: Build the recursive step for `pow2 (k + 1) = 2 * pow2 k`\n-- Hint: Multiply `2` by the recursive call `pow2 k`.\n\ndef pow2 (n : Nat) : Nat :=\n  match n with\n  | 0 => 1\n  | k + 1 => 2 * pow2 k\ntheorem pow2_test : pow2 5 = 32 := by rfl\n",
     "needsMathlib": false
   },
   {
@@ -2243,7 +2243,7 @@
     "prompt": "Prove that every `Option Nat` is either `some` or `none`",
     "subtitle": "Case-split `o : Option Nat` with `cases o with` and verify both constructors with `rfl`.",
     "hint": "Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.",
-    "explanation": "You just finished the Programming track! In Lean 4, the exact same `Option`, `List`, and `Bool` values you program with can also be verified mathematically—continue to **Foundations** whenever you are ready to write full proofs.",
+    "explanation": "Case-splitting `o : Option Nat` leaves exactly two cases, `none` and `some n`. In each one `o.isSome || o.isNone` computes to `true`, so `rfl` closes it.",
     "filename": "u10_l3_e5.lean",
     "starterCode": "-- LeanGo Exercise: u10-l3-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Lists, Options & Structures\n-- Prompt: Prove that every `Option Nat` is either `some` or `none`\n-- Hint: Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.\n\ntheorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by\n  sorry\n",
     "solutionCode": "-- LeanGo Exercise: u10-l3-e5\n-- Unit 3: Pattern Matching, Recursion & Data — Lists, Options & Structures\n-- Prompt: Prove that every `Option Nat` is either `some` or `none`\n-- Hint: Start with `cases o with`, then handle `| none => rfl` and `| some n => rfl`.\n\ntheorem option_some_or_none (o : Option Nat) : (o.isSome || o.isNone) = true := by\n  cases o with\n  | none => rfl\n  | some n => rfl\n",
@@ -2423,7 +2423,7 @@
     "prompt": "Return a copy of the player `p` whose `score` is one higher, keeping every other field",
     "subtitle": "Inside `def levelUp (p : Player) : Player := …`, use record update syntax: `{ p with field := newValue }` copies `p` and changes only that field.",
     "hint": "Open a brace, name the record you are copying, then `with`, then the one field that changes.",
-    "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged.",
+    "explanation": "`{ p with score := p.score + 1 }` builds a new `Player`: `score` is recomputed from the old value and `name` is copied automatically. Nothing is mutated; `p` itself stays unchanged. That completes the Programming track! The `Option`, `List` and `Bool` values you program with can also be reasoned about with proofs: continue to Lean 4 Foundations whenever you are ready.",
     "filename": "u10_l3_e15.lean",
     "starterCode": "-- LeanGo Exercise: u10-l3-e15\n-- Unit 3: Pattern Matching, Recursion & Data — Lists, Options & Structures\n-- Prompt: Return a copy of the player `p` whose `score` is one higher, keeping every other field\n-- Hint: Open a brace, name the record you are copying, then `with`, then the one field that changes.\n\n-- structure Player where\n--   name : String\n--   score : Nat\n-- \n-- def levelUp (p : Player) : Player := ___\n-- theorem levelUp_score : (levelUp { name := \"Ada\", score := 5 }).score = 6 := by rfl\n-- theorem levelUp_name : (levelUp { name := \"Ada\", score := 5 }).name = \"Ada\" := by rfl\n",
     "solutionCode": "-- LeanGo Exercise: u10-l3-e15\n-- Unit 3: Pattern Matching, Recursion & Data — Lists, Options & Structures\n-- Prompt: Return a copy of the player `p` whose `score` is one higher, keeping every other field\n-- Hint: Open a brace, name the record you are copying, then `with`, then the one field that changes.\n\nstructure Player where\n  name : String\n  score : Nat\n\ndef levelUp (p : Player) : Player := { p with score := p.score + 1 }\ntheorem levelUp_score : (levelUp { name := \"Ada\", score := 5 }).score = 6 := by rfl\ntheorem levelUp_name : (levelUp { name := \"Ada\", score := 5 }).name = \"Ada\" := by rfl\n",
@@ -3431,8 +3431,8 @@
     "hint": "On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.",
     "explanation": "Natural-number subtraction in Lean saturates at `0` (`2 - 5 = 0`), so both sides reduce to `0` and `rfl` closes the goal (`No goals`).",
     "filename": "u1_l1_e11.lean",
-    "starterCode": "-- LeanGo Exercise: u1-l1-e11\n-- Unit 2: Types, Functions & rfl — Values & Types\n-- Prompt: Edge case: what happens when `rfl` checks `(2 : Nat) - 5 = 0`?\n-- Hint: On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.\n\nexample  : (2 : Nat) - 5 = 0 := by\n  rfl\n",
-    "solutionCode": "-- LeanGo Exercise: u1-l1-e11\n-- Unit 2: Types, Functions & rfl — Values & Types\n-- Prompt: Edge case: what happens when `rfl` checks `(2 : Nat) - 5 = 0`?\n-- Hint: On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.\n\nexample  : (2 : Nat) - 5 = 0 := by\n  rfl\n\n-- Expected goal: No goals\n",
+    "starterCode": "-- LeanGo Exercise: u1-l1-e11\n-- Unit 2: Types, Functions & rfl — Values & Types\n-- Prompt: Edge case: what happens when `rfl` checks `(2 : Nat) - 5 = 0`?\n-- Hint: On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.\n\nexample  : 2 - 5 = 0 := by\n  rfl\n",
+    "solutionCode": "-- LeanGo Exercise: u1-l1-e11\n-- Unit 2: Types, Functions & rfl — Values & Types\n-- Prompt: Edge case: what happens when `rfl` checks `(2 : Nat) - 5 = 0`?\n-- Hint: On `Nat`, `2 - 5` evaluates to `0`, matching the right-hand side.\n\nexample  : 2 - 5 = 0 := by\n  rfl\n\n-- Expected goal: No goals\n",
     "needsMathlib": false
   },
   {
@@ -3644,8 +3644,8 @@
     "hint": "`(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.",
     "explanation": "Lean reduces function application (beta-reduction) and arithmetic automatically, so both sides become `12` and `rfl` leaves `No goals`.",
     "filename": "u1_l2_e8.lean",
-    "starterCode": "-- LeanGo Exercise: u1-l2-e8\n-- Unit 2: Types, Functions & rfl — Functions & Maps (fun)\n-- Prompt: What does `rfl` leave after evaluating `(fun x : Nat => x * 3) 4 = 12`?\n-- Hint: `(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.\n\nexample  : (fun x : Nat => x * 3) 4 = 12 := by\n  rfl\n",
-    "solutionCode": "-- LeanGo Exercise: u1-l2-e8\n-- Unit 2: Types, Functions & rfl — Functions & Maps (fun)\n-- Prompt: What does `rfl` leave after evaluating `(fun x : Nat => x * 3) 4 = 12`?\n-- Hint: `(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.\n\nexample  : (fun x : Nat => x * 3) 4 = 12 := by\n  rfl\n\n-- Expected goal: No goals\n",
+    "starterCode": "-- LeanGo Exercise: u1-l2-e8\n-- Unit 2: Types, Functions & rfl — Functions & Maps (fun)\n-- Prompt: What does `rfl` leave after evaluating `(fun x : Nat => x * 3) 4 = 12`?\n-- Hint: `(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.\n\nexample  : (fun x => x * 3) 4 = 12 := by\n  rfl\n",
+    "solutionCode": "-- LeanGo Exercise: u1-l2-e8\n-- Unit 2: Types, Functions & rfl — Functions & Maps (fun)\n-- Prompt: What does `rfl` leave after evaluating `(fun x : Nat => x * 3) 4 = 12`?\n-- Hint: `(fun x : Nat => x * 3) 4` simplifies to `12`, matching the right-hand side.\n\nexample  : (fun x => x * 3) 4 = 12 := by\n  rfl\n\n-- Expected goal: No goals\n",
     "needsMathlib": false
   },
   {
@@ -3802,7 +3802,7 @@
     "kind": "assemble",
     "prompt": "Complete the proof that every n equals itself",
     "hint": "State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.",
-    "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`.",
+    "explanation": "`:= by` switches from the theorem statement into tactic mode, where `rfl` finishes `n = n`. Writing `:= rfl` without `by` also works: then `rfl` is the proof term itself.",
     "filename": "u1_l3_e2.lean",
     "starterCode": "-- LeanGo Exercise: u1-l3-e2\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Complete the proof that every n equals itself\n-- Hint: State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.\n\ntheorem my_eq_self (n : Nat) : (sorry : Prop) := by\n  sorry\n",
     "solutionCode": "-- LeanGo Exercise: u1-l3-e2\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Complete the proof that every n equals itself\n-- Hint: State `n = n`, enter tactic mode with `:= by`, and finish with `rfl`.\n\ntheorem my_eq_self (n : Nat) : n = n := by rfl\n",
@@ -4018,8 +4018,8 @@
     "hint": "Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!",
     "explanation": "Because `Nat.add` recurses on its second argument and `2 = 1 + 1`, `n + 2` reduces definitionally to `(n + 1) + 1` — so `rfl` solves it with `No goals`!",
     "filename": "u1_l3_e14.lean",
-    "starterCode": "-- LeanGo Exercise: u1-l3-e14\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Subtle definitional equality: does `rfl` prove `n + 2 = (n + 1) + 1`?\n-- Hint: Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!\n\nexample (n : Nat) : n + 2 = (n + 1) + 1 := by\n  rfl\n",
-    "solutionCode": "-- LeanGo Exercise: u1-l3-e14\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Subtle definitional equality: does `rfl` prove `n + 2 = (n + 1) + 1`?\n-- Hint: Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!\n\nexample (n : Nat) : n + 2 = (n + 1) + 1 := by\n  rfl\n\n-- Expected goal: No goals\n",
+    "starterCode": "-- LeanGo Exercise: u1-l3-e14\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Subtle definitional equality: does `rfl` prove `n + 2 = (n + 1) + 1`?\n-- Hint: Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!\n\nexample (n : Nat) : n + 2 = n + 1 + 1 := by\n  rfl\n",
+    "solutionCode": "-- LeanGo Exercise: u1-l3-e14\n-- Unit 2: Types, Functions & rfl — Reflexivity & rfl\n-- Prompt: Subtle definitional equality: does `rfl` prove `n + 2 = (n + 1) + 1`?\n-- Hint: Since `2` is a concrete constant on the right, `n + 2` unfolds to `(n + 1) + 1` by definition!\n\nexample (n : Nat) : n + 2 = n + 1 + 1 := by\n  rfl\n\n-- Expected goal: No goals\n",
     "needsMathlib": false
   },
   {
@@ -4310,8 +4310,8 @@
     "hint": "Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.",
     "explanation": "`apply hpq` matches the conclusion `Q` with the current goal and leaves its premise `P` as the new goal.",
     "filename": "u2_l2_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u2-l2-e1\n-- Unit 3: Propositional Logic — Backward Reasoning\n-- Prompt: What is the new goal after `apply hpq`?\n-- Hint: Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.\n\nexample (P : Prop) (Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  apply hpq\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u2-l2-e1\n-- Unit 3: Propositional Logic — Backward Reasoning\n-- Prompt: What is the new goal after `apply hpq`?\n-- Hint: Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.\n\nexample (P : Prop) (Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  apply hpq\n  all_goals sorry\n\n-- Expected goal: P\n",
+    "starterCode": "-- LeanGo Exercise: u2-l2-e1\n-- Unit 3: Propositional Logic — Backward Reasoning\n-- Prompt: What is the new goal after `apply hpq`?\n-- Hint: Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.\n\nexample (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  apply hpq\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u2-l2-e1\n-- Unit 3: Propositional Logic — Backward Reasoning\n-- Prompt: What is the new goal after `apply hpq`?\n-- Hint: Since `hpq : P → Q` produces `Q`, proving `P` is now enough to prove `Q`.\n\nexample (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  apply hpq\n  all_goals sorry\n\n-- Expected goal: P\n",
     "needsMathlib": false
   },
   {
@@ -4568,8 +4568,8 @@
     "hint": "`have` proves a new local hypothesis without changing the target goal `⊢ R`.",
     "explanation": "`have hq : Q := hpq hp` applies `hpq` to `hp` forward and adds `hq : Q` to your context.",
     "filename": "u2_l3_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u2-l3-e1\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: How does `have` update the Infoview?\n-- Hint: `have` proves a new local hypothesis without changing the target goal `⊢ R`.\n\nexample (P : Prop) (Q : Prop) (R : Prop) (hp : P) (hpq : P → Q) : R := by\n  have hq : Q := hpq hp\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u2-l3-e1\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: How does `have` update the Infoview?\n-- Hint: `have` proves a new local hypothesis without changing the target goal `⊢ R`.\n\nexample (P : Prop) (Q : Prop) (R : Prop) (hp : P) (hpq : P → Q) : R := by\n  have hq : Q := hpq hp\n  all_goals sorry\n\n-- Expected goal: R\n",
+    "starterCode": "-- LeanGo Exercise: u2-l3-e1\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: How does `have` update the Infoview?\n-- Hint: `have` proves a new local hypothesis without changing the target goal `⊢ R`.\n\nexample (P Q R : Prop) (hp : P) (hpq : P → Q) : R := by\n  have hq : Q := hpq hp\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u2-l3-e1\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: How does `have` update the Infoview?\n-- Hint: `have` proves a new local hypothesis without changing the target goal `⊢ R`.\n\nexample (P Q R : Prop) (hp : P) (hpq : P → Q) : R := by\n  have hq : Q := hpq hp\n  all_goals sorry\n\n-- Expected goal: R\n",
     "needsMathlib": false
   },
   {
@@ -4583,7 +4583,7 @@
     "kind": "assemble",
     "prompt": "Derive `hq : Q` forward from `hpq` and `hp`",
     "hint": "Pattern: `have <name> : <Type> := <proof term>`.",
-    "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`.",
+    "explanation": "Since `hpq : P → Q` is a function and `hp : P`, `hpq hp` has type `Q`. The `: Q` annotation is optional: `have hq := hpq hp` lets Lean infer the type.",
     "filename": "u2_l3_e2.lean",
     "starterCode": "-- LeanGo Exercise: u2-l3-e2\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: Derive `hq : Q` forward from `hpq` and `hp`\n-- Hint: Pattern: `have <name> : <Type> := <proof term>`.\n\n-- example (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n--   ___\n--   exact hq\n",
     "solutionCode": "-- LeanGo Exercise: u2-l3-e2\n-- Unit 3: Propositional Logic — Forward Steps with have\n-- Prompt: Derive `hq : Q` forward from `hpq` and `hp`\n-- Hint: Pattern: `have <name> : <Type> := <proof term>`.\n\nexample (P Q : Prop) (hp : P) (hpq : P → Q) : Q := by\n  have hq : Q := hpq hp\n  exact hq\n",
@@ -4828,8 +4828,8 @@
     "hint": "To prove both `P` and `Q`, Lean splits your goal into two subgoals.",
     "explanation": "`constructor` applies `And.intro`, turning `⊢ P ∧ Q` into subgoal 1 (`⊢ P`) and subgoal 2 (`⊢ Q`).",
     "filename": "u3_l1_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u3-l1-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Conjunction ∧\n-- Prompt: What does `constructor` do to `⊢ P ∧ Q`?\n-- Hint: To prove both `P` and `Q`, Lean splits your goal into two subgoals.\n\nexample (hp : P) (hq : Q) : P ∧ Q := by\n  constructor\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u3-l1-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Conjunction ∧\n-- Prompt: What does `constructor` do to `⊢ P ∧ Q`?\n-- Hint: To prove both `P` and `Q`, Lean splits your goal into two subgoals.\n\nexample (hp : P) (hq : Q) : P ∧ Q := by\n  constructor\n  all_goals sorry\n\n-- Expected goal: P   -- followed by ⊢ Q\n",
+    "starterCode": "-- LeanGo Exercise: u3-l1-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Conjunction ∧\n-- Prompt: What does `constructor` do to `⊢ P ∧ Q`?\n-- Hint: To prove both `P` and `Q`, Lean splits your goal into two subgoals.\n\nexample (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by\n  constructor\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u3-l1-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Conjunction ∧\n-- Prompt: What does `constructor` do to `⊢ P ∧ Q`?\n-- Hint: To prove both `P` and `Q`, Lean splits your goal into two subgoals.\n\nexample (P Q : Prop) (hp : P) (hq : Q) : P ∧ Q := by\n  constructor\n  all_goals sorry\n\n-- Expected goal: P   -- followed by ⊢ Q\n",
     "needsMathlib": false
   },
   {
@@ -5083,8 +5083,8 @@
     "hint": "We have `Q`, which is the RIGHT side of `P ∨ Q`.",
     "explanation": "`right` commits to proving the right disjunct `Q`, changing `⊢ P ∨ Q` to `⊢ Q`.",
     "filename": "u3_l2_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u3-l2-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Disjunction ∨\n-- Prompt: Prove `P ∨ Q` when you have `hq : Q`\n-- Hint: We have `Q`, which is the RIGHT side of `P ∨ Q`.\n\ntheorem or_right (hq : Q) : P ∨ Q := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u3-l2-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Disjunction ∨\n-- Prompt: Prove `P ∨ Q` when you have `hq : Q`\n-- Hint: We have `Q`, which is the RIGHT side of `P ∨ Q`.\n\ntheorem or_right (hq : Q) : P ∨ Q := by\n  right\n  exact hq\n",
+    "starterCode": "-- LeanGo Exercise: u3-l2-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Disjunction ∨\n-- Prompt: Prove `P ∨ Q` when you have `hq : Q`\n-- Hint: We have `Q`, which is the RIGHT side of `P ∨ Q`.\n\ntheorem or_right (P Q : Prop) (hq : Q) : P ∨ Q := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u3-l2-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — Disjunction ∨\n-- Prompt: Prove `P ∨ Q` when you have `hq : Q`\n-- Hint: We have `Q`, which is the RIGHT side of `P ∨ Q`.\n\ntheorem or_right (P Q : Prop) (hq : Q) : P ∨ Q := by\n  right\n  exact hq\n",
     "needsMathlib": false
   },
   {
@@ -5338,8 +5338,8 @@
     "hint": "Treat `⊢ ¬ P` exactly like `⊢ P → False`.",
     "explanation": "In Lean 4, `¬ P` is definitionally `P → False`, so `intro hp` gives `hp : P` and goal `⊢ False`!",
     "filename": "u3_l3_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u3-l3-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Since `¬ P` means `P → False`, what does `intro hp` leave?\n-- Hint: Treat `⊢ ¬ P` exactly like `⊢ P → False`.\n\nexample (P : Prop) : ¬ P := by\n  intro hp\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u3-l3-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Since `¬ P` means `P → False`, what does `intro hp` leave?\n-- Hint: Treat `⊢ ¬ P` exactly like `⊢ P → False`.\n\nexample (P : Prop) : ¬ P := by\n  intro hp\n  all_goals sorry\n\n-- Expected goal: False\n",
+    "starterCode": "-- LeanGo Exercise: u3-l3-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Since `¬ P` means `P → False`, what does `intro hp` leave?\n-- Hint: Treat `⊢ ¬ P` exactly like `⊢ P → False`.\n\nexample (P : Prop) : ¬P := by\n  intro hp\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u3-l3-e1\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Since `¬ P` means `P → False`, what does `intro hp` leave?\n-- Hint: Treat `⊢ ¬ P` exactly like `⊢ P → False`.\n\nexample (P : Prop) : ¬P := by\n  intro hp\n  all_goals sorry\n\n-- Expected goal: False\n",
     "needsMathlib": false
   },
   {
@@ -5355,8 +5355,8 @@
     "hint": "Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.",
     "explanation": "Because `hnq : Q → False`, applying `hnq` turns `⊢ False` into `⊢ Q`, solved by `hpq hp`.",
     "filename": "u3_l3_e2.lean",
-    "starterCode": "-- LeanGo Exercise: u3-l3-e2\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`\n-- Hint: Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.\n\ntheorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u3-l3-e2\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`\n-- Hint: Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.\n\ntheorem contrapose (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by\n  intro hp\n  apply hnq\n  exact hpq hp\n",
+    "starterCode": "-- LeanGo Exercise: u3-l3-e2\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`\n-- Hint: Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.\n\ntheorem contrapose (P Q : Prop) (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u3-l3-e2\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: Prove the contrapositive `(P → Q) → ¬ Q → ¬ P`\n-- Hint: Assume `hp : P` to reach `⊢ False`, then apply `hnq : Q → False`, then give `hpq hp`.\n\ntheorem contrapose (P Q : Prop) (hpq : P → Q) (hnq : ¬ Q) : ¬ P := by\n  intro hp\n  apply hnq\n  exact hpq hp\n",
     "needsMathlib": false
   },
   {
@@ -5474,8 +5474,8 @@
     "hint": "`exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.",
     "explanation": "`exfalso` keeps all hypotheses unchanged and replaces any goal `⊢ Q` with `⊢ False`.",
     "filename": "u3_l3_e9.lean",
-    "starterCode": "-- LeanGo Exercise: u3-l3-e9\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: What does `exfalso` do when your goal is an arbitrary proposition `⊢ Q`?\n-- Hint: `exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.\n\nexample (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  exfalso\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u3-l3-e9\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: What does `exfalso` do when your goal is an arbitrary proposition `⊢ Q`?\n-- Hint: `exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.\n\nexample (P Q : Prop) (hp : P) (hnp : ¬ P) : Q := by\n  exfalso\n  all_goals sorry\n\n-- Expected goal: False\n",
+    "starterCode": "-- LeanGo Exercise: u3-l3-e9\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: What does `exfalso` do when your goal is an arbitrary proposition `⊢ Q`?\n-- Hint: `exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.\n\nexample (P Q : Prop) (hp : P) (hnp : ¬P) : Q := by\n  exfalso\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u3-l3-e9\n-- Unit 4: Connectives: ∧, ∨, ¬ — True, False & ¬\n-- Prompt: What does `exfalso` do when your goal is an arbitrary proposition `⊢ Q`?\n-- Hint: `exfalso` applies `False.elim`: if you can prove `False`, you can prove anything.\n\nexample (P Q : Prop) (hp : P) (hnp : ¬P) : Q := by\n  exfalso\n  all_goals sorry\n\n-- Expected goal: False\n",
     "needsMathlib": false
   },
   {
@@ -5593,8 +5593,8 @@
     "hint": "`rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.",
     "explanation": "Substituting `h1 : a = b` into `⊢ a = c` rewrites the left side to `b`, leaving `⊢ b = c`.",
     "filename": "u4_l1_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l1-e1\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What does `rw [h1]` leave when proving `a = c`?\n-- Hint: `rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.\n\nexample (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l1-e1\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What does `rw [h1]` leave when proving `a = c`?\n-- Hint: `rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.\n\nexample (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  all_goals sorry\n\n-- Expected goal: b = c\n",
+    "starterCode": "-- LeanGo Exercise: u4-l1-e1\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What does `rw [h1]` leave when proving `a = c`?\n-- Hint: `rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.\n\nexample (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l1-e1\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What does `rw [h1]` leave when proving `a = c`?\n-- Hint: `rw [h1]` replaces `a` with `b` in the goal `⊢ a = c`.\n\nexample (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  all_goals sorry\n\n-- Expected goal: b = c\n",
     "needsMathlib": false
   },
   {
@@ -5610,8 +5610,8 @@
     "hint": "First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.",
     "explanation": "In Lean 4, `rw` automatically tries `rfl` after rewriting—so `rw [h2]` finishes `c = c`!",
     "filename": "u4_l1_e2.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l1-e2\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Chain two rewrites to prove equality transitivity\n-- Hint: First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.\n\ntheorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l1-e2\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Chain two rewrites to prove equality transitivity\n-- Hint: First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.\n\ntheorem eq_chain (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  rw [h2]\n",
+    "starterCode": "-- LeanGo Exercise: u4-l1-e2\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Chain two rewrites to prove equality transitivity\n-- Hint: First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.\n\ntheorem eq_chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l1-e2\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Chain two rewrites to prove equality transitivity\n-- Hint: First rewrite `a` into `b` with `rw [h1]`, then `b` into `c` with `rw [h2]`.\n\ntheorem eq_chain (a b c : Nat) (h1 : a = b) (h2 : b = c) : a = c := by\n  rw [h1]\n  rw [h2]\n",
     "needsMathlib": false
   },
   {
@@ -5623,12 +5623,12 @@
     "lessonOrder": 13,
     "lessonTitle": "Rewriting with rw",
     "kind": "assemble",
-    "prompt": "Rewrite backwards using `←` to prove `b = a` from `h : a = b`",
-    "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left.",
-    "explanation": "`rw [← h]` replaces `b` with `a`, turning `⊢ b = a` into `a = a`, which `rw` closes!",
+    "prompt": "Rewrite backwards using `←` to prove `b = 5` from `h : 2 + 3 = b`",
+    "hint": "Use `←` before `h` inside square brackets to rewrite right-to-left, turning `b` into `2 + 3`.",
+    "explanation": "`rw [← h]` replaces `b` with `2 + 3`, turning `⊢ b = 5` into `⊢ 2 + 3 = 5`, which `rw` closes by computation. A forward `rw [h]` fails: it looks for `2 + 3` in the goal, and there is none.",
     "filename": "u4_l1_e3.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l1-e3\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Rewrite backwards using `←` to prove `b = a` from `h : a = b`\n-- Hint: Use `←` before `h` inside square brackets to rewrite right-to-left.\n\ntheorem eq_flip (h : a = b) : b = a := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l1-e3\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Rewrite backwards using `←` to prove `b = a` from `h : a = b`\n-- Hint: Use `←` before `h` inside square brackets to rewrite right-to-left.\n\ntheorem eq_flip (h : a = b) : b = a := by rw [ ← h ]\n",
+    "starterCode": "-- LeanGo Exercise: u4-l1-e3\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Rewrite backwards using `←` to prove `b = 5` from `h : 2 + 3 = b`\n-- Hint: Use `←` before `h` inside square brackets to rewrite right-to-left, turning `b` into `2 + 3`.\n\ntheorem eq_back (b : Nat) (h : 2 + 3 = b) : b = 5 := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l1-e3\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: Rewrite backwards using `←` to prove `b = 5` from `h : 2 + 3 = b`\n-- Hint: Use `←` before `h` inside square brackets to rewrite right-to-left, turning `b` into `2 + 3`.\n\ntheorem eq_back (b : Nat) (h : 2 + 3 = b) : b = 5 := by rw [ ← h ]\n",
     "needsMathlib": false
   },
   {
@@ -5661,8 +5661,8 @@
     "hint": "`h : a = b` backwards turns `b` into `a`, making both sides `f a`!",
     "explanation": "`rw [← h]` rewrites `f b = f a` to `f a = f a`, and Lean 4 `rw` closes reflexive goals automatically.",
     "filename": "u4_l1_e5.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l1-e5\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What happens after `rw [← h]` on `⊢ f b = f a`?\n-- Hint: `h : a = b` backwards turns `b` into `a`, making both sides `f a`!\n\nexample (f : Nat → Nat) (h : a = b) : f b = f a := by\n  rw [← h]\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l1-e5\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What happens after `rw [← h]` on `⊢ f b = f a`?\n-- Hint: `h : a = b` backwards turns `b` into `a`, making both sides `f a`!\n\nexample (f : Nat → Nat) (h : a = b) : f b = f a := by\n  rw [← h]\n\n-- Expected goal: No goals\n",
+    "starterCode": "-- LeanGo Exercise: u4-l1-e5\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What happens after `rw [← h]` on `⊢ f b = f a`?\n-- Hint: `h : a = b` backwards turns `b` into `a`, making both sides `f a`!\n\nexample (a b : Nat) (f : Nat → Nat) (h : a = b) : f b = f a := by\n  rw [← h]\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l1-e5\n-- Unit 5: Equality, ↔ & Automation — Rewriting with rw\n-- Prompt: What happens after `rw [← h]` on `⊢ f b = f a`?\n-- Hint: `h : a = b` backwards turns `b` into `a`, making both sides `f a`!\n\nexample (a b : Nat) (f : Nat → Nat) (h : a = b) : f b = f a := by\n  rw [← h]\n\n-- Expected goal: No goals\n",
     "needsMathlib": false
   },
   {
@@ -5882,8 +5882,8 @@
     "hint": "`rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!",
     "explanation": "In Lean 4, `rw` can rewrite propositions using `↔` hypotheses as well as equalities.",
     "filename": "u4_l2_e3.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l2-e3\n-- Unit 5: Equality, ↔ & Automation — Bi-implication ↔\n-- Prompt: Use `h : P ↔ Q` with `rw` on a proposition!\n-- Hint: `rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!\n\ntheorem iff_rw (h : P ↔ Q) (hq : Q) : P := by\n  sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l2-e3\n-- Unit 5: Equality, ↔ & Automation — Bi-implication ↔\n-- Prompt: Use `h : P ↔ Q` with `rw` on a proposition!\n-- Hint: `rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!\n\ntheorem iff_rw (h : P ↔ Q) (hq : Q) : P := by\n  rw [h]\n  exact hq\n",
+    "starterCode": "-- LeanGo Exercise: u4-l2-e3\n-- Unit 5: Equality, ↔ & Automation — Bi-implication ↔\n-- Prompt: Use `h : P ↔ Q` with `rw` on a proposition!\n-- Hint: `rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!\n\ntheorem iff_rw (P Q : Prop) (h : P ↔ Q) (hq : Q) : P := by\n  sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l2-e3\n-- Unit 5: Equality, ↔ & Automation — Bi-implication ↔\n-- Prompt: Use `h : P ↔ Q` with `rw` on a proposition!\n-- Hint: `rw [h]` works on `↔` just like `=`—replacing `P` with `Q` in the goal!\n\ntheorem iff_rw (P Q : Prop) (h : P ↔ Q) (hq : Q) : P := by\n  rw [h]\n  exact hq\n",
     "needsMathlib": false
   },
   {
@@ -6188,8 +6188,8 @@
     "hint": "`simp` strips `+ 0` and `0 +`, but does NOT commute `n + m` automatically (commutativity would loop!).",
     "explanation": "`simp` applies `Nat.add_zero` and `Nat.zero_add`, simplifying the goal to `⊢ n + m = m + n`.",
     "filename": "u4_l3_e6.lean",
-    "starterCode": "-- LeanGo Exercise: u4-l3-e6\n-- Unit 5: Equality, ↔ & Automation — simp & omega\n-- Prompt: What goal does `simp` leave on `⊢ (n + 0) + (0 + m) = m + n`?\n-- Hint: `simp` strips `+ 0` and `0 +`, but does NOT commute `n + m` automatically (commutativity would loop!).\n\nexample (n m : Nat) : (n + 0) + (0 + m) = m + n := by\n  simp\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u4-l3-e6\n-- Unit 5: Equality, ↔ & Automation — simp & omega\n-- Prompt: What goal does `simp` leave on `⊢ (n + 0) + (0 + m) = m + n`?\n-- Hint: `simp` strips `+ 0` and `0 +`, but does NOT commute `n + m` automatically (commutativity would loop!).\n\nexample (n m : Nat) : (n + 0) + (0 + m) = m + n := by\n  simp\n  all_goals sorry\n\n-- Expected goal: n + m = m + n\n",
+    "starterCode": "-- LeanGo Exercise: u4-l3-e6\n-- Unit 5: Equality, ↔ & Automation — simp & omega\n-- Prompt: What goal does `simp` leave on `⊢ (n + 0) + (0 + m) = m + n`?\n-- Hint: `simp` strips `+ 0` and `0 +`, but does NOT commute `n + m` automatically (commutativity would loop!).\n\nexample (n m : Nat) : n + 0 + (0 + m) = m + n := by\n  simp\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u4-l3-e6\n-- Unit 5: Equality, ↔ & Automation — simp & omega\n-- Prompt: What goal does `simp` leave on `⊢ (n + 0) + (0 + m) = m + n`?\n-- Hint: `simp` strips `+ 0` and `0 +`, but does NOT commute `n + m` automatically (commutativity would loop!).\n\nexample (n m : Nat) : n + 0 + (0 + m) = m + n := by\n  simp\n  all_goals sorry\n\n-- Expected goal: n + m = m + n\n",
     "needsMathlib": false
   },
   {
@@ -6358,8 +6358,8 @@
     "hint": "Just like `→`, `intro n` moves the bound variable `n : Nat` into context.",
     "explanation": "In dependent type theory, `∀` is a generalized arrow—so `intro n` works identically!",
     "filename": "u5_l1_e1.lean",
-    "starterCode": "-- LeanGo Exercise: u5-l1-e1\n-- Unit 6: Quantifiers & Induction — For All ∀ & Exists ∃\n-- Prompt: What does `intro n` do to a `∀` goal?\n-- Hint: Just like `→`, `intro n` moves the bound variable `n : Nat` into context.\n\nexample  : ∀ n : Nat, n + 0 = n := by\n  intro n\n  all_goals sorry\n",
-    "solutionCode": "-- LeanGo Exercise: u5-l1-e1\n-- Unit 6: Quantifiers & Induction — For All ∀ & Exists ∃\n-- Prompt: What does `intro n` do to a `∀` goal?\n-- Hint: Just like `→`, `intro n` moves the bound variable `n : Nat` into context.\n\nexample  : ∀ n : Nat, n + 0 = n := by\n  intro n\n  all_goals sorry\n\n-- Expected goal: n + 0 = n\n",
+    "starterCode": "-- LeanGo Exercise: u5-l1-e1\n-- Unit 6: Quantifiers & Induction — For All ∀ & Exists ∃\n-- Prompt: What does `intro n` do to a `∀` goal?\n-- Hint: Just like `→`, `intro n` moves the bound variable `n : Nat` into context.\n\nexample  : ∀ (n : Nat), n + 0 = n := by\n  intro n\n  all_goals sorry\n",
+    "solutionCode": "-- LeanGo Exercise: u5-l1-e1\n-- Unit 6: Quantifiers & Induction — For All ∀ & Exists ∃\n-- Prompt: What does `intro n` do to a `∀` goal?\n-- Hint: Just like `→`, `intro n` moves the bound variable `n : Nat` into context.\n\nexample  : ∀ (n : Nat), n + 0 = n := by\n  intro n\n  all_goals sorry\n\n-- Expected goal: n + 0 = n\n",
     "needsMathlib": false
   },
   {
@@ -7119,12 +7119,12 @@
     "lessonOrder": 19,
     "lessonTitle": "ring & norm_num",
     "kind": "assemble",
-    "prompt": "Import Mathlib tactics and prove the binomial square identity over ℝ",
-    "hint": "Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.",
+    "prompt": "Prove the binomial square identity over ℝ with a Mathlib tactic",
+    "hint": "Mathlib is already imported here. Close the polynomial identity with `ring`.",
     "explanation": "Mathlib's `ring` normalizes both sides of any commutative ring (or semiring) identity without using hypotheses.",
     "filename": "u6_l1_e1.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l1-e1\n-- Unit 7: Mathlib Algebra & Solvers — ring & norm_num\n-- Prompt: Import Mathlib tactics and prove the binomial square identity over ℝ\n-- Hint: Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.\n\ntheorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by\n  sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l1-e1\n-- Unit 7: Mathlib Algebra & Solvers — ring & norm_num\n-- Prompt: Import Mathlib tactics and prove the binomial square identity over ℝ\n-- Hint: Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.\n\ntheorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l1-e1\n-- Unit 7: Mathlib Algebra & Solvers — ring & norm_num\n-- Prompt: Prove the binomial square identity over ℝ with a Mathlib tactic\n-- Hint: Mathlib is already imported here. Close the polynomial identity with `ring`.\n\ntheorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by\n  sorry\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l1-e1\n-- Unit 7: Mathlib Algebra & Solvers — ring & norm_num\n-- Prompt: Prove the binomial square identity over ℝ with a Mathlib tactic\n-- Hint: Mathlib is already imported here. Close the polynomial identity with `ring`.\n\ntheorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring\n",
     "needsMathlib": true
   },
   {
@@ -7651,7 +7651,7 @@
     "explanation": "`calc` blocks mirror textbook multi-line derivations while Lean verifies every single step.",
     "filename": "u6_l3_e2.lean",
     "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e2\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: Assemble a readable `calc` proof for `(a + 1)^2 - a^2 = 2 * a + 1`\n-- Hint: Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.\n\ntheorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by\n  sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e2\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: Assemble a readable `calc` proof for `(a + 1)^2 - a^2 = 2 * a + 1`\n-- Hint: Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.\n\ntheorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by\n  calc (a + 1) ^ 2 - a ^ 2\n  = (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring\n  _ = 2 * a + 1 := by ring\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e2\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: Assemble a readable `calc` proof for `(a + 1)^2 - a^2 = 2 * a + 1`\n-- Hint: Start with `calc`, expand `(a + 1) ^ 2` with `ring`, then simplify to `2 * a + 1`.\n\ntheorem diff_consec_sq (a : ℝ) : (a + 1) ^ 2 - a ^ 2 = 2 * a + 1 := by\n  calc (a + 1) ^ 2 - a ^ 2\n    = (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring\n    _ = 2 * a + 1 := by ring\n",
     "needsMathlib": true
   },
   {
@@ -7697,12 +7697,12 @@
     "lessonOrder": 21,
     "lessonTitle": "field_simp & calc Proofs",
     "kind": "predict_goal",
-    "prompt": "Why does `field_simp` require `hx : x ≠ 0` in context?",
-    "hint": "Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.",
-    "explanation": "If `x ≠ 0` is already in context, `field_simp` discharges the nonzero side condition automatically instead of leaving an extra `x ≠ 0` subgoal.",
+    "prompt": "With `hx : x ≠ 0` in context, what does `field_simp` do to `x * (1 / x) = 1`?",
+    "hint": "`field_simp` cancels `x` against `1 / x` only when it can show `x ≠ 0`, and `hx` says exactly that.",
+    "explanation": "With `hx : x ≠ 0` available, `field_simp` cancels `x * (1 / x)` to `1` and the goal closes. Without `hx` it cannot cancel and stops at `⊢ x / x = 1`; it never adds an `x ≠ 0` subgoal of its own.",
     "filename": "u6_l3_e5.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e5\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: Why does `field_simp` require `hx : x ≠ 0` in context?\n-- Hint: Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.\n\nexample (x : ℝ) (hx : x ≠ 0) : x * (1 / x) = 1 := by\n  field_simp\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e5\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: Why does `field_simp` require `hx : x ≠ 0` in context?\n-- Hint: Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.\n\nexample (x : ℝ) (hx : x ≠ 0) : x * (1 / x) = 1 := by\n  field_simp\n\n-- Expected goal: No goals\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e5\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: With `hx : x ≠ 0` in context, what does `field_simp` do to `x * (1 / x) = 1`?\n-- Hint: `field_simp` cancels `x` against `1 / x` only when it can show `x ≠ 0`, and `hx` says exactly that.\n\nexample (x : ℝ) (hx : x ≠ 0) : x * (1 / x) = 1 := by\n  field_simp\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u6-l3-e5\n-- Unit 7: Mathlib Algebra & Solvers — field_simp & calc Proofs\n-- Prompt: With `hx : x ≠ 0` in context, what does `field_simp` do to `x * (1 / x) = 1`?\n-- Hint: `field_simp` cancels `x` against `1 / x` only when it can show `x ≠ 0`, and `hx` says exactly that.\n\nexample (x : ℝ) (hx : x ≠ 0) : x * (1 / x) = 1 := by\n  field_simp\n\n-- Expected goal: No goals\n",
     "needsMathlib": true
   },
   {
@@ -8143,8 +8143,8 @@
     "hint": "Two sets are equal iff they have the same elements — start with `ext x`!",
     "explanation": "`ext x` reduces `A ∩ B = B ∩ A` to `x ∈ A ∩ B ↔ x ∈ B ∩ A`, which `simp [and_comm]` closes immediately.",
     "filename": "u7_l2_e1.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e1\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`\n-- Hint: Two sets are equal iff they have the same elements — start with `ext x`!\n\ntheorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by\n  sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e1\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`\n-- Hint: Two sets are equal iff they have the same elements — start with `ext x`!\n\ntheorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e1\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`\n-- Hint: Two sets are equal iff they have the same elements — start with `ext x`!\n\ntheorem inter_comm_demo {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by\n  sorry\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e1\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`\n-- Hint: Two sets are equal iff they have the same elements — start with `ext x`!\n\ntheorem inter_comm_demo {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]\n",
     "needsMathlib": true
   },
   {
@@ -8176,10 +8176,10 @@
     "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
     "subtitle": "Introduce the element as `x` and its membership hypothesis as `hx`, then invoke proof search.",
     "hint": "Introduce an element and its membership proof before using aesop.",
-    "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
+    "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules. On its own, `aesop` does not unfold `⊆`, which is why `intro x hx` comes first.",
     "filename": "u7_l2_e3.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e3\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`\n-- Hint: Introduce an element and its membership proof before using aesop.\n\ntheorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by\n  sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e3\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`\n-- Hint: Introduce an element and its membership proof before using aesop.\n\ntheorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by intro x hx ; aesop\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e3\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`\n-- Hint: Introduce an element and its membership proof before using aesop.\n\ntheorem inter_union_sub {α : Type} (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by\n  sorry\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e3\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`\n-- Hint: Introduce an element and its membership proof before using aesop.\n\ntheorem inter_union_sub {α : Type} (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := by intro x hx ; aesop\n",
     "needsMathlib": true
   },
   {
@@ -8212,8 +8212,8 @@
     "hint": "`ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.",
     "explanation": "Pointwise extensionality transforms set equality into propositional membership equivalence `x ∈ A ∪ ∅ ↔ x ∈ A`.",
     "filename": "u7_l2_e5.lean",
-    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e5\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: What goal remains after `ext x` on `A ∪ ∅ = A`?\n-- Hint: `ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.\n\nexample (A : Set α) : A ∪ ∅ = A := by\n  ext x\n  all_goals sorry\n",
-    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e5\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: What goal remains after `ext x` on `A ∪ ∅ = A`?\n-- Hint: `ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.\n\nexample (A : Set α) : A ∪ ∅ = A := by\n  ext x\n  all_goals sorry\n\n-- Expected goal: x ∈ A ∪ ∅ ↔ x ∈ A\n",
+    "starterCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e5\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: What goal remains after `ext x` on `A ∪ ∅ = A`?\n-- Hint: `ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.\n\nexample (α : Type) (A : Set α) : A ∪ ∅ = A := by\n  ext x\n  all_goals sorry\n",
+    "solutionCode": "import Mathlib\n\n-- LeanGo Exercise: u7-l2-e5\n-- Unit 8: Number Theory & Analysis in Mathlib — Sets, ext & aesop\n-- Prompt: What goal remains after `ext x` on `A ∪ ∅ = A`?\n-- Hint: `ext x` turns set equality into an `↔` membership goal for an arbitrary element `x : α`.\n\nexample (α : Type) (A : Set α) : A ∪ ∅ = A := by\n  ext x\n  all_goals sorry\n\n-- Expected goal: x ∈ A ∪ ∅ ↔ x ∈ A\n",
     "needsMathlib": true
   },
   {

@@ -134,7 +134,7 @@
           ],
           "distractors": [
             ":=",
-            "Nat",
+            "Type",
             "Prop",
             "by"
           ]

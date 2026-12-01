@@ -108,8 +108,8 @@
             {
               "id": "u6-l1-e1",
               "kind": "assemble",
-              "prompt": "Import Mathlib tactics and prove the binomial square identity over ℝ",
-              "hint": "Start with `import Mathlib.Tactic` or close the polynomial identity with `ring`.",
+              "prompt": "Prove the binomial square identity over ℝ with a Mathlib tactic",
+              "hint": "Mathlib is already imported here. Close the polynomial identity with `ring`.",
               "explanation": "Mathlib's `ring` normalizes both sides of any commutative ring (or semiring) identity without using hypotheses.",
               "prefix": "theorem sq_sum (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := ",
               "answerTokens": [
@@ -134,7 +134,7 @@
                 {
                   "stateBefore": {
                     "hypotheses": [],
-                    "goal": "(3 : ℚ) / 4 + 1 / 4 = 1"
+                    "goal": "3 / 4 + 1 / 4 = 1"
                   },
                   "prompt": "Pick the Mathlib tactic that evaluates rational numbers",
                   "options": [
@@ -952,17 +952,20 @@
               "correctLines": [
                 {
                   "id": "l1",
-                  "code": "intro a b ha hb"
+                  "code": "intro a b ha hb",
+                  "indent": 1
                 },
                 {
                   "id": "l2",
-                  "code": "linarith"
+                  "code": "linarith",
+                  "indent": 1
                 }
               ],
               "distractorLines": [
                 {
                   "id": "d1",
-                  "code": "exact ha"
+                  "code": "exact ha",
+                  "indent": 1
                 }
               ]
             },
@@ -1553,17 +1556,25 @@
               "correctLines": [
                 {
                   "id": "c1",
-                  "code": "calc (a + 1) ^ 2 - a ^ 2"
+                  "code": "calc (a + 1) ^ 2 - a ^ 2",
+                  "indent": 1
                 },
                 {
                   "id": "c2",
                   "code": "= (a ^ 2 + 2 * a + 1) - a ^ 2 := by ring",
-                  "indent": 1
+                  "indent": 2
                 },
                 {
                   "id": "c3",
                   "code": "_ = 2 * a + 1 := by ring",
-                  "indent": 1
+                  "indent": 2
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "_ = 2 * a := by ring",
+                  "indent": 2
                 }
               ]
             },
@@ -1605,9 +1616,9 @@
             {
               "id": "u6-l3-e5",
               "kind": "predict_goal",
-              "prompt": "Why does `field_simp` require `hx : x ≠ 0` in context?",
-              "hint": "Without `x ≠ 0`, `field_simp` cannot prove the side condition needed to multiply by `x`.",
-              "explanation": "If `x ≠ 0` is already in context, `field_simp` discharges the nonzero side condition automatically instead of leaving an extra `x ≠ 0` subgoal.",
+              "prompt": "With `hx : x ≠ 0` in context, what does `field_simp` do to `x * (1 / x) = 1`?",
+              "hint": "`field_simp` cancels `x` against `1 / x` only when it can show `x ≠ 0`, and `hx` says exactly that.",
+              "explanation": "With `hx : x ≠ 0` available, `field_simp` cancels `x * (1 / x)` to `1` and the goal closes. Without `hx` it cannot cancel and stops at `⊢ x / x = 1`; it never adds an `x ≠ 0` subgoal of its own.",
               "stateBefore": {
                 "hypotheses": [
                   {
@@ -1642,18 +1653,26 @@
                     {
                       "name": "x",
                       "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
                     }
                   ],
-                  "goal": "x = 0"
+                  "goal": "x / x = 1"
                 },
                 {
                   "hypotheses": [
                     {
                       "name": "x",
                       "type": "ℝ"
+                    },
+                    {
+                      "name": "hx",
+                      "type": "x ≠ 0"
                     }
                   ],
-                  "goal": "1 / x = x"
+                  "goal": "x ≠ 0"
                 }
               ],
               "correctIndex": 0
@@ -2269,14 +2288,14 @@
           "mathMeaning": "Two sets are equal iff they have the same elements; two functions iff they agree at every x.",
           "summary": "Applies extensionality to turn `⊢ A = B` (for sets) into `⊢ x ∈ A ↔ x ∈ B`, or `⊢ f = g` (for functions) into `⊢ f x = g x`, introducing an arbitrary `x`.",
           "whenToUse": "As the very first step whenever proving two sets (`Set α`) or two functions (`α → β`) are equal.",
-          "example": "example (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]"
+          "example": "example {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by\n  ext x\n  simp [and_comm]"
         },
         {
           "tactic": "aesop",
           "mathMeaning": "Automated structural & logical proof search.",
           "summary": "Mathlib's general-purpose proof search tactic that automatically applies `intro`, `cases`, `constructor`, set-membership rules, and registered lemmas.",
           "whenToUse": "For routine set inclusions (`A ∩ B ⊆ B`), logical glue, or straightforward structural goals.",
-          "example": "example (A B : Set α) : A ∩ B ⊆ B := by\n  aesop"
+          "example": "example {α : Type} (A B : Set α) : A ∩ B ⊆ B := by\n  aesop"
         },
         {
           "tactic": "Filter.Tendsto u atTop (𝓝 L)",
@@ -2347,20 +2366,31 @@
               "theoremSignature": "theorem my_dvd_trans (a b c : ℕ) (hab : a ∣ b) (hbc : b ∣ c) : a ∣ c := by",
               "correctLines": [
                 {
+                  "id": "l1",
+                  "code": "rcases hab with ⟨k, rfl⟩",
+                  "indent": 1
+                },
+                {
+                  "id": "l2",
+                  "code": "rcases hbc with ⟨m, rfl⟩",
+                  "indent": 1
+                },
+                {
+                  "id": "l3",
+                  "code": "use k * m",
+                  "indent": 1
+                },
+                {
+                  "id": "l4",
+                  "code": "ring",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
                   "id": "d1",
-                  "code": "rcases hab with ⟨k, rfl⟩"
-                },
-                {
-                  "id": "d2",
-                  "code": "rcases hbc with ⟨m, rfl⟩"
-                },
-                {
-                  "id": "d3",
-                  "code": "use k * m"
-                },
-                {
-                  "id": "d4",
-                  "code": "ring"
+                  "code": "use k",
+                  "indent": 1
                 }
               ],
               "altAnswers": [
@@ -3114,11 +3144,15 @@
               "prompt": "Prove set intersection is commutative (`A ∩ B = B ∩ A`) using `ext` and `simp`",
               "hint": "Two sets are equal iff they have the same elements — start with `ext x`!",
               "explanation": "`ext x` reduces `A ∩ B = B ∩ A` to `x ∈ A ∩ B ↔ x ∈ B ∩ A`, which `simp [and_comm]` closes immediately.",
-              "theoremSignature": "theorem inter_comm_demo (A B : Set α) : A ∩ B = B ∩ A := by",
+              "theoremSignature": "theorem inter_comm_demo {α : Type} (A B : Set α) : A ∩ B = B ∩ A := by",
               "steps": [
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "α",
+                        "type": "Type"
+                      },
                       {
                         "name": "A B",
                         "type": "Set α"
@@ -3145,6 +3179,10 @@
                   "stateAfter": {
                     "hypotheses": [
                       {
+                        "name": "α",
+                        "type": "Type"
+                      },
+                      {
                         "name": "A B",
                         "type": "Set α"
                       },
@@ -3160,6 +3198,10 @@
                 {
                   "stateBefore": {
                     "hypotheses": [
+                      {
+                        "name": "α",
+                        "type": "Type"
+                      },
                       {
                         "name": "A B",
                         "type": "Set α"
@@ -3220,8 +3262,8 @@
               "prompt": "Let Mathlib's `aesop` proof search automatically prove `A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C)`",
               "subtitle": "Introduce the element as `x` and its membership hypothesis as `hx`, then invoke proof search.",
               "hint": "Introduce an element and its membership proof before using aesop.",
-              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules.",
-              "prefix": "theorem inter_union_sub (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
+              "explanation": "`aesop` performs best-first tree search using Mathlib's registered safe/unsafe logic and set rules. On its own, `aesop` does not unfold `⊆`, which is why `intro x hx` comes first.",
+              "prefix": "theorem inter_union_sub {α : Type} (A B C : Set α) : A ∩ (B ∪ C) ⊆ (A ∩ B) ∪ (A ∩ C) := ",
               "answerTokens": [
                 "by",
                 "intro",
@@ -3275,6 +3317,10 @@
               "stateBefore": {
                 "hypotheses": [
                   {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
                     "name": "A",
                     "type": "Set α"
                   }
@@ -3285,6 +3331,10 @@
               "options": [
                 {
                   "hypotheses": [
+                    {
+                      "name": "α",
+                      "type": "Type"
+                    },
                     {
                       "name": "A",
                       "type": "Set α"
@@ -3300,6 +3350,10 @@
                 {
                   "hypotheses": [
                     {
+                      "name": "α",
+                      "type": "Type"
+                    },
+                    {
                       "name": "A",
                       "type": "Set α"
                     }
@@ -3308,6 +3362,10 @@
                 },
                 {
                   "hypotheses": [
+                    {
+                      "name": "α",
+                      "type": "Type"
+                    },
                     {
                       "name": "A",
                       "type": "Set α"
@@ -4175,7 +4233,7 @@
                         "type": "ℝ"
                       }
                     ],
-                    "goal": "Tendsto (fun _ : ℕ => c) atTop (𝓝 c)"
+                    "goal": "Tendsto (fun x => c) atTop (𝓝 c)"
                   },
                   "prompt": "Close the constant-sequence limit goal",
                   "options": [
@@ -4210,16 +4268,26 @@
               "theoremSignature": "theorem lim_affine (u : ℕ → ℝ) (a : ℝ) (hu : Tendsto u atTop (𝓝 a)) : Tendsto (fun n => 2 * u n + 3) atTop (𝓝 (2 * a + 3)) := by",
               "correctLines": [
                 {
-                  "id": "a1",
-                  "code": "have h1 := hu.const_mul 2"
+                  "id": "l1",
+                  "code": "have h1 := hu.const_mul 2",
+                  "indent": 1
                 },
                 {
-                  "id": "a2",
-                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds"
+                  "id": "l2",
+                  "code": "have h2 : Tendsto (fun _ : ℕ => (3 : ℝ)) atTop (𝓝 3) := tendsto_const_nhds",
+                  "indent": 1
                 },
                 {
-                  "id": "a3",
-                  "code": "exact h1.add h2"
+                  "id": "l3",
+                  "code": "exact h1.add h2",
+                  "indent": 1
+                }
+              ],
+              "distractorLines": [
+                {
+                  "id": "d1",
+                  "code": "exact h1.mul h2",
+                  "indent": 1
                 }
               ],
               "altAnswers": [
