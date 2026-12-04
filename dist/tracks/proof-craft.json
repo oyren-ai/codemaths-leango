@@ -5523,7 +5523,7 @@
             {
               "id": "u12-l2-e19",
               "kind": "fill_sorry",
-              "prompt": "Boss 4: Combine `suffices` and `Classical.byContradiction` to prove `a = b` from `a ≤ b` and `¬(a < b)`",
+              "prompt": "Boss 4: Prove `a = b` from `a ≤ b` and `¬(a < b)` using a backward intermediate goal and contradiction",
               "hint": "State `suffices h : b ≤ a by omega` (since `a ≤ b` and `b ≤ a` force `a = b`), then prove `b ≤ a` by contradiction using `h2 : ¬(a < b)`!",
               "explanation": "`suffices` turns antisymmetry (`a ≤ b ∧ b ≤ a → a = b`) into a crisp backward reduction, and `omega` connects `¬(b ≤ a)` to `a < b`.",
               "codeTemplate": "theorem eq_of_le_not_lt (a b : Nat) (h1 : a ≤ b) (h2 : ¬(a < b)) : a = b := by\n  ___0___ h : b ≤ a by omega\n  apply ___1___\n  intro hnb\n  exact ___2___ (by omega)",
@@ -8549,7 +8549,7 @@
             {
               "id": "u13-l3-e20",
               "kind": "fill_sorry",
-              "prompt": "Boss 5 (Proof Craft Finale!): Combine `split`, `rfl`, `congr 1`, and `omega` to prove `(if a ≤ b then f (a + b) else f (b + a)) = f (a + b)`!",
+              "prompt": "Boss 5 (Proof Craft Finale!): Prove `(if a ≤ b then f (a + b) else f (b + a)) = f (a + b)` for an arbitrary `f : Nat → Nat`",
               "hint": "`split` breaks the `if` into two branches: `case isTrue` is literally `f (a + b) = f (a + b)` (`rfl`), and `case isFalse` strips `f` with `congr 1` and closes `b + a = a + b` with `omega`!",
               "explanation": "Congratulations—you just combined branching (`split`), reflexivity (`rfl`), congruence (`congr 1`), and arithmetic (`omega`) to complete the entire Proof Craft track!",
               "codeTemplate": "theorem proof_craft_finale (f : Nat → Nat) (a b : Nat) :\n    (if a ≤ b then f (a + b) else f (b + a)) = f (a + b) := by\n  ___0___\n  · rfl\n  · ___1___\n    ___2___",
