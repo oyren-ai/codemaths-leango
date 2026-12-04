@@ -55,7 +55,7 @@
     {
       "id": "u4-l1",
       "unitId": "unit-4",
-      "order": 13,
+      "order": 14,
       "title": "Rewriting with rw",
       "subtitle": "rw [h] and reverse rw [← h]",
       "icon": "swap-horizontal-outline",
@@ -868,13 +868,496 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u4-l1-e16",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [h1, ← h2] at h3` leave in the Infoview?",
+          "hint": "Track both steps inside `h3`: first `a ↦ b` turns `f a + b = c` into `f b + b = c`, then `b ↦ c` replaces EVERY `b` inside `h3` — without closing the goal.",
+          "explanation": "`rw [h1, ← h2] at h3` rewrites `h3` from `f a + b = c` to `f b + b = c` and then to `f c + c = c` (replacing both occurrences of `b`). Rewriting `at h3` never auto-closes the goal, so you still need `exact h3`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "f",
+                "type": "Nat → Nat"
+              },
+              {
+                "name": "a b c",
+                "type": "Nat"
+              },
+              {
+                "name": "h1",
+                "type": "a = b"
+              },
+              {
+                "name": "h2",
+                "type": "c = b"
+              },
+              {
+                "name": "h3",
+                "type": "f a + b = c"
+              }
+            ],
+            "goal": "f c + c = c"
+          },
+          "appliedTactic": "rw [h1, ← h2] at h3",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "c = b"
+                },
+                {
+                  "name": "h3",
+                  "type": "f c + c = c",
+                  "highlight": true
+                }
+              ],
+              "goal": "f c + c = c"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "c = b"
+                },
+                {
+                  "name": "h3",
+                  "type": "f c + b = c",
+                  "highlight": true
+                }
+              ],
+              "goal": "f c + c = c"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = b"
+                },
+                {
+                  "name": "h2",
+                  "type": "c = b"
+                },
+                {
+                  "name": "h3",
+                  "type": "f c + c = c"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u4-l1-e17",
+          "kind": "assemble",
+          "prompt": "Chain a forward, backward, and forward rewrite in one `rw [...]` to prove `f a = d`",
+          "prefix": "theorem bridge_sum (f : Nat → Nat) (a b c d : Nat) (h1 : a = b) (h2 : c = b) (h3 : f c = d) : f a = d := by",
+          "hint": "Follow the path `a → b → c`: rewrite `h1` forward, flip `h2` with `←`, then finish `f c = d` with `h3`.",
+          "explanation": "`rw [h1, ← h2, h3]` rewrites `f a = d` → `f b = d` → `f c = d` → `d = d`, closing the goal automatically.",
+          "answerTokens": [
+            "rw",
+            "[",
+            "h1,",
+            "← h2,",
+            "h3",
+            "]"
+          ],
+          "distractors": [
+            "h2,",
+            "← h1,",
+            "← h3",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u4-l1-e18",
+          "kind": "fill_sorry",
+          "prompt": "Align hypothesis `h2` first, then chain three rewrites to prove `f a = c`",
+          "hint": "`h2 : f b = g a` mixes `b` and `a`. Rewrite `a ↦ b` inside `h2` first so it becomes `f b = g b`, then chain `h1`, `h2`, `h3` in the goal.",
+          "explanation": "`rw [h1] at h2` turns `h2` into `f b = g b`, bridging `f a` → `f b` → `g b` → `c` cleanly in one `rw [h1, h2, h3]`.",
+          "codeTemplate": "theorem cong_hyp_chain (f g : Nat → Nat) (a b c : Nat)\n    (h1 : a = b) (h2 : f b = g a) (h3 : g b = c) : f a = c := by\n  rw [___0___] at h2\n  rw [h1, ___1___, ___2___]",
+          "answers": [
+            "h1",
+            "h2",
+            "h3"
+          ],
+          "altAnswers": [
+            [
+              "h1",
+              "← h3",
+              "h2"
+            ],
+            [
+              "h1",
+              "← h3",
+              "← h2"
+            ]
+          ],
+          "choices": [
+            "h1",
+            "← h1",
+            "h2",
+            "← h2",
+            "h3",
+            "← h3"
+          ]
+        },
+        {
+          "id": "u4-l1-e19",
+          "kind": "order_lines",
+          "prompt": "Order the nested congruence rewrites to prove `g (f a) = e`",
+          "theoremSignature": "theorem strict_rw_boss (f g : Nat → Nat) (a b c d e : Nat) (h1 : a = b) (h2 : f b = c) (h3 : g c = d) (h4 : e = d) : g (f a) = e := by",
+          "hint": "Peel from the inside out: rewrite `a` to `b`, then `f b` to `c`, then `g c` to `d`, and flip `h4 : e = d` with `.symm`.",
+          "explanation": "Each rewrite unlocks the next inner subterm (`g (f a)` → `g (f b)` → `g c` → `d`), and `h4.symm` closes `d = e`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [h1]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [h2]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [h3]",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact h4.symm",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [← h1]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact h4",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u4-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss challenge: combine backward rewriting in a hypothesis with forward and backward goal rewrites",
+          "theoremSignature": "theorem rw_boss (f : Nat → Nat) (a b c d : Nat) (h1 : b = a) (h2 : f a + c = d) (h3 : f b + c = b) : d = a := by",
+          "hint": "First replace `a` with `b` inside `h2` using `← h1`, then rewrite `d` backwards with `← h2`, simplify `f b + c` with `h3`, and close with `h1`.",
+          "explanation": "Rewriting backwards inside `h2` aligns it with `h3 : f b + c = b`, turning `d = a` into `f b + c = a`, then `b = a`, which `h1` closes directly.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f a + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "d = a"
+              },
+              "prompt": "Align `h2` with `h3` by replacing `a` with `b` inside `h2`:",
+              "options": [
+                {
+                  "code": "rw [← h1] at h2"
+                },
+                {
+                  "code": "rw [h1] at h2"
+                },
+                {
+                  "code": "rw [h2]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d",
+                    "highlight": true
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "d = a"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "d = a"
+              },
+              "prompt": "Replace `d` in the goal using the updated `h2`:",
+              "options": [
+                {
+                  "code": "rw [h2]"
+                },
+                {
+                  "code": "rw [← h2]"
+                },
+                {
+                  "code": "rw [h3]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "f b + c = a"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "f b + c = a"
+              },
+              "prompt": "Collapse `f b + c` using `h3`:",
+              "options": [
+                {
+                  "code": "rw [← h3]"
+                },
+                {
+                  "code": "exact h3"
+                },
+                {
+                  "code": "rw [h3]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "b = a"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "b = a"
+              },
+              "prompt": "Close the final goal `⊢ b = a`:",
+              "options": [
+                {
+                  "code": "exact h1"
+                },
+                {
+                  "code": "exact h1.symm"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "f",
+                    "type": "Nat → Nat"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "b = a"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "f b + c = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "f b + c = b"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
     {
       "id": "u4-l2",
       "unitId": "unit-4",
-      "order": 14,
+      "order": 15,
       "title": "Bi-implication ↔",
       "subtitle": "constructor, .mp & .mpr",
       "icon": "git-compare-outline",
@@ -1570,13 +2053,454 @@
             "h1.symm",
             "rfl"
           ]
+        },
+        {
+          "id": "u4-l2-e16",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [h1, ← h2]` leave on the implication goal `⊢ P ∧ S → Q ∧ R`?",
+          "hint": "`rw` auto-closes `=` and `↔` via `rfl`, but does `rfl` close an implication `A → A`?",
+          "explanation": "`rw [h1, ← h2]` replaces `P` with `Q` and `S` with `R`, yielding `⊢ Q ∧ R → Q ∧ R`. Unlike `=` or `↔`, `→` is not closed automatically by `rfl` — you still need `intro h; exact h`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R S",
+                "type": "Prop"
+              },
+              {
+                "name": "h1",
+                "type": "P ↔ Q"
+              },
+              {
+                "name": "h2",
+                "type": "R ↔ S"
+              }
+            ],
+            "goal": "P ∧ S → Q ∧ R"
+          },
+          "appliedTactic": "rw [h1, ← h2]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "P ↔ Q"
+                },
+                {
+                  "name": "h2",
+                  "type": "R ↔ S"
+                }
+              ],
+              "goal": "Q ∧ R → Q ∧ R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "P ↔ Q"
+                },
+                {
+                  "name": "h2",
+                  "type": "R ↔ S"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "P ↔ Q"
+                },
+                {
+                  "name": "h2",
+                  "type": "R ↔ S"
+                }
+              ],
+              "goal": "P ∧ R → Q ∧ S"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u4-l2-e17",
+          "kind": "assemble",
+          "prompt": "Chain `.mp` and `.mpr` to deduce `P` from `h1 : P ↔ Q`, `h2 : R ↔ Q`, and `hr : R`",
+          "prefix": "theorem iff_zig_extract (P Q R : Prop) (h1 : P ↔ Q) (h2 : R ↔ Q) (hr : R) : P := by",
+          "hint": "First move `hr : R` forward to `Q` with `h2.mp hr`, then move backwards from `Q` to `P` with `h1.mpr`.",
+          "explanation": "`h2.mp hr` has type `Q`, and `h1.mpr : Q → P` turns that into a proof of `P` in a single term.",
+          "answerTokens": [
+            "exact",
+            "h1.mpr",
+            "(",
+            "h2.mp",
+            "hr",
+            ")"
+          ],
+          "distractors": [
+            "h1.mp",
+            "h2.mpr",
+            "h1.symm"
+          ]
+        },
+        {
+          "id": "u4-l2-e18",
+          "kind": "fill_sorry",
+          "prompt": "Prove distributivity of `∧` over `∨` as a full bi-implication",
+          "hint": "Split the `↔` with `constructor`, then pick `Or.inl` or `Or.inr` to inject each branch into the target disjunction.",
+          "explanation": "Distributivity `P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R)` splits via `constructor` and maps left/right branches cleanly with `Or.inl` and `Or.inr`.",
+          "codeTemplate": "theorem and_or_distrib (P Q R : Prop) : P ∧ (Q ∨ R) ↔ (P ∧ Q) ∨ (P ∧ R) := by\n  ___0___\n  · intro h\n    cases h.2 with\n    | inl hq => exact ___1___ ⟨h.1, hq⟩\n    | inr hr => exact Or.inr ⟨h.1, hr⟩\n  · intro h\n    cases h with\n    | inl hpq => exact ⟨hpq.1, Or.inl hpq.2⟩\n    | inr hpr => exact ⟨hpr.1, ___2___ hpr.2⟩",
+          "answers": [
+            "constructor",
+            "Or.inl",
+            "Or.inr"
+          ],
+          "choices": [
+            "constructor",
+            "Or.inl",
+            "Or.inr",
+            "And.intro",
+            "Iff.rfl",
+            "cases"
+          ]
+        },
+        {
+          "id": "u4-l2-e19",
+          "kind": "order_lines",
+          "prompt": "Prove the currying equivalence `(P → Q → R) ↔ (P ∧ Q → R)`",
+          "theoremSignature": "theorem curry_iff (P Q R : Prop) : (P → Q → R) ↔ (P ∧ Q → R) := by",
+          "hint": "Split with `constructor`. Forward (`mp`) unpacks `hpq : P ∧ Q` via `.1`/`.2`; reverse (`mpr`) packs `hp` and `hq` via `⟨hp, hq⟩`.",
+          "explanation": "Currying shows that taking two assumptions one at a time (`P → Q → R`) is logically equivalent to taking their conjunction (`P ∧ Q → R`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h hpq",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact h hpq.1 hpq.2",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "· intro h hp hq",
+              "indent": 1
+            },
+            {
+              "id": "l5",
+              "code": "exact h ⟨hp, hq⟩",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact h hpq",
+              "indent": 2
+            },
+            {
+              "id": "d2",
+              "code": "· rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u4-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss challenge: rewrite a chain of three `↔` hypotheses across both the goal and `hr`",
+          "theoremSignature": "theorem iff_boss (P Q R S : Prop) (h1 : P ↔ Q) (h2 : R ↔ Q) (h3 : P ↔ S) (hr : R) : S ∧ Q := by",
+          "hint": "Rewrite `S` back to `P` with `← h3`, rewrite `P` forward to `Q` with `h1`, rewrite `hr : R` to `Q` with `h2`, then pair `hr` with itself!",
+          "explanation": "Chaining `rw [← h3]`, `rw [h1]`, and `rw [h2] at hr` reduces every proposition to `Q`, letting `exact ⟨hr, hr⟩` finish instantly.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "S ∧ Q"
+              },
+              "prompt": "Replace `S` with `P` in the goal using `h3 : P ↔ S`:",
+              "options": [
+                {
+                  "code": "rw [h3]"
+                },
+                {
+                  "code": "rw [← h3]"
+                },
+                {
+                  "code": "rw [h1]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "P ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "P ∧ Q"
+              },
+              "prompt": "Turn `P` into `Q` using `h1 : P ↔ Q`:",
+              "options": [
+                {
+                  "code": "rw [h1]"
+                },
+                {
+                  "code": "rw [← h1]"
+                },
+                {
+                  "code": "rw [h2]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "Q ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "R"
+                  }
+                ],
+                "goal": "Q ∧ Q"
+              },
+              "prompt": "Convert hypothesis `hr : R` into a proof of `Q`:",
+              "options": [
+                {
+                  "code": "rw [← h2] at hr"
+                },
+                {
+                  "code": "rw [h2]"
+                },
+                {
+                  "code": "rw [h2] at hr"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "Q ∧ Q"
+              },
+              "prompt": "Finish `⊢ Q ∧ Q`:",
+              "options": [
+                {
+                  "code": "exact ⟨hr, hr⟩"
+                },
+                {
+                  "code": "exact hr"
+                },
+                {
+                  "code": "exact h2.mpr hr"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "P ↔ Q"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "R ↔ Q"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P ↔ S"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
     {
       "id": "u4-l3",
       "unitId": "unit-4",
-      "order": 15,
+      "order": 16,
       "title": "simp & omega",
       "subtitle": "Built-in Lean 4 automation",
       "icon": "flash-outline",
@@ -2217,6 +3141,360 @@
             }
           ],
           "correctIndex": 0
+        },
+        {
+          "id": "u4-l3-e16",
+          "kind": "predict_goal",
+          "prompt": "What goal does `simp [h1]` leave before `omega` finishes the bound?",
+          "hint": "`simp [h1]` expands `(xs ++ ys).length` and substitutes `h1`, rewriting `≥` to `≤` — but `simp` does not solve linear inequalities using `h2`.",
+          "explanation": "`simp [h1]` applies `List.length_append` and substitutes `xs.length = 2 * ys.length + 1`, leaving `⊢ 7 ≤ 2 * ys.length + 1 + ys.length` for `omega` to close via `h2`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "xs ys",
+                "type": "List Nat"
+              },
+              {
+                "name": "h1",
+                "type": "xs.length = 2 * ys.length + 1"
+              },
+              {
+                "name": "h2",
+                "type": "ys.length ≥ 2"
+              }
+            ],
+            "goal": "(xs ++ ys).length ≥ 7"
+          },
+          "appliedTactic": "simp [h1]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "xs ys",
+                  "type": "List Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "xs.length = 2 * ys.length + 1"
+                },
+                {
+                  "name": "h2",
+                  "type": "ys.length ≥ 2"
+                }
+              ],
+              "goal": "7 ≤ 2 * ys.length + 1 + ys.length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "xs ys",
+                  "type": "List Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "xs.length = 2 * ys.length + 1"
+                },
+                {
+                  "name": "h2",
+                  "type": "ys.length ≥ 2"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "xs ys",
+                  "type": "List Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "xs.length = 2 * ys.length + 1"
+                },
+                {
+                  "name": "h2",
+                  "type": "ys.length ≥ 2"
+                }
+              ],
+              "goal": "7 ≤ xs.length + ys.length"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u4-l3-e17",
+          "kind": "assemble",
+          "prompt": "Pass `h1` and a reversed `← h2` to `simp` so `f b` reduces to `f a` and `0`",
+          "prefix": "theorem simp_back_hyp (f : Nat → Nat) (a b : Nat) (h1 : f a = 0) (h2 : a = b) : f b + 0 + (0 + b) = a := by",
+          "hint": "`simp [h1, h2]` rewrites `a ↦ b` and gets stuck on `f b = 0`! Flip `h2` with `← h2` so `b ↦ a` exposes `f a`.",
+          "explanation": "`simp [h1, ← h2]` replaces `b` with `a` (exposing `f a`), applies `h1 : f a = 0`, and strips the `+ 0` and `0 +` terms automatically.",
+          "answerTokens": [
+            "simp",
+            "[",
+            "h1,",
+            "← h2",
+            "]"
+          ],
+          "distractors": [
+            "h2",
+            "rw",
+            "omega",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u4-l3-e18",
+          "kind": "fill_sorry",
+          "prompt": "Combine `simp only [...] at h1` with `omega` to deduce the parity of `ys.length`",
+          "hint": "Restrict `simp` to `List.length_append` inside `h1`, then let `omega` solve the `% 2` parity constraint.",
+          "explanation": "`simp only [List.length_append] at h1` turns `h1` into `xs.length + ys.length = 2 * n + 1`, and `omega` immediately sees that an odd sum minus an even part leaves `ys.length % 2 = 1`.",
+          "codeTemplate": "theorem parity_and_len (xs ys : List Nat) (n : Nat)\n    (h1 : (xs ++ ys).length = 2 * n + 1)\n    (h2 : xs.length % 2 = 0) : ys.length % 2 = 1 := by\n  simp ___0___ [List.length_append] ___1___ h1\n  ___2___",
+          "answers": [
+            "only",
+            "at",
+            "omega"
+          ],
+          "choices": [
+            "only",
+            "at",
+            "omega",
+            "simp",
+            "rfl",
+            "in"
+          ]
+        },
+        {
+          "id": "u4-l3-e19",
+          "kind": "order_lines",
+          "prompt": "Simplify `h1` BEFORE splitting the conjunction so both `omega` and `simp [h1]` succeed",
+          "theoremSignature": "theorem div_mod_boss (xs ys : List Nat) (k : Nat) : (xs ++ ys).length = 6 * k + 4 → xs.length % 2 = 0 → ys.length % 2 = 0 ∧ (xs.reverse ++ ys).length = 6 * k + 4 := by",
+          "hint": "Introduce `h1 h2`, expand `List.length_append` inside `h1` before `constructor` (otherwise branch 2 can't match `xs.length + ys.length`!), then solve parity with `omega` and the reversed-list equality with `simp [h1]`.",
+          "explanation": "Rewriting `h1` before `constructor` shares `xs.length + ys.length = 6 * k + 4` with both subgoals: `omega` closes the parity goal and `simp [h1]` closes the reversed-append length goal.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h1 h2",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "simp only [List.length_append] at h1",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l5",
+              "code": "· simp [h1]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "· exact h1",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u4-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss challenge: solve a 3-variable linear system hidden inside `List` lengths using `simp` and `omega`",
+          "theoremSignature": "theorem auto_boss (xs ys zs : List Nat) (h1 : (xs ++ ys).length = 10) (h2 : (ys ++ zs).length = 14) (h3 : (xs ++ zs).length = 12) : (xs.reverse ++ []).length = 4 ∧ ys.length = 6 ∧ zs.length = 8 := by",
+          "hint": "First expand `h1 h2 h3` with `simp at h1 h2 h3`, then clean up `(xs.reverse ++ []).length` in the goal with `simp`, and finally let `omega` solve the 3×3 linear system!",
+          "explanation": "`simp` strips all list structure (`++`, `.reverse`, `[]`) from both hypotheses and the goal, handing `omega` a pure linear system (`x + y = 10`, `y + z = 14`, `x + z = 12`) that it solves in one step.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "(xs ++ ys).length = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "(ys ++ zs).length = 14"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "(xs ++ zs).length = 12"
+                  }
+                ],
+                "goal": "(xs.reverse ++ []).length = 4 ∧ ys.length = 6 ∧ zs.length = 8"
+              },
+              "prompt": "Translate all three list-length hypotheses into sums of lengths:",
+              "options": [
+                {
+                  "code": "simp at h1 h2 h3"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "xs.length + ys.length = 10",
+                    "highlight": true
+                  },
+                  {
+                    "name": "h2",
+                    "type": "ys.length + zs.length = 14",
+                    "highlight": true
+                  },
+                  {
+                    "name": "h3",
+                    "type": "xs.length + zs.length = 12",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(xs.reverse ++ []).length = 4 ∧ ys.length = 6 ∧ zs.length = 8"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "xs.length + ys.length = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "ys.length + zs.length = 14"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "xs.length + zs.length = 12"
+                  }
+                ],
+                "goal": "(xs.reverse ++ []).length = 4 ∧ ys.length = 6 ∧ zs.length = 8"
+              },
+              "prompt": "Simplify `(xs.reverse ++ []).length` in the goal:",
+              "options": [
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "simp"
+                },
+                {
+                  "code": "rw [h1]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "xs.length + ys.length = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "ys.length + zs.length = 14"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "xs.length + zs.length = 12"
+                  }
+                ],
+                "goal": "xs.length = 4 ∧ ys.length = 6 ∧ zs.length = 8"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "xs.length + ys.length = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "ys.length + zs.length = 14"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "xs.length + zs.length = 12"
+                  }
+                ],
+                "goal": "xs.length = 4 ∧ ys.length = 6 ∧ zs.length = 8"
+              },
+              "prompt": "Solve the 3×3 linear system for `xs.length`, `ys.length`, and `zs.length`:",
+              "options": [
+                {
+                  "code": "simp"
+                },
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "xs ys zs",
+                    "type": "List Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "xs.length + ys.length = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "ys.length + zs.length = 14"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "xs.length + zs.length = 12"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     }

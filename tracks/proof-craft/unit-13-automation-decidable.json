@@ -1,0 +1,2370 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-13",
+  "number": 9,
+  "title": "Automation & Decidable Proofs",
+  "description": "Close concrete propositions instantly with decide, master targeted simp, simp_all, and split on conditionals and match expressions, and pair omega, congr, generalize, and dsimp for effortless pure Lean 4 automation.",
+  "accentColor": "#06b6d4",
+  "intro": {
+    "overview": "Core Lean 4 ships with an impressive suite of built-in automation—no Mathlib needed! `decide` computes the truth of concrete arithmetic, list, boolean, and finite-quantifier goals in one word. `simp [...]`, `simp at h`, `simp_all`, and `split` tame algebraic simplifications and branching `if`/`match` definitions. Finally, `omega`, `congr`, `generalize`, and `dsimp` combine linear arithmetic, structural congruence, abstraction, and definitional reduction to dismantle complex goals cleanly.",
+    "mathToLean": [
+      {
+        "math": "Verify concrete inequality, ≠, or finite ∀/∃",
+        "lean": "decide",
+        "note": "Uses Lean's computable `Decidable` instance"
+      },
+      {
+        "math": "Simplify using extra lemmas or definitions",
+        "lean": "simp [h, myDef]",
+        "note": "Add `at h` to simplify inside a hypothesis"
+      },
+      {
+        "math": "Simplify every hypothesis and the goal together",
+        "lean": "simp_all",
+        "note": "Uses hypotheses to rewrite each other and the goal"
+      },
+      {
+        "math": "Case-split an `if ... then ... else` or `match`",
+        "lean": "split",
+        "note": "Use `split at h` when the branch lives inside a hypothesis"
+      },
+      {
+        "math": "Peel one outer function/constructor off `=`",
+        "lean": "congr 1",
+        "note": "Turns `f a = f b` into `a = b` without over-splitting"
+      },
+      {
+        "math": "Abstract a compound term `e` into a fresh variable",
+        "lean": "generalize h : e = k",
+        "note": "Replaces `e` with `k` while keeping `h : e = k`"
+      }
+    ],
+    "watchOut": [
+      "Know `rfl` vs `decide` vs `omega`: `rfl` only proves definitional equality (`a = b`), `decide` proves concrete decidable propositions (`3 < 7`, `2 ≠ 5`, `∀ b : Bool, ...`), and `omega` solves symbolic linear `Nat`/`Int` arithmetic (`n < n + 1`).",
+      "Prefer `congr 1` over plain `congr` when arguments contain operators like `+`: plain `congr` peels recursively and can turn `f (a + b) = f (b + a)` into unprovable `a = b` and `b = a`!",
+      "`dsimp` only performs definitional reductions (like β-reducing `(fun x => x + 1) n` or `.1`/`.2` projections) and never uses propositional rewrite lemmas—use `simp only [...]` when you want exact control over rewrites."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "decide",
+      "mathMeaning": "Check a finite, computable proposition by evaluation.",
+      "summary": "Invokes Lean's `Decidable` typeclass to evaluate concrete inequalities, disequalities, `Bool` identities, `List` membership, and bounded or `Fin` quantifiers.",
+      "whenToUse": "Whenever the goal contains no unbounded symbolic variables (or quantifies only over finite types like `Bool`, `Fin n`, or bounded `∀ n < k`).",
+      "example": "theorem concrete_facts : (3 < 7 ∧ 2 ≠ 5) ∧ (∀ b : Bool, (b && !b) = false) := by\n  decide"
+    },
+    {
+      "tactic": "simp [...] & simp_all",
+      "mathMeaning": "Targeted simplification and whole-context simplification.",
+      "summary": "`simp [h, defName]` unfolds definitions and applies listed hypotheses alongside `@[simp]` lemmas; `simp at h` simplifies a hypothesis; `simp_all` simplifies all hypotheses and the goal together.",
+      "whenToUse": "Use `simp [myDef]` to unfold a custom definition, `simp at h` to clean up an assumption, and `simp_all` when several hypotheses chain together.",
+      "example": "theorem simp_all_demo (P : Nat → Prop) (a b c : Nat) (h1 : a = b) (h2 : b = c) (h3 : P a) : P c := by\n  simp_all"
+    },
+    {
+      "tactic": "split",
+      "mathMeaning": "Case analysis on an `if-then-else` or `match` expression.",
+      "summary": "Splits a goal (or a hypothesis via `split at h`) into separate subgoals for every branch of an `if` or `match`, automatically introducing the branch condition (`h : c` / `h : ¬c`).",
+      "whenToUse": "Right after unfolding a piecewise function defined with `if ... then ... else` or `match ... with`.",
+      "example": "theorem min_le_right (a b : Nat) : (if a ≤ b then a else b) ≤ b := by\n  split <;> omega"
+    },
+    {
+      "tactic": "omega, congr 1 & generalize",
+      "mathMeaning": "Linear/modular arithmetic, structural congruence, and subterm abstraction.",
+      "summary": "`omega` decides linear `Nat`/`Int` arithmetic including `/` and `%`. `congr 1` strips one layer of matching outer functions off `=`. `generalize h : e = k` replaces a compound expression `e` with a variable `k` while recording `h : e = k`.",
+      "whenToUse": "Combine `congr 1` with `omega` to equate function applications whose arguments are algebraically equal; use `generalize` before applying a lemma or `cases` to a compound expression.",
+      "example": "theorem congr_omega (f : Nat → Nat → Nat) (a b c : Nat) : f (a + b) (0 + c) = f (b + a) c := by\n  congr 1 <;> omega"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u13-l1",
+      "unitId": "unit-13",
+      "order": 7,
+      "title": "decide & Computable Truth",
+      "subtitle": "Closing concrete arithmetic, Bool & finite Prop goals instantly",
+      "icon": "checkmark-done-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "decide",
+        "Decidable",
+        "rfl vs decide"
+      ],
+      "exercises": [
+        {
+          "id": "u13-l1-e1",
+          "kind": "tactic_step",
+          "prompt": "Prove the concrete inequality `3 < 7` (where `rfl` does not apply!)",
+          "theoremSignature": "theorem three_lt_seven : 3 < 7 := by",
+          "hint": "`rfl` only proves equalities (`a = b`), whereas `decide` evaluates any decidable concrete proposition like `3 < 7`!",
+          "explanation": "Because `Nat` order `<` has a built-in `Decidable` instance, `decide` computes that `3 < 7` is true and constructs the proof automatically.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "3 < 7"
+              },
+              "prompt": "Close `⊢ 3 < 7` in one tactic:",
+              "options": [
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "intro h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e2",
+          "kind": "assemble",
+          "prompt": "Prove the concrete disequality `5 ≠ 6` using `decide`",
+          "prefix": "theorem five_ne_six : 5 ≠ 6 := by",
+          "hint": "`5 ≠ 6` is a concrete decidable proposition—`rfl` cannot prove `≠`, but `decide` closes it immediately!",
+          "explanation": "Checking `5 ≠ 6` is computable, so `decide` verifies it in one step.",
+          "answerTokens": [
+            "decide"
+          ],
+          "distractors": [
+            "rfl",
+            "symm",
+            "left"
+          ]
+        },
+        {
+          "id": "u13-l1-e3",
+          "kind": "predict_goal",
+          "prompt": "What happens when `decide` runs on `⊢ true && !false = true`?",
+          "hint": "Every value in `true && !false = true` is concrete and `Bool` equality is `Decidable`.",
+          "explanation": "`decide` evaluates `true && !false` to `true`, checks equality, and closes the goal completely.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "true && !false = true"
+          },
+          "appliedTactic": "decide",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [],
+              "goal": "true = true"
+            },
+            {
+              "hypotheses": [],
+              "goal": "Bool"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Close a compound concrete proposition combining `<`, `≠`, `∧`, and `∨`",
+          "hint": "`Decidable` instances compose automatically across `∧`, `∨`, `¬`, and `→`!",
+          "explanation": "Because `Decidable` lifts through every propositional connective, `decide` solves arbitrarily nested concrete truth combinations in one step.",
+          "codeTemplate": "theorem compound_concrete : (2 < 5 ∧ 4 ≠ 3) ∨ 1 = 9 := by\n  ___0___",
+          "answers": [
+            "decide"
+          ],
+          "choices": [
+            "decide",
+            "rfl",
+            "trivial",
+            "contradiction"
+          ]
+        },
+        {
+          "id": "u13-l1-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each core concept around `decide` and `rfl` with its role",
+          "hint": "`rfl` checks definitional equality; `decide` runs a `Decidable` algorithm; `omega` handles symbolic linear `Nat`/`Int` variables.",
+          "explanation": "Knowing the exact strengths of `rfl`, `decide`, and `omega` prevents wasted tries on the wrong tactic.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "rfl",
+              "right": "Closes a = b when both sides compute to the same value"
+            },
+            {
+              "id": "p2",
+              "left": "decide",
+              "right": "Proves concrete <, ≠, ∈, and finite ∀/∃ via Decidable"
+            },
+            {
+              "id": "p3",
+              "left": "Decidable P",
+              "right": "Typeclass certifying an algorithm that decides whether P holds"
+            },
+            {
+              "id": "p4",
+              "left": "omega",
+              "right": "Solves symbolic linear Nat/Int goals where decide cannot run"
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e6",
+          "kind": "tactic_step",
+          "prompt": "Prove list membership `2 ∈ [1, 2, 3]` in one step",
+          "theoremSignature": "theorem two_mem_list : 2 ∈ [1, 2, 3] := by",
+          "hint": "Membership `∈` on concrete `List Nat` values is `Decidable`!",
+          "explanation": "`decide` scans the concrete list `[1, 2, 3]`, finds `2`, and builds the membership proof automatically.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "2 ∈ [1, 2, 3]"
+              },
+              "prompt": "Close the concrete list membership goal:",
+              "options": [
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e7",
+          "kind": "assemble",
+          "prompt": "Prove non-membership `4 ∉ [1, 2, 3]` with `decide`",
+          "prefix": "theorem four_not_mem : 4 ∉ [1, 2, 3] := by",
+          "hint": "Because `∈` is decidable on `List Nat`, its negation `∉` is decidable too!",
+          "explanation": "Manually proving `4 ∉ [1, 2, 3]` takes repetitive case splits; `decide` verifies it instantly.",
+          "answerTokens": [
+            "decide"
+          ],
+          "distractors": [
+            "rfl",
+            "omega",
+            "contradiction"
+          ]
+        },
+        {
+          "id": "u13-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Prove a concrete fact mixing negative `Int` ordering and `String.length`",
+          "hint": "Both `Int` comparison and `String.length` equality are decidable!",
+          "explanation": "`decide` works across `Nat`, `Int`, `Bool`, `String`, `Char`, `List`, `Option`, and `Fin`—anywhere a `Decidable` instance exists.",
+          "codeTemplate": "theorem int_and_string : (-3 : Int) < 2 ∧ \"lean\".length = 4 := by\n  ___0___",
+          "answers": [
+            "decide"
+          ],
+          "choices": [
+            "decide",
+            "rfl",
+            "constructor",
+            "contradiction"
+          ]
+        },
+        {
+          "id": "u13-l1-e9",
+          "kind": "order_lines",
+          "prompt": "Split `12 % 4 = 0 ∧ ¬(7 % 2 = 0)` and close both halves cleanly",
+          "theoremSignature": "theorem mod_concrete : 12 % 4 = 0 ∧ ¬(7 % 2 = 0) := by",
+          "hint": "Split with `constructor`, close `12 % 4 = 0` with `rfl`, and close `¬(7 % 2 = 0)` with `decide`!",
+          "explanation": "Notice the contrast: `12 % 4 = 0` is a definitional equality (`rfl` suffices), whereas `¬(7 % 2 = 0)` is a negation requiring `decide`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· decide",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e10",
+          "kind": "predict_goal",
+          "prompt": "Can `decide` prove `⊢ ∀ b : Bool, (!(!b)) = b` even though it starts with `∀`?",
+          "hint": "`Bool` only has TWO values (`false` and `true`), so quantifying over `Bool` is finite and `Decidable`!",
+          "explanation": "Yes! Lean has a `Decidable` instance for `∀ b : Bool, P b`, so `decide` exhaustively checks `false` and `true` and closes the goal immediately!",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "∀ b : Bool, (!(!b)) = b"
+          },
+          "appliedTactic": "decide",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "b",
+                  "type": "Bool",
+                  "highlight": true
+                }
+              ],
+              "goal": "(!(!b)) = b"
+            },
+            {
+              "hypotheses": [],
+              "goal": "(!(!false)) = false"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l1-e11",
+          "kind": "assemble",
+          "prompt": "Prove `∀ b : Bool, (b && !b) = false` in a single word",
+          "prefix": "theorem bool_and_not : ∀ b : Bool, (b && !b) = false := by",
+          "hint": "Quantifying over the finite type `Bool` is decidable!",
+          "explanation": "`decide` checks both `b = false` and `b = true` automatically, proving the universal statement without `cases b`.",
+          "answerTokens": [
+            "decide"
+          ],
+          "distractors": [
+            "rfl",
+            "omega",
+            "intro"
+          ]
+        },
+        {
+          "id": "u13-l1-e12",
+          "kind": "fill_sorry",
+          "prompt": "Prove the bounded universal statement `∀ n < 5, n * n < 25` using `decide`",
+          "hint": "Bounded `Nat` quantifiers `∀ n < k, P n` only check finitely many numbers (`0, 1, 2, 3, 4`), so they are `Decidable`!",
+          "explanation": "Even though `n * n` is nonlinear (outside `omega`'s reach!), bounding `n < 5` makes the whole claim finitely decidable for `decide`!",
+          "codeTemplate": "theorem bounded_sq_lt : ∀ n < 5, n * n < 25 := by\n  ___0___",
+          "answers": [
+            "decide"
+          ],
+          "choices": [
+            "decide",
+            "omega",
+            "rfl",
+            "simp"
+          ]
+        },
+        {
+          "id": "u13-l1-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove the bounded existential `∃ n < 10, n * n = 49` automatically",
+          "theoremSignature": "theorem bounded_exists_sq : ∃ n < 10, n * n = 49 := by",
+          "hint": "Bounded existentials `∃ n < k, P n` are also `Decidable`—Lean searches `0..9`, finds `7`, and certifies `7 * 7 = 49`!",
+          "explanation": "`decide` finds the witness `n = 7` automatically without you even writing `⟨7, ...⟩`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∃ n < 10, n * n = 49"
+              },
+              "prompt": "Close the bounded existential goal in one step:",
+              "options": [
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e14",
+          "kind": "order_lines",
+          "prompt": "Reduce a symbolic `b : Bool` to concrete cases before calling `decide`",
+          "theoremSignature": "theorem bool_or_not_cases (b : Bool) : (b || !b) = true := by",
+          "hint": "When `b` is a free hypothesis in context, `cases b` splits into `false` and `true` so `decide` can close each branch!",
+          "explanation": "`decide` cannot run directly on an unquantified free variable `b`, so `cases b` replaces `b` with concrete `false` and `true` first.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases b",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· decide",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· decide",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· omega",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e15",
+          "kind": "match_pairs",
+          "prompt": "Choose the right tactic for each goal (`rfl`, `decide`, or `omega`)",
+          "hint": "Check whether the goal is an equality, a concrete/finite decidable claim, or an unbounded symbolic `Nat` inequality.",
+          "explanation": "Picking the right decision procedure at a glance is a core Lean 4 skill.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "2 + 3 = 5",
+              "right": "rfl (definitional equality)"
+            },
+            {
+              "id": "p2",
+              "left": "3 < 7 ∧ 2 ≠ 5",
+              "right": "decide (concrete non-equality)"
+            },
+            {
+              "id": "p3",
+              "left": "∀ n : Nat, n < n + 1",
+              "right": "omega (unbounded symbolic Nat)"
+            },
+            {
+              "id": "p4",
+              "left": "∀ n < 5, n * n < 25",
+              "right": "decide (bounded nonlinear Nat)"
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e16",
+          "kind": "assemble",
+          "prompt": "Boss 1: Prove De Morgan's Law for `Bool` across all 4 truth combinations in one word!",
+          "prefix": "theorem bool_demorgan : ∀ a b : Bool, (!(a && b)) = (!a || !b) := by",
+          "hint": "Two nested `∀` quantifiers over `Bool` still cover only `2 × 2 = 4` finite cases!",
+          "explanation": "`decide` exhaustively verifies all 4 pairs `(a, b)` in milliseconds, replacing a 4-branch `cases` tree with a single tactic!",
+          "answerTokens": [
+            "decide"
+          ],
+          "distractors": [
+            "rfl",
+            "omega",
+            "by_cases"
+          ]
+        },
+        {
+          "id": "u13-l1-e17",
+          "kind": "fill_sorry",
+          "prompt": "Boss 2: Use `decide` on a custom computable `Bool` predicate `isEven`",
+          "hint": "Define `isEven` via `n % 2 == 0`—Lean evaluates custom computable definitions automatically inside `decide`!",
+          "explanation": "Any total computable function returning `Bool` works seamlessly with `decide` for concrete and bounded checks.",
+          "codeTemplate": "def isEven (n : Nat) : Bool := n % 2 == 0\n\ntheorem even_doubles_bounded : ∀ n < 6, ___0___ (2 * n) = true := by\n  ___1___",
+          "answers": [
+            "isEven",
+            "decide"
+          ],
+          "choices": [
+            "isEven",
+            "decide",
+            "rfl",
+            "omega",
+            "simp"
+          ]
+        },
+        {
+          "id": "u13-l1-e18",
+          "kind": "tactic_step",
+          "prompt": "Boss 3: Prove a number-theory fact over `Fin 5` — no square is congruent to `2 (mod 5)`!",
+          "theoremSignature": "theorem no_sq_mod5_eq2 : ∀ x : Fin 5, (x.val * x.val) % 5 ≠ 2 := by",
+          "hint": "`Fin 5` is the finite type `{0, 1, 2, 3, 4}`, so `∀ x : Fin 5, ...` has a `Decidable` instance!",
+          "explanation": "Checking `0² ≡ 0, 1² ≡ 1, 2² ≡ 4, 3² ≡ 4, 4² ≡ 1 (mod 5)` proves 2 is a quadratic non-residue mod 5—all verified by `decide`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "∀ x : Fin 5, (x.val * x.val) % 5 ≠ 2"
+              },
+              "prompt": "Verify all 5 residues in `Fin 5` at once:",
+              "options": [
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss 4: Prove BOTH a negated finite universal (`¬∀ x : Fin 4, x.val < 3`) and 3-variable Boolean distributivity with `decide`!",
+          "hint": "Negations of decidable statements and 3-variable `Bool` quantifiers (`2³ = 8` cases) are both decidable!",
+          "explanation": "`decide` can even *disprove* false finite universal statements (`x = 3` is the counterexample in `Fin 4`) while checking 8 Boolean truth-table rows in one go!",
+          "codeTemplate": "theorem fin_counter_and_bool3 :\n    (¬∀ x : Fin 4, x.val < 3) ∧\n    (∀ a b c : Bool, (a && (b || c)) = ((a && b) || (a && c))) := by\n  ___0___",
+          "answers": [
+            "decide"
+          ],
+          "choices": [
+            "decide",
+            "rfl",
+            "omega",
+            "contradiction"
+          ]
+        },
+        {
+          "id": "u13-l1-e20",
+          "kind": "order_lines",
+          "prompt": "Boss 5: Combine symbolic rewriting (`rw [h]`) with `decide` in a hybrid proof",
+          "theoremSignature": "theorem hybrid_decide (n : Nat) : (n = 0 → n + 5 < 10) ∧ (∃ k < 10, k * k = 64) := by",
+          "hint": "Split with `constructor`: in branch 1, `intro h` and `rw [h]` turn the symbolic `n` into concrete `0` so `decide` can run; branch 2 is already concrete for `decide`!",
+          "explanation": "Substituting a hypothesis (`rw [h]`) to eliminate symbolic variables unlocks `decide` inside larger symbolic proofs!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h; rw [h]; decide",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· decide",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· intro h; rfl",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u13-l2",
+      "unitId": "unit-13",
+      "order": 8,
+      "title": "simp [...], simp_all & split",
+      "subtitle": "Targeted simplification, hypothesis rewriting & branching if/match",
+      "icon": "sparkles-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "simp [...]",
+        "simp at h",
+        "simp_all",
+        "split"
+      ],
+      "exercises": [
+        {
+          "id": "u13-l2-e1",
+          "kind": "predict_goal",
+          "prompt": "What does `simp at h` do to `h : 0 + n + 0 = 5`?",
+          "hint": "`simp at h` simplifies hypothesis `h` using `@[simp]` lemmas (`Nat.zero_add`, `Nat.add_zero`) without altering the goal.",
+          "explanation": "Rewriting `0 + n + 0` inside `h` simplifies `h` straight to `n = 5`, ready for `exact h`!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "0 + n + 0 = 5"
+              }
+            ],
+            "goal": "n = 5"
+          },
+          "appliedTactic": "simp at h",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n = 5",
+                  "highlight": true
+                }
+              ],
+              "goal": "n = 5"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "0 + n + 0 = 5"
+                }
+              ],
+              "goal": "0 + n + 0 = 5"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l2-e2",
+          "kind": "assemble",
+          "prompt": "Feed local hypothesis `h : a = b` to `simp` to close `a + 0 = b + 0`",
+          "prefix": "theorem simp_with_hyp (a b : Nat) (h : a = b) : a + 0 = b + 0 := by",
+          "hint": "Plain `simp` ignores local hypotheses unless you list them in square brackets: `simp [h]`!",
+          "explanation": "`simp [h]` adds `h : a = b` to the rewrite set alongside `@[simp]` lemmas, closing `a + 0 = b + 0` in one step.",
+          "answerTokens": [
+            "simp",
+            "[",
+            "h",
+            "]"
+          ],
+          "distractors": [
+            "at",
+            "rfl",
+            "split"
+          ]
+        },
+        {
+          "id": "u13-l2-e3",
+          "kind": "tactic_step",
+          "prompt": "Use `simp_all` to chain `h1 : a = b`, `h2 : b = c`, and `h3 : P a` into `P c` automatically",
+          "theoremSignature": "theorem simp_all_chain (P : Nat → Prop) (a b c : Nat) (h1 : a = b) (h2 : b = c) (h3 : P a) : P c := by",
+          "hint": "Unlike plain `simp`, `simp_all` automatically uses EVERY hypothesis in context to simplify both the other hypotheses and the goal!",
+          "explanation": "`simp_all` substitutes `a ↦ b ↦ c` throughout `h3` and the goal until `h3 : P c` closes `⊢ P c` automatically.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P a"
+                  }
+                ],
+                "goal": "P c"
+              },
+              "prompt": "Simplify all hypotheses and close the goal in one step:",
+              "options": [
+                {
+                  "code": "simp_all"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "split"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b c",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a = b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = c"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P a"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e4",
+          "kind": "predict_goal",
+          "prompt": "What subgoals does `split` produce on `⊢ (if a ≤ b then a else b) ≤ b`?",
+          "hint": "`split` branches on the `if` condition `a ≤ b`, creating `case isTrue` (with `h : a ≤ b`, replacing the `if` with `a`) and `case isFalse` (with `h : ¬a ≤ b`, replacing it with `b`).",
+          "explanation": "`split` eliminates `if ... then ... else` by introducing the branch condition and substituting the corresponding branch directly into the goal!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "Nat"
+              }
+            ],
+            "goal": "(if a ≤ b then a else b) ≤ b"
+          },
+          "appliedTactic": "split",
+          "options": [
+            {
+              "caseLabel": "case isTrue (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "a ≤ b",
+                  "highlight": true
+                }
+              ],
+              "goal": "a ≤ b   -- then case isFalse with h : ¬a ≤ b ⊢ b ≤ b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a ≤ b ∧ b ≤ b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l2-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each `simp` and `split` variant with its behavior",
+          "hint": "`simp [h]` adds `h` to goal simplification; `simp at h` targets hypothesis `h`; `simp_all` simplifies everything together; `split` branches on `if`/`match`.",
+          "explanation": "Choosing the right targeting modifier (`[...]`, `at h`, `_all`, `split`) makes simplification surgical and predictable.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "simp [h]",
+              "right": "Simplify the goal using @[simp] lemmas plus h"
+            },
+            {
+              "id": "p2",
+              "left": "simp at h",
+              "right": "Simplify inside hypothesis h without touching the goal"
+            },
+            {
+              "id": "p3",
+              "left": "simp_all",
+              "right": "Simplify every hypothesis and the goal using all context"
+            },
+            {
+              "id": "p4",
+              "left": "split",
+              "right": "Create one subgoal per branch of an if or match"
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e6",
+          "kind": "fill_sorry",
+          "prompt": "Use `simp only [...]` to restrict rewriting to ONLY `Nat.add_zero` and `h`",
+          "hint": "Writing `simp only [Nat.add_zero, h]` prevents the full `@[simp]` database from running—making proofs faster and immune to future `@[simp]` changes!",
+          "explanation": "`simp only [...]` is the idiomatic way to lock down a simplification step to the exact lemmas it needs.",
+          "codeTemplate": "theorem simp_only_demo (a b : Nat) (h : a = b) : a + 0 = b := by\n  simp ___0___ [___1___, h]",
+          "answers": [
+            "only",
+            "Nat.add_zero"
+          ],
+          "choices": [
+            "only",
+            "all",
+            "Nat.add_zero",
+            "Nat.zero_add",
+            "at"
+          ]
+        },
+        {
+          "id": "u13-l2-e7",
+          "kind": "order_lines",
+          "prompt": "Prove `(if a ≤ b then a else b) ≤ a` using `split` and `omega`",
+          "theoremSignature": "theorem min_le_left (a b : Nat) : (if a ≤ b then a else b) ≤ a := by",
+          "hint": "Run `split` to break into `isTrue` (`a ≤ a`) and `isFalse` (`¬a ≤ b ⊢ b ≤ a`), then close both branches with `omega`!",
+          "explanation": "Pairing `split` with `omega` settles piecewise linear inequalities in three tiny lines.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "split",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· decide",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e8",
+          "kind": "tactic_step",
+          "prompt": "Simplify hypothesis `h : 0 + n = 4` with `simp at h`, then finish `n + 1 = 5`",
+          "theoremSignature": "theorem simp_hyp_then_rw (n : Nat) (h : 0 + n = 4) : n + 1 = 5 := by",
+          "hint": "First simplify `0 + n` inside `h` using `simp at h`, then substitute `n = 4` with `rw [h]`!",
+          "explanation": "Cleaning up a noisy hypothesis with `simp at h` often turns it into a clean rewrite rule `n = 4`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "0 + n = 4"
+                  }
+                ],
+                "goal": "n + 1 = 5"
+              },
+              "prompt": "Simplify `h` to `n = 4`:",
+              "options": [
+                {
+                  "code": "simp at h"
+                },
+                {
+                  "code": "simp"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4",
+                    "highlight": true
+                  }
+                ],
+                "goal": "n + 1 = 5"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "n + 1 = 5"
+              },
+              "prompt": "Substitute `h` into the goal and close:",
+              "options": [
+                {
+                  "code": "rw [h]"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "split"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n = 4"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Unfold a custom definition `doubleNat` with `simp [doubleNat]` and finish with `omega`",
+          "hint": "Passing a `def` name inside `simp [doubleNat]` unfolds every occurrence of `doubleNat` in the goal!",
+          "explanation": "Unfolding custom definitions with `simp [defName]` exposes their body so arithmetic tactics like `omega` can finish immediately.",
+          "codeTemplate": "def doubleNat (n : Nat) : Nat := n + n\n\ntheorem double_succ (n : Nat) : doubleNat (n + 1) = doubleNat n + 2 := by\n  ___0___ [___1___]\n  ___2___",
+          "answers": [
+            "simp",
+            "doubleNat",
+            "omega"
+          ],
+          "choices": [
+            "simp",
+            "split",
+            "doubleNat",
+            "omega",
+            "decide"
+          ]
+        },
+        {
+          "id": "u13-l2-e10",
+          "kind": "assemble",
+          "prompt": "Simplify a `List` length identity `(xs ++ []).length + ys.length = (xs ++ ys).length` in one word",
+          "prefix": "theorem list_append_len (xs ys : List Nat) : (xs ++ []).length + ys.length = (xs ++ ys).length := by",
+          "hint": "`List.append_nil` and `List.length_append` are built-in `@[simp]` lemmas!",
+          "explanation": "Lean 4's core library tags dozens of `List` identities with `@[simp]`, so `simp` collapses list length and append equations effortlessly.",
+          "answerTokens": [
+            "simp"
+          ],
+          "distractors": [
+            "rfl",
+            "decide",
+            "split"
+          ]
+        },
+        {
+          "id": "u13-l2-e11",
+          "kind": "fill_sorry",
+          "prompt": "Unfold an `Option` `match` function and use `split` to prove `optScore o ≥ 1`",
+          "hint": "`simp [optScore]` exposes the `match o with`, then `split <;> omega` handles both the `none` (`1 ≥ 1`) and `some v` (`v + 1 ≥ 1`) branches!",
+          "explanation": "`split` handles `match` expressions on `Option`, `List`, `Nat`, and custom inductives just as cleanly as `if-then-else`!",
+          "codeTemplate": "def optScore (o : Option Nat) : Nat :=\n  match o with\n  | none => 1\n  | some v => v + 1\n\ntheorem optScore_pos (o : Option Nat) : optScore o ≥ 1 := by\n  simp [___0___]\n  ___1___ <;> ___2___",
+          "answers": [
+            "optScore",
+            "split",
+            "omega"
+          ],
+          "choices": [
+            "optScore",
+            "split",
+            "omega",
+            "decide",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u13-l2-e12",
+          "kind": "order_lines",
+          "prompt": "Use `split at h` to split an `if-then-else` living inside hypothesis `h`",
+          "theoremSignature": "theorem min_eq_right_imp (a b : Nat) (h : (if a ≤ b then a else b) = b) : b ≤ a := by",
+          "hint": "The `if` lives inside `h`, not the goal—so use `split at h`, then close both branches (`a ≤ b ∧ a = b ⊢ b ≤ a` and `¬a ≤ b ⊢ b ≤ a`) with `omega`!",
+          "explanation": "`split at h` extracts the case split from inside an assumption without changing the goal.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "split at h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "split",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove `0 ≤ clampZero n` for `clampZero n = if n < 0 then 0 else n`",
+          "theoremSignature": "def clampZero (n : Int) : Int := if n < 0 then 0 else n\n\ntheorem clampZero_nonneg (n : Int) : 0 ≤ clampZero n := by",
+          "hint": "First unfold `clampZero` with `simp [clampZero]`, then branch and solve both arms with `split <;> omega`!",
+          "explanation": "The two-step combo `simp [myDef]` followed by `split <;> omega` solves a huge class of piecewise specification theorems!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Int"
+                  }
+                ],
+                "goal": "0 ≤ clampZero n"
+              },
+              "prompt": "Unfold `clampZero` in the goal:",
+              "options": [
+                {
+                  "code": "simp [clampZero]"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "decide"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Int"
+                  }
+                ],
+                "goal": "0 ≤ if n < 0 then 0 else n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Int"
+                  }
+                ],
+                "goal": "0 ≤ if n < 0 then 0 else n"
+              },
+              "prompt": "Split the `if` and solve both branches with `omega`:",
+              "options": [
+                {
+                  "code": "split <;> omega"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "decide"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Int"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e14",
+          "kind": "predict_goal",
+          "prompt": "What does `simp [h]` leave on `⊢ P ∧ R` when `h : P ↔ Q`?",
+          "hint": "`simp [h]` rewrites using `↔` equivalences too, replacing `P` with `Q` in the goal!",
+          "explanation": "Just like `rw`, `simp [h]` accepts both equalities (`=`) and bi-implications (`↔`), rewriting `⊢ P ∧ R` into `⊢ Q ∧ R`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R",
+                "type": "Prop"
+              },
+              {
+                "name": "h",
+                "type": "P ↔ Q"
+              }
+            ],
+            "goal": "P ∧ R"
+          },
+          "appliedTactic": "simp [h]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ↔ Q"
+                }
+              ],
+              "goal": "Q ∧ R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ↔ Q"
+                }
+              ],
+              "goal": "P ∧ Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ↔ Q"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "Match each advanced `simp` / `split` idiom with its exact purpose",
+          "hint": "`<;>` runs the second tactic on EVERY subgoal created by the first tactic!",
+          "explanation": "Combining `simp`, `split`, `only`, `at h`, and `<;>` makes branching proofs both compact and crystal clear.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "simp only [a, b]",
+              "right": "Simplify using exclusively lemmas a and b"
+            },
+            {
+              "id": "p2",
+              "left": "simp [myDef]",
+              "right": "Unfold custom definition myDef and simplify"
+            },
+            {
+              "id": "p3",
+              "left": "split at h",
+              "right": "Case-split an if or match inside hypothesis h"
+            },
+            {
+              "id": "p4",
+              "left": "split <;> omega",
+              "right": "Split branches and run omega on every generated subgoal"
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e16",
+          "kind": "fill_sorry",
+          "prompt": "Boss 1: Prove the full specification of `maxNat`: `maxNat a b ≥ a ∧ maxNat a b ≥ b`",
+          "hint": "Unfold `maxNat` with `simp [maxNat]`, then `split <;> omega` handles both branches of the conjunction at once!",
+          "explanation": "Because both occurrences of `if a ≥ b then a else b` share the same condition, a single `split` resolves both halves of the conjunction!",
+          "codeTemplate": "def maxNat (a b : Nat) : Nat := if a ≥ b then a else b\n\ntheorem maxNat_spec (a b : Nat) : maxNat a b ≥ a ∧ maxNat a b ≥ b := by\n  ___0___ [___1___]\n  ___2___ <;> omega",
+          "answers": [
+            "simp",
+            "maxNat",
+            "split"
+          ],
+          "choices": [
+            "simp",
+            "simp_all",
+            "maxNat",
+            "split",
+            "decide"
+          ]
+        },
+        {
+          "id": "u13-l2-e17",
+          "kind": "order_lines",
+          "prompt": "Boss 2: Prove `Option` inversion `safePred o = 0 → o = none` using `simp [...] at h` and `split at h`",
+          "theoremSignature": "def safePred (o : Option Nat) : Nat :=\n  match o with\n  | none => 0\n  | some v => v + 1\n\ntheorem safePred_eq_zero (o : Option Nat) (h : safePred o = 0) : o = none := by",
+          "hint": "Unfold `safePred` inside `h` via `simp [safePred] at h`, split the `match` in `h` via `split at h`, then close `none = none` with `rfl` and refute `v + 1 = 0` with `omega`!",
+          "explanation": "`split at h` even substitutes `o` with `none` in the first branch (letting `rfl` close `none = none`) and exposes `v + 1 = 0` in the second branch (which `omega` refutes)!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "simp [safePred] at h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "split at h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· rfl",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "split",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e18",
+          "kind": "fill_sorry",
+          "prompt": "Boss 3: Prove `(xs.reverse).length = xs.length` by list induction + `simp [ih]`!",
+          "hint": "Induct on `xs`: the `nil` case is `rfl`, and the `cons x xs ih` step closes in one call `simp [ih]`!",
+          "explanation": "`simp [ih]` automatically unfolds `List.reverse` on `x :: xs`, applies `List.length_append`, and rewrites with `ih`!",
+          "codeTemplate": "theorem reverse_length (xs : List Nat) : (xs.reverse).length = xs.length := by\n  ___0___ xs with\n  | nil => ___1___\n  | cons x xs ih => ___2___ [ih]",
+          "answers": [
+            "induction",
+            "rfl",
+            "simp"
+          ],
+          "choices": [
+            "induction",
+            "cases",
+            "rfl",
+            "simp",
+            "omega"
+          ]
+        },
+        {
+          "id": "u13-l2-e19",
+          "kind": "tactic_step",
+          "prompt": "Boss 4: Let `simp_all` collapse a conditional AND chain equalities in one stroke!",
+          "theoremSignature": "theorem simp_all_if (P : Nat → Prop) (a b c d : Nat) (h1 : a = 0) (h2 : b = d) (h3 : P d) : P (if a = 0 then b else c) := by",
+          "hint": "`simp_all` sees `h1 : a = 0`, simplifies `if 0 = 0 then b else c` to `b`, rewrites `b` to `d` via `h2`, and closes with `h3 : P d`!",
+          "explanation": "When a condition is already decided by your hypotheses (`a = 0`), `simp_all` eliminates the `if` automatically without even calling `split`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a = 0"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P d"
+                  }
+                ],
+                "goal": "P (if a = 0 then b else c)"
+              },
+              "prompt": "Collapse the conditional and close `P (if a = 0 then b else c)` in one tactic:",
+              "options": [
+                {
+                  "code": "simp_all"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b c d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a = 0"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b = d"
+                  },
+                  {
+                    "name": "h3",
+                    "type": "P d"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l2-e20",
+          "kind": "order_lines",
+          "prompt": "Boss 5: Prove that a nested-`if` `clamp lo hi x` function always lies in `[lo, hi]` whenever `lo ≤ hi`!",
+          "theoremSignature": "def clamp (lo hi x : Int) : Int :=\n  if x < lo then lo else if hi < x then hi else x\n\ntheorem clamp_bounds (lo hi x : Int) (h : lo ≤ hi) : lo ≤ clamp lo hi x ∧ clamp lo hi x ≤ hi := by",
+          "hint": "Unfold with `simp [clamp]`, split the outer `if` (`x < lo`), close the first branch with `omega`, then split the inner `if` (`hi < x`) and close both remaining branches with `split <;> omega`!",
+          "explanation": "Nested `split` calls cleanly unpack multi-way piecewise functions like `clamp`, verifying all 3 regions (`x < lo`, `hi < x`, and `lo ≤ x ≤ hi`) effortlessly!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "simp [clamp]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "split",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· split <;> omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· decide",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u13-l3",
+      "unitId": "unit-13",
+      "order": 9,
+      "title": "omega, congr & generalize",
+      "subtitle": "Linear arithmetic, modulo, congruence & generalizing goals",
+      "icon": "hardware-chip-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "omega",
+        "congr",
+        "generalize",
+        "dsimp"
+      ],
+      "exercises": [
+        {
+          "id": "u13-l3-e1",
+          "kind": "tactic_step",
+          "prompt": "Solve a linear `Int` system (`x + y = 10` and `x - y = 2`) with `omega`",
+          "theoremSignature": "theorem int_system (x y : Int) (h1 : x + y = 10) (h2 : x - y = 2) : x = 6 := by",
+          "hint": "`omega` works over signed integers `Int` as well as natural numbers `Nat`!",
+          "explanation": "`omega` combines the linear equations `x + y = 10` and `x - y = 2` to deduce `2 * x = 12` and hence `x = 6` automatically.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 2"
+                  }
+                ],
+                "goal": "x = 6"
+              },
+              "prompt": "Solve the linear integer system:",
+              "options": [
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x y",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "x + y = 10"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "x - y = 2"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e2",
+          "kind": "predict_goal",
+          "prompt": "What subgoal does `congr 1` leave on `⊢ f (a + b) = f (b + a)`?",
+          "hint": "`congr 1` peels off ONLY ONE outer layer (`f`), leaving the arguments to be proved equal!",
+          "explanation": "Crucially, `congr 1` stops at `⊢ a + b = b + a` (provable by `omega`), whereas plain `congr` would over-peel `+` into unprovable `a = b` and `b = a`!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "f",
+                "type": "Nat → Nat"
+              },
+              {
+                "name": "a b",
+                "type": "Nat"
+              }
+            ],
+            "goal": "f (a + b) = f (b + a)"
+          },
+          "appliedTactic": "congr 1",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a + b = b + a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a = b   -- and b = a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l3-e3",
+          "kind": "assemble",
+          "prompt": "Prove that every `Nat` is either even or odd (`n % 2 = 0 ∨ n % 2 = 1`) in one tactic",
+          "prefix": "theorem mod_two_cases (n : Nat) : n % 2 = 0 ∨ n % 2 = 1 := by",
+          "hint": "`omega` knows Euclidean division and remainder `%` by concrete constants!",
+          "explanation": "Lean 4's `omega` handles `% k` and `/ k` for constant divisors `k`, solving parity and modular disjunctions automatically.",
+          "answerTokens": [
+            "omega"
+          ],
+          "distractors": [
+            "decide",
+            "rfl",
+            "split"
+          ]
+        },
+        {
+          "id": "u13-l3-e4",
+          "kind": "predict_goal",
+          "prompt": "What does `generalize f n = k` do to `⊢ f n + 1 > f n`?",
+          "hint": "`generalize f n = k` introduces a fresh variable `k : Nat` and replaces every `f n` in the goal with `k`.",
+          "explanation": "Replacing the compound expression `f n` with a fresh variable `k : Nat` turns `⊢ f n + 1 > f n` into the cleaner `⊢ k + 1 > k`!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "f",
+                "type": "Nat → Nat"
+              },
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "f n + 1 > f n"
+          },
+          "appliedTactic": "generalize f n = k",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "k",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "k + 1 > k"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "n + 1 > n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "f",
+                  "type": "Nat → Nat"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l3-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each Unit 9 automation tool with its exact job",
+          "hint": "`dsimp` reduces definitional expressions like `(fun x => x + 1) n`; `congr 1` peels one outer function off `=`.",
+          "explanation": "These four tools complement each other so every layer of a proof—arithmetic, congruence, abstraction, and definitional cleanup—has a sharp specialist.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "omega",
+              "right": "Decide linear Nat/Int equalities, inequalities, and mod/div"
+            },
+            {
+              "id": "p2",
+              "left": "congr 1",
+              "right": "Strip one outer function or constructor layer off ="
+            },
+            {
+              "id": "p3",
+              "left": "generalize h : e = k",
+              "right": "Replace compound term e with fresh variable k, keeping h : e = k"
+            },
+            {
+              "id": "p4",
+              "left": "dsimp",
+              "right": "Simplify by definitional reduction only (beta/projection/let)"
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e6",
+          "kind": "fill_sorry",
+          "prompt": "Use `omega` for BOTH truncated `Nat` subtraction (`a ≤ b → b - a + a = b`) and odd-vs-even separation (`2 * n + 1 ≠ 2 * m`)",
+          "hint": "`omega` knows the exact semantics of truncated `Nat` subtraction AND parity!",
+          "explanation": "Both truncated `Nat` subtraction (guarded by `a ≤ b`) and parity disequalities fall squarely inside `omega`'s decision procedure.",
+          "codeTemplate": "theorem sub_and_parity (a b n m : Nat) (h : a ≤ b) : (b - a + a = b) ∧ (2 * n + 1 ≠ 2 * m) := by\n  constructor\n  · ___0___\n  · ___1___",
+          "answers": [
+            "omega",
+            "omega"
+          ],
+          "choices": [
+            "omega",
+            "rfl",
+            "decide",
+            "split"
+          ]
+        },
+        {
+          "id": "u13-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Peel `Option.some` with `congr 1` and finish with `omega`",
+          "theoremSignature": "theorem some_congr_step (x : Nat) (h : x = 3) : Option.some (x + 1) = Option.some 4 := by",
+          "hint": "`congr 1` strips the matching `Option.some` constructor, leaving `⊢ x + 1 = 4` for `omega`!",
+          "explanation": "`congr 1` works on data constructors (`Option.some`, `List.cons`, `Prod.mk`) just as well as ordinary functions!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 3"
+                  }
+                ],
+                "goal": "Option.some (x + 1) = Option.some 4"
+              },
+              "prompt": "Strip the outer `Option.some` constructor:",
+              "options": [
+                {
+                  "code": "congr 1"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "split"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 3"
+                  }
+                ],
+                "goal": "x + 1 = 4"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 3"
+                  }
+                ],
+                "goal": "x + 1 = 4"
+              },
+              "prompt": "Close `⊢ x + 1 = 4`:",
+              "options": [
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "decide"
+                },
+                {
+                  "code": "intro h2"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 3"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `dsimp` turn `⊢ P ((fun x => x + 1) n)` into?",
+          "hint": "`dsimp` beta-reduces `(fun x => x + 1) n` directly to `n + 1`!",
+          "explanation": "Definitional simplification (`dsimp`) cleans up applied lambdas, `let`-bindings, and pair projections without rewriting by external lemmas.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P",
+                "type": "Nat → Prop"
+              },
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "P (n + 1)"
+              }
+            ],
+            "goal": "P ((fun x => x + 1) n)"
+          },
+          "appliedTactic": "dsimp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Nat → Prop"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "P (n + 1)"
+                }
+              ],
+              "goal": "P (n + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Nat → Prop"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "P (n + 1)"
+                }
+              ],
+              "goal": "n + 1 = n + 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Nat → Prop"
+                },
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "P (n + 1)"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u13-l3-e9",
+          "kind": "order_lines",
+          "prompt": "Equate a 2-argument function call `f (a + b) (0 + c) = f (b + a) c` using `congr 1`",
+          "theoremSignature": "theorem congr_two_args (f : Nat → Nat → Nat) (a b c : Nat) : f (a + b) (0 + c) = f (b + a) c := by",
+          "hint": "`congr 1` peels `f` and creates TWO subgoals (`a + b = b + a` and `0 + c = c`), each closed cleanly by `omega`!",
+          "explanation": "On multi-argument functions, `congr 1` generates one subgoal per differing argument.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "congr 1",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "congr",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e10",
+          "kind": "assemble",
+          "prompt": "Prove Euclidean division `n = 2 * (n / 2) + n % 2` in one word",
+          "prefix": "theorem div_mod_two (n : Nat) : n = 2 * (n / 2) + n % 2 := by",
+          "hint": "`omega` knows the exact relationship between `/ 2` and `% 2`!",
+          "explanation": "Quotient-remainder identities with constant divisors are completely automatic in Lean 4's `omega`.",
+          "answerTokens": [
+            "omega"
+          ],
+          "distractors": [
+            "rfl",
+            "decide",
+            "dsimp"
+          ]
+        },
+        {
+          "id": "u13-l3-e11",
+          "kind": "fill_sorry",
+          "prompt": "Use `generalize hk : x + 0 = k at *` to replace `x + 0` in BOTH hypothesis `hx` and the goal!",
+          "hint": "Adding `at *` tells `generalize` to abstract `x + 0` into `k` across both `hx : x + 0 = 0` and `⊢ f (x + 0) = 0`!",
+          "explanation": "`generalize hk : e = k at *` turns both `hx` and the goal into statements about `k`, making `hf k hx` match cleanly.",
+          "codeTemplate": "theorem gen_at_star (f : Nat → Nat) (x : Nat)\n    (hf : ∀ k, k = 0 → f k = 0) (hx : x + 0 = 0) : f (x + 0) = 0 := by\n  ___0___ hk : x + 0 = k ___1___ *\n  exact hf ___2___ hx",
+          "answers": [
+            "generalize",
+            "at",
+            "k"
+          ],
+          "choices": [
+            "generalize",
+            "specialize",
+            "at",
+            "k",
+            "x"
+          ]
+        },
+        {
+          "id": "u13-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Reduce pair projections `.1` and `.2` with `dsimp`, then close with `exact h`",
+          "theoremSignature": "theorem dsimp_prod (P : Nat → Prop) (a b : Nat) (h : P (a + b)) : P ((a, b).1 + (a, b).2) := by",
+          "hint": "`dsimp` reduces `(a, b).1` to `a` and `(a, b).2` to `b` definitionally!",
+          "explanation": "`dsimp` simplifies structure and tuple projections cleanly without touching anything else in the goal.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P (a + b)"
+                  }
+                ],
+                "goal": "P ((a, b).1 + (a, b).2)"
+              },
+              "prompt": "Reduce the tuple projections definitionally:",
+              "options": [
+                {
+                  "code": "dsimp"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "congr 1"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P (a + b)"
+                  }
+                ],
+                "goal": "P (a + b)"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P (a + b)"
+                  }
+                ],
+                "goal": "P (a + b)"
+              },
+              "prompt": "Close the matching goal:",
+              "options": [
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "decide"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P (a + b)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Prove pair equality `(a + b, c + 1) = (b + a, 1 + c)` using `congr 1` and `omega`",
+          "theoremSignature": "theorem prod_congr_omega (a b c : Nat) : (a + b, c + 1) = (b + a, 1 + c) := by",
+          "hint": "`congr 1` peels `Prod.mk` into component subgoals `a + b = b + a` and `c + 1 = 1 + c`!",
+          "explanation": "Componentwise equality of pairs, triples, and structs is one of `congr 1`'s best use cases.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "congr 1",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "constructor",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Use `omega` to derive `False` from an impossible cycle of inequalities AND prove `Int` trichotomy",
+          "hint": "`omega` handles both contradictions (`⊢ False`) and linear disjunctions (`x < y ∨ x = y ∨ y < x`)!",
+          "explanation": "Whenever your hypotheses are linearly inconsistent, `omega` closes ANY goal—including `False`—automatically.",
+          "codeTemplate": "theorem cycle_false_and_trichotomy (a b c : Nat) (x y : Int)\n    (h1 : a < b) (h2 : b < c) (h3 : c ≤ a) : False ∧ (x < y ∨ x = y ∨ y < x) := by\n  constructor\n  · ___0___\n  · ___1___",
+          "answers": [
+            "omega",
+            "omega"
+          ],
+          "choices": [
+            "omega",
+            "decide",
+            "rfl",
+            "dsimp"
+          ]
+        },
+        {
+          "id": "u13-l3-e15",
+          "kind": "match_pairs",
+          "prompt": "Match each subtle tactic contrast with the exact difference",
+          "hint": "`congr 1` controls depth; `generalize h : e = k` keeps the equality `h : e = k`.",
+          "explanation": "Mastering these four distinctions separates casual tactic guessing from true Lean 4 Proof Craft.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "congr vs congr 1",
+              "right": "Peels recursively (can over-split) vs peels exactly 1 layer"
+            },
+            {
+              "id": "p2",
+              "left": "dsimp vs simp",
+              "right": "Definitional reduction only vs full @[simp] rewrite lemmas"
+            },
+            {
+              "id": "p3",
+              "left": "generalize e = k vs generalize h : e = k",
+              "right": "Forgets link to e vs preserves hypothesis h : e = k"
+            },
+            {
+              "id": "p4",
+              "left": "decide vs omega",
+              "right": "Concrete/finite computable claims vs symbolic linear Nat/Int"
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e16",
+          "kind": "assemble",
+          "prompt": "Boss 1: Prove modular addition `(a % 3 = 1) → (b % 3 = 2) → (a + b) % 3 = 0` in one word!",
+          "prefix": "theorem mod_three_sum (a b : Nat) (h1 : a % 3 = 1) (h2 : b % 3 = 2) : (a + b) % 3 = 0 := by",
+          "hint": "`omega` reasons directly over `% 3` for arbitrary `a` and `b`!",
+          "explanation": "Modular arithmetic congruence with constant moduli is completely decided by Lean 4's core `omega` tactic.",
+          "answerTokens": [
+            "omega"
+          ],
+          "distractors": [
+            "decide",
+            "rfl",
+            "simp"
+          ]
+        },
+        {
+          "id": "u13-l3-e17",
+          "kind": "order_lines",
+          "prompt": "Boss 2: Prove `f (2 * (a + b)) (c + d) = f (2 * b + 2 * a) (d + c)` by combining `congr 1` and `omega`",
+          "theoremSignature": "theorem congr_linear_boss (f : Nat → Nat → Nat) (a b c d : Nat) : f (2 * (a + b)) (c + d) = f (2 * b + 2 * a) (d + c) := by",
+          "hint": "Peel the opaque function `f` with `congr 1`, then let `omega` prove each linear argument equality!",
+          "explanation": "`omega` cannot see through an arbitrary function `f`, so `congr 1` is the exact bridge that strips `f` and hands the linear equations to `omega`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "congr 1",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· omega",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· omega",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "omega",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e18",
+          "kind": "fill_sorry",
+          "prompt": "Boss 3: Abstract `2 * n` into `k` while preserving `hk : 2 * n = k`, then apply `h` and `omega`!",
+          "hint": "Use `generalize hk : 2 * n = k` so `k` replaces `2 * n` in the goal AND `hk` lets `by omega` prove `k % 2 = 0`!",
+          "explanation": "Keeping the witness equation `hk : 2 * n = k` ensures you never lose the arithmetic facts you need about the abstracted term `k`.",
+          "codeTemplate": "theorem gen_even_witness (P : Nat → Prop) (h : ∀ k, k % 2 = 0 → P k) (n : Nat) : P (2 * n) := by\n  ___0___ hk : 2 * n = k\n  exact h ___1___ (by ___2___)",
+          "answers": [
+            "generalize",
+            "k",
+            "omega"
+          ],
+          "choices": [
+            "generalize",
+            "specialize",
+            "k",
+            "n",
+            "omega"
+          ]
+        },
+        {
+          "id": "u13-l3-e19",
+          "kind": "tactic_step",
+          "prompt": "Boss 4: Prove that `(if n % 2 = 0 then n / 2 else (n + 1) / 2) ≤ n` for every `n : Nat`!",
+          "theoremSignature": "theorem half_ceil_le (n : Nat) : (if n % 2 = 0 then n / 2 else (n + 1) / 2) ≤ n := by",
+          "hint": "First `split` the `if` on `n % 2 = 0`, then let `omega` handle `/ 2` in both branches!",
+          "explanation": "Combining `split` with `omega`'s built-in `/ 2` and `% 2` reasoning proves piecewise integer division bounds effortlessly!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(if n % 2 = 0 then n / 2 else (n + 1) / 2) ≤ n"
+              },
+              "prompt": "Split on the parity condition `n % 2 = 0`:",
+              "options": [
+                {
+                  "code": "split"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "congr 1"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case isTrue (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n % 2 = 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "n / 2 ≤ n"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case isTrue (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n % 2 = 0"
+                  }
+                ],
+                "goal": "n / 2 ≤ n"
+              },
+              "prompt": "Close the even branch `⊢ n / 2 ≤ n`:",
+              "options": [
+                {
+                  "code": "· omega"
+                },
+                {
+                  "code": "· rfl"
+                },
+                {
+                  "code": "· decide"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case isFalse (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬n % 2 = 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(n + 1) / 2 ≤ n"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case isFalse (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬n % 2 = 0"
+                  }
+                ],
+                "goal": "(n + 1) / 2 ≤ n"
+              },
+              "prompt": "Close the odd branch `⊢ (n + 1) / 2 ≤ n` (note `¬n % 2 = 0` rules out `n = 0`!):",
+              "options": [
+                {
+                  "code": "· omega"
+                },
+                {
+                  "code": "· rfl"
+                },
+                {
+                  "code": "· contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u13-l3-e20",
+          "kind": "fill_sorry",
+          "prompt": "Boss 5 (Proof Craft Finale!): Combine `split`, `rfl`, `congr 1`, and `omega` to prove `(if a ≤ b then f (a + b) else f (b + a)) = f (a + b)`!",
+          "hint": "`split` breaks the `if` into two branches: `case isTrue` is literally `f (a + b) = f (a + b)` (`rfl`), and `case isFalse` strips `f` with `congr 1` and closes `b + a = a + b` with `omega`!",
+          "explanation": "Congratulations—you just combined branching (`split`), reflexivity (`rfl`), congruence (`congr 1`), and arithmetic (`omega`) to complete the entire Proof Craft track!",
+          "codeTemplate": "theorem proof_craft_finale (f : Nat → Nat) (a b : Nat) :\n    (if a ≤ b then f (a + b) else f (b + a)) = f (a + b) := by\n  ___0___\n  · rfl\n  · ___1___\n    ___2___",
+          "answers": [
+            "split",
+            "congr 1",
+            "omega"
+          ],
+          "choices": [
+            "split",
+            "congr 1",
+            "congr",
+            "omega",
+            "decide"
+          ]
+        }
+      ]
+    }
+  ]
+}

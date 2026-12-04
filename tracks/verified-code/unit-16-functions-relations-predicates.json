@@ -1,0 +1,3840 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-16",
+  "number": 12,
+  "title": "Functions, Relations & Predicates",
+  "description": "Prove function extensionality, injectivity, and surjectivity; reason about equivalence relations, orders, and Nat divisibility; and define inductive Prop families proved by rule induction.",
+  "accentColor": "#6366f1",
+  "intro": {
+    "overview": "Real mathematical and software specifications revolve around **functions** (one-to-one, onto, and equal everywhere), **relations** (equivalences, partial orders, and modular arithmetic), and **inductive predicates** (inference rules defining properties like `Even`, `Sorted`, or multi-step execution `Star R`). In pure Lean 4, `funext` and `propext` handle function and proposition extensionality, `Nat.le_antisymm` and `Trans` (`calc`) drive order and divisibility proofs, and `inductive ... : ... → Prop` unlocks **rule induction** (`induction h with`) directly over derivation trees!",
+    "mathToLean": [
+      {
+        "math": "Functions equal pointwise are equal",
+        "lean": "funext x",
+        "note": "Reduces `⊢ f = g` to `⊢ f x = g x`"
+      },
+      {
+        "math": "f is injective (one-to-one)",
+        "lean": "Function.Injective f",
+        "note": "Defined as `∀ ⦃a₁ a₂⦄, f a₁ = f a₂ → a₁ = a₂`"
+      },
+      {
+        "math": "f is surjective (onto)",
+        "lean": "Function.Surjective f",
+        "note": "Defined as `∀ b, ∃ a, f a = b`"
+      },
+      {
+        "math": "Equivalent propositions are equal",
+        "lean": "propext",
+        "note": "Upgrades `P ↔ Q` into `P = Q` on `Prop`"
+      },
+      {
+        "math": "Partial order antisymmetry & divisibility",
+        "lean": "Nat.le_antisymm  /  a ∣ b  /  n % m = 0",
+        "note": "Bridge `∣` and `%` via `Nat.dvd_iff_mod_eq_zero`"
+      },
+      {
+        "math": "Inductive predicate & rule induction",
+        "lean": "inductive Even : Nat → Prop  /  induction h with",
+        "note": "Use `cases h` for inversion and `induction h with` for full derivations"
+      }
+    ],
+    "watchOut": [
+      "Core Lean 4 includes `Function.Injective` and `Function.Surjective`, NOT Mathlib's `Function.Bijective`—write `Function.Injective f ∧ Function.Surjective f` to state bijectivity!",
+      "Because `Function.Injective f` uses strict-implicit binders (`⦃a₁ a₂⦄`), apply `hf h` directly without passing `a₁` and `a₂`. And when proving injectivity of a lambda like `fun n => n + 1`, run `dsimp at h` before `omega`.",
+      "With inductive predicates (`h : Even n`), `cases h` inspects ONLY the last rule applied (great for proving `¬ Even 1` or `Even (n + 2) → Even n`), whereas `induction h with` supplies an induction hypothesis `ih` for every recursive premise!"
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "funext x  &  Function.Injective / Surjective",
+      "mathMeaning": "Function extensionality, one-to-one maps, onto maps, and composition (`∘`).",
+      "summary": "`funext x` proves `f = g` by proving `f x = g x` for an arbitrary `x`. `Function.Injective f` means `f a = f b → a = b`; `Function.Surjective f` means `∀ b, ∃ a, f a = b`.",
+      "whenToUse": "Whenever proving two functions equal pointwise or verifying injectivity/surjectivity of maps and compositions.",
+      "example": "theorem inj_comp_ex {α β γ : Type} {f : α → β} {g : β → γ}\n    (hg : Function.Injective g) (hf : Function.Injective f) :\n    Function.Injective (g ∘ f) := by\n  intro a b h\n  exact hf (hg h)"
+    },
+    {
+      "tactic": "propext",
+      "mathMeaning": "Propositional extensionality: `(P ↔ Q) → P = Q`.",
+      "summary": "Upgrades a bi-implication `P ↔ Q` into an actual equality `P = Q` of type `Prop`. Combined with `funext x`, it proves two predicates `P Q : α → Prop` equal whenever `∀ x, P x ↔ Q x`.",
+      "whenToUse": "Whenever a goal asks for equality of propositions (`P = Q`) or predicates (`(fun n => 2 ∣ n) = (fun n => n % 2 = 0)`).",
+      "example": "theorem pred_ext_ex {α : Type} {P Q : α → Prop} (h : ∀ x, P x ↔ Q x) : P = Q := by\n  funext x\n  exact propext (h x)"
+    },
+    {
+      "tactic": "Trans (calc), Nat.le_antisymm & Divisibility (∣)",
+      "mathMeaning": "Order chains, antisymmetry, and modular divisibility on `Nat`.",
+      "summary": "`calc` uses Lean's `Trans` typeclass to chain `=`, `≤`, and `<`. `Nat.le_antisymm` proves `a = b` from `a ≤ b` and `b ≤ a`. `Nat.dvd_iff_mod_eq_zero` bridges `m ∣ n` with `n % m = 0`.",
+      "whenToUse": "When proving order inequalities, equality by mutual bounds, or divisibility and modular-arithmetic properties.",
+      "example": "theorem le_cycle_ex {a b c : Nat} (h1 : a ≤ b) (h2 : b ≤ c) (h3 : c ≤ a) : a = b := by\n  have hba : b ≤ a := Nat.le_trans h2 h3\n  exact Nat.le_antisymm h1 hba"
+    },
+    {
+      "tactic": "inductive P : α → Prop  &  induction h with",
+      "mathMeaning": "Define properties by inference rules and prove theorems by rule induction or inversion.",
+      "summary": "An inductive predicate lists every rule that can construct a proof of `P x`. Use constructors to prove `P x`, `cases h` to invert or refute impossible cases (`Even 1`), and `induction h with` to induct over the entire derivation tree.",
+      "whenToUse": "When specifying inductive relations like `Even`, `Sorted`, `AllPos`, or multi-step execution `Star R`.",
+      "example": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_add_ex {n m : Nat} (hn : Even n) (hm : Even m) : Even (n + m) := by\n  induction hn with\n  | zero => simpa using hm\n  | step _ ih =>\n    rw [Nat.add_right_comm]\n    exact Even.step ih"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u16-l1",
+      "unitId": "unit-16",
+      "order": 7,
+      "title": "Injective, Surjective & funext",
+      "subtitle": "Function.Injective, Function.Surjective, composition & function extensionality",
+      "icon": "arrow-forward-circle-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "funext",
+        "Function.Injective",
+        "Function.Surjective",
+        "∘"
+      ],
+      "exercises": [
+        {
+          "id": "u16-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each function-theory concept to its Lean 4 definition or tactic",
+          "subtitle": "In pure Lean 4, `funext` proves two functions equal pointwise, while `Function.Injective` and `Function.Surjective` formalize one-to-one and onto maps.",
+          "hint": "`funext x` reduces `f = g` to `f x = g x`; `g ∘ f` applies `f` first and then `g`.",
+          "explanation": "These four primitives cover function equality, one-to-one maps, onto maps, and composition (`∘`) without needing any external libraries.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "funext x",
+              "right": "Reduces a function equality ⊢ f = g to ⊢ f x = g x"
+            },
+            {
+              "id": "p2",
+              "left": "Function.Injective f",
+              "right": "∀ ⦃a₁ a₂⦄, f a₁ = f a₂ → a₁ = a₂  (one-to-one)"
+            },
+            {
+              "id": "p3",
+              "left": "Function.Surjective f",
+              "right": "∀ b, ∃ a, f a = b  (onto)"
+            },
+            {
+              "id": "p4",
+              "left": "(g ∘ f) x",
+              "right": "Function composition: g (f x)"
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e2",
+          "kind": "predict_goal",
+          "prompt": "What does `funext n` do to the goal `(fun n : Nat => 0 + n) = (fun n => n)`?",
+          "subtitle": "Two functions that agree on every input are equal by function extensionality (`funext`).",
+          "hint": "`funext n` introduces an arbitrary `n : Nat` and asks you to prove both functions return the same output at `n`.",
+          "explanation": "Although `fun n => 0 + n` and `fun n => n` do not reduce to identical syntax (`rfl` fails!), `funext n` reduces the function equality to `0 + n = n`.",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "(fun n : Nat => 0 + n) = (fun n => n)"
+          },
+          "appliedTactic": "funext n",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 + n = n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "0 + n = 0"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l1-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove that `fun n : Nat => 0 + n` equals the identity function `fun n => n`",
+          "subtitle": "Use `funext n` to move from function equality to pointwise equality, then apply `Nat.zero_add`!",
+          "theoremSignature": "theorem fun_zero_add : (fun n : Nat => 0 + n) = (fun n => n) := by",
+          "hint": "Run `funext n` first, then close `0 + n = n` with `exact Nat.zero_add n`.",
+          "explanation": "`funext n` introduces `n : Nat` and turns the goal into `0 + n = n`, which `Nat.zero_add n` closes immediately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "(fun n : Nat => 0 + n) = (fun n => n)"
+              },
+              "prompt": "Apply function extensionality with input name `n`:",
+              "options": [
+                {
+                  "code": "funext n",
+                  "note": "Introduces n : Nat and changes goal to 0 + n = n"
+                },
+                {
+                  "code": "rfl",
+                  "note": "0 + n does not reduce to n by definition"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "0 + n = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "0 + n = n"
+              },
+              "prompt": "Close the pointwise equality `0 + n = n`:",
+              "options": [
+                {
+                  "code": "exact Nat.zero_add n",
+                  "note": "Proves 0 + n = n directly"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "intro n"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove that the identity function `id` is both injective and surjective",
+          "subtitle": "Unfold `Function.Injective` with `intro a b h`, and `Function.Surjective` with `intro b` + a witness `⟨..., rfl⟩`!",
+          "hint": "For injectivity, `h : id a = id b` is already `a = b`. For surjectivity, given `b`, choose witness `b` with `rfl`!",
+          "explanation": "Because `id x` reduces definitionally to `x`, `exact h` closes injectivity and `exact ⟨b, rfl⟩` closes surjectivity.",
+          "codeTemplate": "theorem id_injective {α : Type} : Function.Injective (id : α → α) := by\n  ___0___ a b h\n  exact ___1___\n\ntheorem id_surjective {α : Type} : Function.Surjective (id : α → α) := by\n  intro b\n  exact ⟨___2___, rfl⟩",
+          "answers": [
+            "intro",
+            "h",
+            "b"
+          ],
+          "choices": [
+            "intro",
+            "h",
+            "b",
+            "funext",
+            "a",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u16-l1-e5",
+          "kind": "assemble",
+          "prompt": "Prove that `fun n : Nat => n + 1` is injective",
+          "subtitle": "After `intro a b h`, simplify the lambda application in `h` with `dsimp at h` before calling `omega`!",
+          "editorTemplate": "theorem add_one_inj : Function.Injective (fun n : Nat => n + 1) := by\n  {{answer}}",
+          "hint": "Introduce `a b h`, beta-reduce `h` with `dsimp at h`, and let `omega` prove `a = b`!",
+          "explanation": "`intro a b h` gives `h : (fun n => n + 1) a = (fun n => n + 1) b`. `dsimp at h` simplifies it to `a + 1 = b + 1`, and `omega` closes `a = b`!",
+          "answerTokens": [
+            "intro a b h;",
+            "dsimp at h;",
+            "omega"
+          ],
+          "distractors": [
+            "funext n;",
+            "rfl",
+            "nomatch h"
+          ]
+        },
+        {
+          "id": "u16-l1-e6",
+          "kind": "order_lines",
+          "prompt": "Prove that composing two injective functions yields an injective function",
+          "subtitle": "Remember `hf` and `hg` take the equality hypothesis directly (`hg h`, then `hf ...`) because `a₁ a₂` are implicit!",
+          "theoremSignature": "theorem inj_comp {α β γ : Type} {f : α → β} {g : β → γ}\n    (hg : Function.Injective g) (hf : Function.Injective f) :\n    Function.Injective (g ∘ f) := by",
+          "hint": "Introduce `a b h` (where `h : g (f a) = g (f b)`), peel off `g` using `have h1 := hg h`, then peel off `f` using `exact hf h1`!",
+          "explanation": "If `g (f a) = g (f b)`, injectivity of `g` yields `f a = f b`, and injectivity of `f` yields `a = b`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro a b h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have h1 : f a = f b := hg h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hf h1",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "have h1 : f a = f b := hf h",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "funext x",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove that composing two surjective functions yields a surjective function",
+          "subtitle": "To hit a target `c : γ`, pull `c` back through `g` to `b : β`, then pull `b` back through `f` to `a : α`!",
+          "theoremSignature": "theorem surj_comp {α β γ : Type} {f : α → β} {g : β → γ}\n    (hg : Function.Surjective g) (hf : Function.Surjective f) :\n    Function.Surjective (g ∘ f) := by",
+          "hint": "Introduce `c`, unpack `hg c` to get `b` with `g b = c`, unpack `hf b` to get `a` with `f a = b`, then provide witness `a`!",
+          "explanation": "Surjectivity of `g` gives `b` with `g b = c`, surjectivity of `f` gives `a` with `f a = b`, and substituting `ha` and `hb` proves `(g ∘ f) a = g (f a) = g b = c`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hg",
+                    "type": "Function.Surjective g"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Function.Surjective f"
+                  }
+                ],
+                "goal": "Function.Surjective (g ∘ f)"
+              },
+              "prompt": "Fix an arbitrary target `c : γ`:",
+              "options": [
+                {
+                  "code": "intro c",
+                  "note": "Goal becomes ∃ a, (g ∘ f) a = c"
+                },
+                {
+                  "code": "funext c"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hg",
+                    "type": "Function.Surjective g"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Function.Surjective f"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ",
+                    "highlight": true
+                  }
+                ],
+                "goal": "∃ a, (g ∘ f) a = c"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hg",
+                    "type": "Function.Surjective g"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Function.Surjective f"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ"
+                  }
+                ],
+                "goal": "∃ a, (g ∘ f) a = c"
+              },
+              "prompt": "Unpack a preimage `b` of `c` under `g`, then a preimage `a` of `b` under `f`:",
+              "options": [
+                {
+                  "code": "cases hg c with | intro b hb => cases hf b with | intro a ha => exact ⟨a, by simp [Function.comp, ha, hb]⟩",
+                  "note": "Pulls c back through g to b, then through f to a, and proves g (f a) = c!"
+                },
+                {
+                  "code": "exact ⟨c, rfl⟩",
+                  "note": "c has type γ, not α!"
+                },
+                {
+                  "code": "exact hg c"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hg",
+                    "type": "Function.Surjective g"
+                  },
+                  {
+                    "name": "hf",
+                    "type": "Function.Surjective f"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e8",
+          "kind": "predict_goal",
+          "prompt": "What goal does `intro b` produce when proving `Function.Surjective (fun x : Bool => !x)`?",
+          "subtitle": "`Function.Surjective f` unfolds to `∀ b, ∃ a, f a = b`.",
+          "hint": "`intro b` introduces the target `b : Bool` and leaves the existential goal `∃ a, (fun x => !x) a = b`.",
+          "explanation": "Because `Function.Surjective f` is defined as `∀ b, ∃ a, f a = b`, `intro b` immediately asks you to exhibit a preimage `a` mapping to `b` (here `!b` works!).",
+          "stateBefore": {
+            "hypotheses": [],
+            "goal": "Function.Surjective (fun x : Bool => !x)"
+          },
+          "appliedTactic": "intro b",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "b",
+                  "type": "Bool",
+                  "highlight": true
+                }
+              ],
+              "goal": "∃ a, (fun x => !x) a = b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "b",
+                  "type": "Bool",
+                  "highlight": true
+                }
+              ],
+              "goal": "!b = b"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l1-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove that `Bool.not` is BOTH injective AND surjective (a pure Lean 4 bijection!)",
+          "subtitle": "Notice pure Lean 4 expresses bijectivity directly as `Function.Injective f ∧ Function.Surjective f`.",
+          "hint": "Split `∧` with `constructor`. For injectivity, split `a` and `b` (`cases a <;> cases b <;> simp at h ⊢`). For surjectivity, witness `!b` and split `b`!",
+          "explanation": "Boolean negation is its own inverse: `!!b = b`. Splitting `Bool` cases verifies both injectivity and surjectivity completely!",
+          "codeTemplate": "theorem not_bijective : Function.Injective Bool.not ∧ Function.Surjective Bool.not := by\n  ___0___\n  · intro a b h\n    cases a <;> ___1___ b <;> simp at h ⊢\n  · intro b\n    exact ⟨___2___, by cases b <;> rfl⟩",
+          "answers": [
+            "constructor",
+            "cases",
+            "!b"
+          ],
+          "choices": [
+            "constructor",
+            "cases",
+            "!b",
+            "funext",
+            "b",
+            "induction"
+          ]
+        },
+        {
+          "id": "u16-l1-e10",
+          "kind": "assemble",
+          "prompt": "Prove that function composition is associative: `(h ∘ g) ∘ f = h ∘ (g ∘ f)`",
+          "subtitle": "Both sides evaluate to `h (g (f x))` at every `x`—just apply `funext x`!",
+          "editorTemplate": "theorem comp_assoc {α β γ δ : Type} (h : γ → δ) (g : β → γ) (f : α → β) :\n    (h ∘ g) ∘ f = h ∘ (g ∘ f) := by\n  {{answer}}",
+          "hint": "Introduce `x` via `funext x` and close `h (g (f x)) = h (g (f x))` with `rfl`!",
+          "explanation": "At any input `x`, both `((h ∘ g) ∘ f) x` and `(h ∘ (g ∘ f)) x` unfold definitionally to `h (g (f x))`, so `funext x; rfl` proves full function equality!",
+          "answerTokens": [
+            "funext x;",
+            "rfl"
+          ],
+          "distractors": [
+            "intro x;",
+            "omega",
+            "nomatch x"
+          ]
+        },
+        {
+          "id": "u16-l1-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each inverse or composition hypothesis to what it implies",
+          "subtitle": "Memorizing these 4 structural theorems makes function proofs almost automatic!",
+          "hint": "A left inverse `g (f x) = x` cancels `f` (injectivity); a right inverse `f (g y) = y` builds preimages for `f` (surjectivity).",
+          "explanation": "Left inverses imply injectivity, right inverses imply surjectivity, an injective composition `g ∘ f` forces the inner map `f` to be injective, and a surjective composition `g ∘ f` forces the outer map `g` to be surjective!",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "∀ x, g (f x) = x  (left inverse)",
+              "right": "Implies Function.Injective f"
+            },
+            {
+              "id": "p2",
+              "left": "∀ y, f (g y) = y  (right inverse)",
+              "right": "Implies Function.Surjective f"
+            },
+            {
+              "id": "p3",
+              "left": "Function.Injective (g ∘ f)",
+              "right": "Implies Function.Injective f (inner map is one-to-one)"
+            },
+            {
+              "id": "p4",
+              "left": "Function.Surjective (g ∘ f)",
+              "right": "Implies Function.Surjective g (outer map is onto)"
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove that if `f` has a left inverse `g` (`∀ x, g (f x) = x`), then `f` is injective",
+          "subtitle": "Apply `g` to both sides of `h : f a = f b` via `congrArg g h`, then cancel `g (f _)`!",
+          "theoremSignature": "theorem inj_of_left_inv {α β : Type} {f : α → β} {g : β → α}\n    (hinv : ∀ x, g (f x) = x) : Function.Injective f := by",
+          "hint": "Run `intro a b h`, form `have h2 := congrArg g h`, then rewrite `hinv a` and `hinv b` at `h2`!",
+          "explanation": "Given `f a = f b`, applying `g` gives `g (f a) = g (f b)`, which simplifies via `hinv` to `a = b`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  }
+                ],
+                "goal": "Function.Injective f"
+              },
+              "prompt": "Introduce `a`, `b`, and `h : f a = f b`:",
+              "options": [
+                {
+                  "code": "intro a b h",
+                  "note": "Sets goal to a = b with h : f a = f b"
+                },
+                {
+                  "code": "funext x"
+                },
+                {
+                  "code": "exact hinv"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "α",
+                    "highlight": true
+                  },
+                  {
+                    "name": "h",
+                    "type": "f a = f b",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "f a = f b"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Apply `g` to both sides of `h`:",
+              "options": [
+                {
+                  "code": "have h2 := congrArg g h",
+                  "note": "Adds h2 : g (f a) = g (f b)"
+                },
+                {
+                  "code": "injection h"
+                },
+                {
+                  "code": "rw [h]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "f a = f b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "g (f a) = g (f b)",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "f a = f b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "g (f a) = g (f b)"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Simplify `h2` using `hinv` and close the goal:",
+              "options": [
+                {
+                  "code": "rw [hinv a, hinv b] at h2; exact h2",
+                  "note": "Turns h2 into a = b and closes the goal!"
+                },
+                {
+                  "code": "exact h2"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "hinv",
+                    "type": "∀ (x : α), g (f x) = x"
+                  },
+                  {
+                    "name": "a b",
+                    "type": "α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "f a = f b"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "a = b"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e13",
+          "kind": "order_lines",
+          "prompt": "Prove that if `f` has a right inverse `g` (`∀ y, f (g y) = y`), then `f` is surjective",
+          "subtitle": "For any target `y`, `g y` is the exact preimage we need!",
+          "theoremSignature": "theorem surj_of_right_inv {α β : Type} {f : α → β} {g : β → α}\n    (hinv : ∀ y, f (g y) = y) : Function.Surjective f := by",
+          "hint": "Introduce `y`, then supply witness `g y` paired with proof `hinv y`!",
+          "explanation": "Because `hinv y` literally has type `f (g y) = y`, `exact ⟨g y, hinv y⟩` proves `∃ x, f x = y` in one crisp line!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro y",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "exact ⟨g y, hinv y⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ⟨y, hinv y⟩",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "funext y",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove that if `g ∘ f` is injective, then the inner function `f` must be injective",
+          "subtitle": "From `h : f a = f b`, apply `g` to get `(g ∘ f) a = (g ∘ f) b`, then invoke `hgf`!",
+          "hint": "Introduce `a b h`, build `congrArg g h : g (f a) = g (f b)`, and pass it to `hgf`!",
+          "explanation": "Since `(g ∘ f) a = g (f a)`, `congrArg g h` has the exact type `(g ∘ f) a = (g ∘ f) b` needed by `hgf` to conclude `a = b`.",
+          "codeTemplate": "theorem inj_left_of_comp {α β γ : Type} {f : α → β} {g : β → γ}\n    (hgf : Function.Injective (g ∘ f)) : Function.Injective f := by\n  ___0___ a b h\n  exact ___1___ (___2___ g h)",
+          "answers": [
+            "intro",
+            "hgf",
+            "congrArg"
+          ],
+          "choices": [
+            "intro",
+            "hgf",
+            "congrArg",
+            "funext",
+            "g",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u16-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "What does `funext xs` do when proving `List.map g ∘ List.map f = List.map (g ∘ f)`?",
+          "subtitle": "Turn a higher-order function equality between list mappers into the `List.map_map` equation for an arbitrary list `xs`!",
+          "hint": "`funext xs` introduces `xs : List α` and applies both sides to `xs`.",
+          "explanation": "`funext xs` converts the point-free equality `List.map g ∘ List.map f = List.map (g ∘ f)` into `(List.map g ∘ List.map f) xs = List.map (g ∘ f) xs`, which `List.map_map` closes in one line!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α β γ",
+                "type": "Type"
+              },
+              {
+                "name": "g",
+                "type": "β → γ"
+              },
+              {
+                "name": "f",
+                "type": "α → β"
+              }
+            ],
+            "goal": "List.map g ∘ List.map f = List.map (g ∘ f)"
+          },
+          "appliedTactic": "funext xs",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α β γ",
+                  "type": "Type"
+                },
+                {
+                  "name": "g",
+                  "type": "β → γ"
+                },
+                {
+                  "name": "f",
+                  "type": "α → β"
+                },
+                {
+                  "name": "xs",
+                  "type": "List α",
+                  "highlight": true
+                }
+              ],
+              "goal": "(List.map g ∘ List.map f) xs = List.map (g ∘ f) xs"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β γ",
+                  "type": "Type"
+                },
+                {
+                  "name": "g",
+                  "type": "β → γ"
+                },
+                {
+                  "name": "f",
+                  "type": "α → β"
+                },
+                {
+                  "name": "xs",
+                  "type": "α",
+                  "highlight": true
+                }
+              ],
+              "goal": "g (f xs) = (g ∘ f) xs"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β γ",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l1-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove that if `g ∘ f` is surjective, then the outer function `g` must be surjective",
+          "subtitle": "Given any `c : γ`, pull it back via `hgf c` to `a : α`, and exhibit `f a : β` as `g`'s preimage!",
+          "theoremSignature": "theorem surj_right_of_comp {α β γ : Type} {f : α → β} {g : β → γ}\n    (hgf : Function.Surjective (g ∘ f)) : Function.Surjective g := by",
+          "hint": "Introduce `c`, unpack `hgf c` (`cases hgf c with | intro a ha =>`), and hand witness `f a` with proof `ha`!",
+          "explanation": "Because `(g ∘ f) a = c` is definitionally `g (f a) = c`, `f a` is immediately a valid preimage of `c` under `g`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hgf",
+                    "type": "Function.Surjective (g ∘ f)"
+                  }
+                ],
+                "goal": "Function.Surjective g"
+              },
+              "prompt": "Introduce an arbitrary target `c : γ`:",
+              "options": [
+                {
+                  "code": "intro c",
+                  "note": "Goal becomes ∃ b, g b = c"
+                },
+                {
+                  "code": "funext c"
+                },
+                {
+                  "code": "exact hgf"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hgf",
+                    "type": "Function.Surjective (g ∘ f)"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ",
+                    "highlight": true
+                  }
+                ],
+                "goal": "∃ b, g b = c"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hgf",
+                    "type": "Function.Surjective (g ∘ f)"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ"
+                  }
+                ],
+                "goal": "∃ b, g b = c"
+              },
+              "prompt": "Unpack `hgf c` to get `a : α` with `g (f a) = c`, then supply `f a` as the witness:",
+              "options": [
+                {
+                  "code": "cases hgf c with | intro a ha => exact ⟨f a, ha⟩",
+                  "note": "ha : (g ∘ f) a = c has the exact definitional type g (f a) = c!"
+                },
+                {
+                  "code": "cases hgf c with | intro a ha => exact ⟨a, ha⟩",
+                  "note": "a has type α, not β!"
+                },
+                {
+                  "code": "exact hgf c"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "hgf",
+                    "type": "Function.Surjective (g ∘ f)"
+                  },
+                  {
+                    "name": "c",
+                    "type": "γ"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove the point-free functor law `List.map g ∘ List.map f = List.map (g ∘ f)`",
+          "subtitle": "Combine `funext xs` with `List.map_map`!",
+          "theoremSignature": "theorem map_comp_fun {α β γ : Type} (g : β → γ) (f : α → β) :\n    List.map g ∘ List.map f = List.map (g ∘ f) := by",
+          "hint": "Apply `funext xs`, then close `(List.map g ∘ List.map f) xs = List.map (g ∘ f) xs` with `exact List.map_map`!",
+          "explanation": "Because `(List.map g ∘ List.map f) xs` unfolds definitionally to `List.map g (List.map f xs)`, `funext xs` followed by `exact List.map_map` proves the higher-order function identity cleanly!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "funext xs",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "exact List.map_map",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "intro xs",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l1-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove `fun n : Nat => 2 * n + 1` is NOT surjective (since `0` has no preimage!)",
+          "subtitle": "Assume `h : Function.Surjective (fun n : Nat => 2 * n + 1)`, test it at `0`, and derive a contradiction with `omega`!",
+          "editorTemplate": "theorem odd_not_surj : ¬ Function.Surjective (fun n : Nat => 2 * n + 1) := by\n  {{answer}}",
+          "hint": "Introduce `h`, unpack `h 0` via `cases h 0 with | intro a ha =>`, simplify `ha` (`dsimp at ha`), and close `False` with `omega`!",
+          "explanation": "Testing surjectivity at the counterexample `0` yields `a : Nat` with `2 * a + 1 = 0`, which `omega` immediately refutes!",
+          "answerTokens": [
+            "intro h;",
+            "cases h 0 with",
+            "| intro a ha =>",
+            "dsimp at ha;",
+            "omega"
+          ],
+          "distractors": [
+            "funext n;",
+            "exact ⟨0, rfl⟩",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u16-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove every involution (`∀ x, f (f x) = x`) is BOTH injective AND surjective!",
+          "subtitle": "An involution is its own left inverse AND its own right inverse!",
+          "hint": "Split `∧` with `constructor`. For injectivity, apply `congrArg f h` and rewrite `hinv`. For surjectivity, exhibit witness `f y` with proof `hinv y`!",
+          "explanation": "This single general theorem immediately proves bijectivity for `Bool.not`, `List.reverse`, `Prod.swap`, `Sum.swap`, and `mirror` all at once!",
+          "codeTemplate": "theorem involution_bij {α : Type} {f : α → α} (hinv : ∀ x, f (f x) = x) :\n    Function.Injective f ∧ Function.Surjective f := by\n  ___0___\n  · intro a b h\n    have h2 := ___1___ f h\n    rw [hinv a, hinv b] at h2\n    exact h2\n  · intro y\n    exact ⟨___2___, hinv y⟩",
+          "answers": [
+            "constructor",
+            "congrArg",
+            "f y"
+          ],
+          "choices": [
+            "constructor",
+            "congrArg",
+            "f y",
+            "funext",
+            "y",
+            "injection"
+          ]
+        },
+        {
+          "id": "u16-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove uniqueness of inverses—if `g₁` is a left inverse and `g₂` is a right inverse of `f`, then `g₁ = g₂`!",
+          "subtitle": "Use `funext y`, insert `f (g₂ y)` for `y` via `← h2 y`, and cancel `g₁ (f _)` via `h1`!",
+          "theoremSignature": "theorem inv_unique {α β : Type} {f : α → β} {g₁ g₂ : β → α}\n    (h1 : ∀ x, g₁ (f x) = x) (h2 : ∀ y, f (g₂ y) = y) : g₁ = g₂ := by",
+          "hint": "Run `funext y`, rewrite `y` on the LHS using `rw [← h2 y]` (Wait: only on the LHS, or use `calc`: `g₁ y = g₁ (f (g₂ y)) = g₂ y`! Even simpler: `have step := congrArg g₁ (h2 y); rw [h1 (g₂ y)] at step; exact step.symm`!).",
+          "explanation": "Applying `g₁` to `h2 y : f (g₂ y) = y` gives `g₁ (f (g₂ y)) = g₁ y`. Rewriting the LHS with `h1 (g₂ y)` turns it into `g₂ y = g₁ y`, and `.symm` closes `g₁ y = g₂ y`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  }
+                ],
+                "goal": "g₁ = g₂"
+              },
+              "prompt": "Reduce function equality `g₁ = g₂` to pointwise equality at `y : β`:",
+              "options": [
+                {
+                  "code": "funext y",
+                  "note": "Introduces y : β and sets goal to g₁ y = g₂ y"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "rw [h1]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  },
+                  {
+                    "name": "y",
+                    "type": "β",
+                    "highlight": true
+                  }
+                ],
+                "goal": "g₁ y = g₂ y"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  },
+                  {
+                    "name": "y",
+                    "type": "β"
+                  }
+                ],
+                "goal": "g₁ y = g₂ y"
+              },
+              "prompt": "Apply `g₁` to `h2 y : f (g₂ y) = y`:",
+              "options": [
+                {
+                  "code": "have step := congrArg g₁ (h2 y)",
+                  "note": "Adds step : g₁ (f (g₂ y)) = g₁ y"
+                },
+                {
+                  "code": "rw [h1 y]",
+                  "note": "h1 expects an x : α, not y : β!"
+                },
+                {
+                  "code": "exact h2 y"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  },
+                  {
+                    "name": "y",
+                    "type": "β"
+                  },
+                  {
+                    "name": "step",
+                    "type": "g₁ (f (g₂ y)) = g₁ y",
+                    "highlight": true
+                  }
+                ],
+                "goal": "g₁ y = g₂ y"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  },
+                  {
+                    "name": "y",
+                    "type": "β"
+                  },
+                  {
+                    "name": "step",
+                    "type": "g₁ (f (g₂ y)) = g₁ y"
+                  }
+                ],
+                "goal": "g₁ y = g₂ y"
+              },
+              "prompt": "Cancel `g₁ (f (g₂ y))` inside `step` and flip to close `g₁ y = g₂ y`:",
+              "options": [
+                {
+                  "code": "exact step"
+                },
+                {
+                  "code": "rw [h1 (g₂ y)] at step; exact step.symm",
+                  "note": "Simplifies step to g₂ y = g₁ y and closes g₁ y = g₂ y!"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "g₁ g₂",
+                    "type": "β → α"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "∀ (x : α), g₁ (f x) = x"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "∀ (y : β), f (g₂ y) = y"
+                  },
+                  {
+                    "name": "y",
+                    "type": "β"
+                  },
+                  {
+                    "name": "step",
+                    "type": "g₂ y = g₁ y"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u16-l2",
+      "unitId": "unit-16",
+      "order": 8,
+      "title": "Relations, Orders & Divisibility",
+      "subtitle": "Reflexive/symmetric/transitive relations, ≤ orders & Nat divisibility",
+      "icon": "git-compare-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "Trans",
+        "Nat.le_antisymm",
+        "propext",
+        "mod"
+      ],
+      "exercises": [
+        {
+          "id": "u16-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each fundamental property of a binary relation `R : α → α → Prop`",
+          "subtitle": "Equivalence relations are reflexive, symmetric, and transitive; partial orders (like `≤` and `∣`) are reflexive, antisymmetric, and transitive.",
+          "hint": "Symmetric flips `R x y` to `R y x`; antisymmetric concludes `x = y` from `R x y` and `R y x`.",
+          "explanation": "Recognizing which axioms a relation satisfies lets you chain proofs with `calc` (`Trans`) and collapse mutual bounds to equality (`Nat.le_antisymm`).",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "∀ x, R x x",
+              "right": "Reflexive (every element relates to itself)"
+            },
+            {
+              "id": "p2",
+              "left": "∀ x y, R x y → R y x",
+              "right": "Symmetric (order can be reversed)"
+            },
+            {
+              "id": "p3",
+              "left": "∀ x y z, R x y → R y z → R x z",
+              "right": "Transitive (steps can be chained)"
+            },
+            {
+              "id": "p4",
+              "left": "∀ x y, R x y → R y x → x = y",
+              "right": "Antisymmetric (mutual relation forces equality)"
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e2",
+          "kind": "predict_goal",
+          "prompt": "What does `apply propext` do to the proposition equality `(P ∧ Q) = (Q ∧ P)`?",
+          "subtitle": "Propositional extensionality (`propext`) turns `⊢ A = B` (for `A B : Prop`) into `⊢ A ↔ B`!",
+          "hint": "In Lean 4, two propositions are equal if and only if they are logically equivalent (`↔`).",
+          "explanation": "`propext : (A ↔ B) → A = B` lets you prove `Prop` equalities and predicate equalities (paired with `funext`) using ordinary `↔` proofs!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              }
+            ],
+            "goal": "(P ∧ Q) = (Q ∧ P)"
+          },
+          "appliedTactic": "apply propext",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "P ∧ Q ↔ Q ∧ P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "P = Q ∧ Q = P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l2-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove that `P ∧ Q` and `Q ∧ P` are EQUAL propositions using `propext`",
+          "subtitle": "Turn `=` on `Prop` into `↔` via `apply propext`, then close with `exact And.comm`!",
+          "theoremSignature": "theorem and_eq_comm (P Q : Prop) : (P ∧ Q) = (Q ∧ P) := by",
+          "hint": "Run `apply propext`, then `exact And.comm`.",
+          "explanation": "`And.comm` proves `P ∧ Q ↔ Q ∧ P`, and `propext` upgrades that logical equivalence into genuine equality `(P ∧ Q) = (Q ∧ P)`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(P ∧ Q) = (Q ∧ P)"
+              },
+              "prompt": "Reduce `Prop` equality to `↔`:",
+              "options": [
+                {
+                  "code": "apply propext",
+                  "note": "Changes goal to P ∧ Q ↔ Q ∧ P"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "funext x"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∧ Q ↔ Q ∧ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∧ Q ↔ Q ∧ P"
+              },
+              "prompt": "Close the equivalence `P ∧ Q ↔ Q ∧ P`:",
+              "options": [
+                {
+                  "code": "exact And.comm",
+                  "note": "Standard core lemma P ∧ Q ↔ Q ∧ P"
+                },
+                {
+                  "code": "exact Nat.add_comm"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove three core `Nat` divisibility (`∣`) laws using standard library lemmas",
+          "subtitle": "In Lean 4, `a ∣ b` (typed `\\|`) means `∃ c, b = a * c`.",
+          "hint": "Use `Nat.dvd_refl` for `a ∣ a`, `Nat.dvd_trans` for chaining `a ∣ b` and `b ∣ c`, and `Nat.dvd_add` for `a ∣ b + c`.",
+          "explanation": "Divisibility on `Nat` is reflexive (`Nat.dvd_refl`), transitive (`Nat.dvd_trans`), and closed under addition (`Nat.dvd_add`).",
+          "codeTemplate": "theorem dvd_self_ex (a : Nat) : a ∣ a := ___0___ a\n\ntheorem dvd_chain_ex {a b c : Nat} (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c :=\n  ___1___ h1 h2\n\ntheorem dvd_sum_ex {a b c : Nat} (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b + c :=\n  ___2___ h1 h2",
+          "answers": [
+            "Nat.dvd_refl",
+            "Nat.dvd_trans",
+            "Nat.dvd_add"
+          ],
+          "choices": [
+            "Nat.dvd_refl",
+            "Nat.dvd_trans",
+            "Nat.dvd_add",
+            "Nat.le_refl",
+            "Nat.le_trans",
+            "Nat.le_antisymm"
+          ]
+        },
+        {
+          "id": "u16-l2-e5",
+          "kind": "assemble",
+          "prompt": "Prove `a = b` from `h1 : a ≤ b` and `h2 : b ≤ a` using `Nat.le_antisymm`",
+          "subtitle": "Antisymmetry of `≤` is one of the cleanest ways to prove equality of natural numbers.",
+          "editorTemplate": "theorem eq_of_le_and_le {a b : Nat} (h1 : a ≤ b) (h2 : b ≤ a) : a = b := by\n  {{answer}}",
+          "hint": "Supply `h1` and `h2` directly to `Nat.le_antisymm`!",
+          "explanation": "`Nat.le_antisymm h1 h2` combines `a ≤ b` and `b ≤ a` to conclude `a = b` directly.",
+          "answerTokens": [
+            "exact",
+            "Nat.le_antisymm",
+            "h1",
+            "h2"
+          ],
+          "distractors": [
+            "Nat.le_trans",
+            "rfl",
+            "funext"
+          ]
+        },
+        {
+          "id": "u16-l2-e6",
+          "kind": "order_lines",
+          "prompt": "Prove `a ∣ b → a ∣ c → a ∣ b + c` from scratch without calling `Nat.dvd_add`!",
+          "subtitle": "Unpack both existential witnesses (`b = a * k`, `c = a * m`) and factor out `a` with `Nat.mul_add`!",
+          "theoremSignature": "theorem my_dvd_add {a b c : Nat} (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b + c := by",
+          "hint": "Unpack `h1` into `k, hk` and `h2` into `m, hm`, then provide witness `k + m` and rewrite `hk, hm, Nat.mul_add`!",
+          "explanation": "Since `b = a * k` and `c = a * m`, we have `b + c = a * k + a * m = a * (k + m)`, proving `a ∣ b + c` directly from the definition of `∣`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases h1 with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| intro k hk =>",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "cases h2 with",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "| intro m hm =>",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "exact ⟨k + m, by rw [hk, hm, Nat.mul_add]⟩",
+              "indent": 3
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ⟨k * m, by rw [hk, hm, Nat.mul_add]⟩",
+              "indent": 3
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove transitivity of divisibility (`a ∣ b → b ∣ c → a ∣ c`) from scratch!",
+          "subtitle": "Given `b = a * k` and `c = b * m`, the witness for `a ∣ c` is `k * m`!",
+          "theoremSignature": "theorem my_dvd_trans {a b c : Nat} (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c := by\n  cases h1 with\n  | intro k hk =>\n    cases h2 with\n    | intro m hm =>",
+          "hint": "Supply witness `k * m` with `exists k * m`, substitute `hm` and `hk`, and associate multiplication with `Nat.mul_assoc`!",
+          "explanation": "`c = b * m = (a * k) * m = a * (k * m)`, showing `k * m` witnesses `a ∣ c`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "a ∣ c"
+              },
+              "prompt": "Provide the existential witness `k * m` for `a ∣ c` (`∃ d, c = a * d`):",
+              "options": [
+                {
+                  "code": "exists k * m",
+                  "note": "Sets goal to c = a * (k * m)"
+                },
+                {
+                  "code": "exists k + m"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "c = a * (k * m)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "c = a * (k * m)"
+              },
+              "prompt": "Substitute `hm` and `hk` to express `c` in terms of `a`, `k`, `m`:",
+              "options": [
+                {
+                  "code": "rw [hm, hk]",
+                  "note": "Turns goal into a * k * m = a * (k * m)"
+                },
+                {
+                  "code": "rw [hk, hm]",
+                  "note": "b does not appear in c = a * (k * m) yet!"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "a * k * m = a * (k * m)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "a * k * m = a * (k * m)"
+              },
+              "prompt": "Close the multiplication associativity goal:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "rw [Nat.mul_assoc]",
+                  "note": "Closes a * k * m = a * (k * m)!"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k m",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "c = b * m"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [Nat.dvd_iff_mod_eq_zero]` do to the goal `3 ∣ n`?",
+          "subtitle": "`Nat.dvd_iff_mod_eq_zero` bridges existential divisibility (`∣`) with computational remainder (`%`, `mod`)!",
+          "hint": "`m ∣ n ↔ n % m = 0`—watch the order of `n` and `m`!",
+          "explanation": "Rewriting `3 ∣ n` with `Nat.dvd_iff_mod_eq_zero` turns the existential `∃ k, n = 3 * k` into the linear remainder equation `n % 3 = 0`, which `omega` can solve directly!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "n % 3 = 0"
+              }
+            ],
+            "goal": "3 ∣ n"
+          },
+          "appliedTactic": "rw [Nat.dvd_iff_mod_eq_zero]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n % 3 = 0"
+                }
+              ],
+              "goal": "n % 3 = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n % 3 = 0"
+                }
+              ],
+              "goal": "3 % n = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove that congruence modulo `m` (`ModEq m a b := a % m = b % m`) is an equivalence relation!",
+          "subtitle": "Verify reflexivity, symmetry, and transitivity of `ModEq m`.",
+          "hint": "Because `ModEq m a b` is defined as an equality `a % m = b % m`, use `rfl`, `h.symm`, and `h1.trans h2`!",
+          "explanation": "Any relation defined as `f a = f b` (a kernel equivalence) automatically inherits reflexivity (`rfl`), symmetry (`.symm`), and transitivity (`.trans`) from equality!",
+          "codeTemplate": "def ModEq (m a b : Nat) : Prop := a % m = b % m\n\ntheorem modEq_refl (m a : Nat) : ModEq m a a := ___0___\n\ntheorem modEq_symm {m a b : Nat} (h : ModEq m a b) : ModEq m b a := h.___1___\n\ntheorem modEq_trans {m a b c : Nat} (h1 : ModEq m a b) (h2 : ModEq m b c) : ModEq m a c :=\n  h1.___2___ h2",
+          "answers": [
+            "rfl",
+            "symm",
+            "trans"
+          ],
+          "choices": [
+            "rfl",
+            "symm",
+            "trans",
+            "omega",
+            "propext",
+            "ext"
+          ]
+        },
+        {
+          "id": "u16-l2-e10",
+          "kind": "assemble",
+          "prompt": "Prove predicate extensionality: if `∀ x, P x ↔ Q x`, then `P = Q`!",
+          "subtitle": "Combine `funext x` (for functions `α → Prop`) with `propext` (for `Prop` equality)!",
+          "editorTemplate": "theorem pred_ext {α : Type} {P Q : α → Prop} (h : ∀ x, P x ↔ Q x) : P = Q := by\n  {{answer}}",
+          "hint": "Run `funext x` to get `P x = Q x`, then close with `exact propext (h x)`!",
+          "explanation": "Combining `funext` and `propext` proves that two predicates with the same truth value at every `x` are identical objects of type `α → Prop`.",
+          "answerTokens": [
+            "funext x;",
+            "exact propext (h x)"
+          ],
+          "distractors": [
+            "intro x;",
+            "exact h x",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u16-l2-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each order/relation tool in pure Lean 4 to its exact purpose",
+          "subtitle": "Know when to reach for `Trans` (`calc`), `Nat.le_antisymm`, `propext`, or `Nat.dvd_iff_mod_eq_zero`.",
+          "hint": "`Trans` powers `calc` chains across mixed relations like `≤` and `<`; `Nat.dvd_iff_mod_eq_zero` unlocks `omega` on divisibility.",
+          "explanation": "Lean's `Trans` typeclass lets `calc` seamlessly combine `=`, `≤`, `<`, and custom transitive relations, while `propext` turns `↔` into `=`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Trans R S T  (used by calc)",
+              "right": "Typeclass letting calc chain R a b and S b c into T a c"
+            },
+            {
+              "id": "p2",
+              "left": "Nat.le_antisymm",
+              "right": "Proves a = b from a ≤ b and b ≤ a"
+            },
+            {
+              "id": "p3",
+              "left": "propext",
+              "right": "Upgrades logical equivalence (P ↔ Q) to equality (P = Q)"
+            },
+            {
+              "id": "p4",
+              "left": "Nat.dvd_iff_mod_eq_zero",
+              "right": "Rewrites m ∣ n into remainder form n % m = 0"
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove `a ∣ b → a ∣ b * c` from scratch (divisibility is closed under right multiplication!)",
+          "subtitle": "Unpack `b = a * k`, supply witness `k * c`, rewrite `hk`, and associate!",
+          "theoremSignature": "theorem my_dvd_mul_of_dvd_left {a b c : Nat} (h : a ∣ b) : a ∣ b * c := by\n  cases h with\n  | intro k hk =>",
+          "hint": "Give witness `k * c` via `exists k * c`, rewrite `hk`, and finish `a * k * c = a * (k * c)` with `Nat.mul_assoc`!",
+          "explanation": "If `b = a * k`, then `b * c = (a * k) * c = a * (k * c)`, witnessing `a ∣ b * c`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  }
+                ],
+                "goal": "a ∣ b * c"
+              },
+              "prompt": "Supply the multiplier witness for `a ∣ b * c`:",
+              "options": [
+                {
+                  "code": "exists k * c",
+                  "note": "Reduces goal to b * c = a * (k * c)"
+                },
+                {
+                  "code": "exists k + c"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  }
+                ],
+                "goal": "b * c = a * (k * c)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  }
+                ],
+                "goal": "b * c = a * (k * c)"
+              },
+              "prompt": "Substitute `hk` and reassociate multiplication to finish:",
+              "options": [
+                {
+                  "code": "rw [hk, Nat.mul_assoc]",
+                  "note": "Turns b * c into a * k * c = a * (k * c) and closes!"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case intro",
+                "hypotheses": [
+                  {
+                    "name": "a b c k",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hk",
+                    "type": "b = a * k"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Chain mixed inequalities `a ≤ b`, `b < c`, and `c ≤ d` into `a < d` using `calc` (`Trans`)",
+          "subtitle": "Lean's built-in `Trans` instances automatically combine `≤` + `<` into `<` and `<` + `≤` into `<`!",
+          "theoremSignature": "theorem lt_chain {a b c d : Nat} (h1 : a ≤ b) (h2 : b < c) (h3 : c ≤ d) : a < d := by",
+          "hint": "Start with `calc`, link `a ≤ b := h1`, then `_ < c := h2`, then `_ ≤ d := h3`!",
+          "explanation": "Behind the scenes, `calc` resolves `Trans LE.le LT.lt LT.lt` and `Trans LT.lt LE.le LT.lt` to build a clean, human-readable transitivity proof!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "calc",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "a ≤ b := h1",
+              "indent": 2
+            },
+            {
+              "id": "l3",
+              "code": "_ < c := h2",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "_ ≤ d := h3",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "_ = c := h2",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove that if `m ∣ a` and `m ∣ b`, then `(a + b) % m = 0` using `Nat.dvd_add` and `Nat.mod_eq_zero_of_dvd`",
+          "subtitle": "Chain divisibility first, then translate to `% m = 0` in one step!",
+          "hint": "Combine `ha` and `hb` with `Nat.dvd_add`, then apply `Nat.mod_eq_zero_of_dvd`!",
+          "explanation": "Working at the level of `∣` via `Nat.dvd_add` before converting with `Nat.mod_eq_zero_of_dvd` keeps modular proofs remarkably short.",
+          "codeTemplate": "theorem sum_mod_zero {m a b : Nat} (ha : m ∣ a) (hb : m ∣ b) : (a + b) % m = 0 := by\n  have hsum : m ∣ a + b := ___0___ ha hb\n  exact ___1___ hsum",
+          "answers": [
+            "Nat.dvd_add",
+            "Nat.mod_eq_zero_of_dvd"
+          ],
+          "choices": [
+            "Nat.dvd_add",
+            "Nat.mod_eq_zero_of_dvd",
+            "Nat.dvd_of_mod_eq_zero",
+            "Nat.dvd_trans",
+            "Nat.le_antisymm"
+          ]
+        },
+        {
+          "id": "u16-l2-e15",
+          "kind": "predict_goal",
+          "prompt": "What two subgoals does `apply Nat.le_antisymm` create when proving `a = b`?",
+          "subtitle": "To prove `a = b` by antisymmetry, you must prove both `a ≤ b` and `b ≤ a`.",
+          "hint": "`Nat.le_antisymm : a ≤ b → b ≤ a → a = b` splits the equality goal into the two directional bounds.",
+          "explanation": "Applying `Nat.le_antisymm` is especially powerful when `a` and `b` are defined by minimums, maximums, or bounds where each inequality is easy to prove separately!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "Nat"
+              },
+              {
+                "name": "h1",
+                "type": "a ≤ b"
+              },
+              {
+                "name": "h2",
+                "type": "b ≤ a"
+              }
+            ],
+            "goal": "a = b"
+          },
+          "appliedTactic": "apply Nat.le_antisymm",
+          "options": [
+            {
+              "caseLabel": "2 subgoals",
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a ≤ b"
+                },
+                {
+                  "name": "h2",
+                  "type": "b ≤ a"
+                }
+              ],
+              "goal": "a ≤ b   (then ⊢ b ≤ a)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a ≤ b"
+                },
+                {
+                  "name": "h2",
+                  "type": "b ≤ a"
+                }
+              ],
+              "goal": "a < b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l2-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove `Nat` divisibility is **antisymmetric** (`a ∣ b → b ∣ a → a = b`)!",
+          "subtitle": "If `b = 0` then `0 ∣ a` forces `a = 0`; otherwise `Nat.le_of_dvd` turns both divisibilities into `a ≤ b` and `b ≤ a`!",
+          "theoremSignature": "theorem my_dvd_antisymm {a b : Nat} (h1 : a ∣ b) (h2 : b ∣ a) : a = b := by\n  cases b with\n  | zero =>\n    cases h2 with\n    | intro k hk => rw [hk]; simp\n  | succ b =>",
+          "hint": "In the `b + 1` case, `b + 1 > 0` gives `ha_le : a ≤ b + 1` via `Nat.le_of_dvd`, and similarly `a > 0` gives `hb_le : b + 1 ≤ a`, closing via `Nat.le_antisymm`!",
+          "explanation": "Because `a ∣ b + 1` implies `a ≤ b + 1` and `a ≠ 0` (since `0 ∣ b + 1` is impossible!), `b + 1 ∣ a` also implies `b + 1 ≤ a`, so `Nat.le_antisymm` finishes `a = b + 1`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  }
+                ],
+                "goal": "a = b + 1"
+              },
+              "prompt": "Deduce `a ≤ b + 1` from `h1 : a ∣ b + 1` using `Nat.le_of_dvd`:",
+              "options": [
+                {
+                  "code": "have hle1 : a ≤ b + 1 := Nat.le_of_dvd (Nat.succ_pos b) h1",
+                  "note": "Since b + 1 > 0 and a ∣ b + 1, we have a ≤ b + 1"
+                },
+                {
+                  "code": "omega",
+                  "note": "omega cannot unpack arbitrary divisibility a ∣ b + 1"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  },
+                  {
+                    "name": "hle1",
+                    "type": "a ≤ b + 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  },
+                  {
+                    "name": "hle1",
+                    "type": "a ≤ b + 1"
+                  }
+                ],
+                "goal": "a = b + 1"
+              },
+              "prompt": "Show `a > 0` (since `a = 0` contradicts `0 ∣ b + 1`) so we can deduce `b + 1 ≤ a`:",
+              "options": [
+                {
+                  "code": "have ha : 0 < a := Nat.pos_of_ne_zero (by intro h0; rw [h0] at h1; cases h1 with | intro k hk => simp at hk)",
+                  "note": "Proves 0 < a by refuting 0 ∣ b + 1"
+                },
+                {
+                  "code": "exact Nat.le_antisymm hle1 hle1"
+                },
+                {
+                  "code": "nomatch h1"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  },
+                  {
+                    "name": "hle1",
+                    "type": "a ≤ b + 1"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "0 < a",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  },
+                  {
+                    "name": "hle1",
+                    "type": "a ≤ b + 1"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "0 < a"
+                  }
+                ],
+                "goal": "a = b + 1"
+              },
+              "prompt": "Get `b + 1 ≤ a` from `h2` and conclude `a = b + 1` by `Nat.le_antisymm`:",
+              "options": [
+                {
+                  "code": "exact Nat.le_antisymm hle1 (Nat.le_of_dvd ha h2)",
+                  "note": "Combines a ≤ b + 1 and b + 1 ≤ a into a = b + 1!"
+                },
+                {
+                  "code": "exact hle1"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a ∣ b + 1"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "b + 1 ∣ a"
+                  },
+                  {
+                    "name": "hle1",
+                    "type": "a ≤ b + 1"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "0 < a"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove any 3-cycle in `≤` (`a ≤ b`, `b ≤ c`, `c ≤ a`) collapses to `a = b ∧ b = c`!",
+          "subtitle": "Use `Nat.le_trans` to close the reverse inequalities and `Nat.le_antisymm` to force both equalities!",
+          "theoremSignature": "theorem le_cycle_eq {a b c : Nat} (h1 : a ≤ b) (h2 : b ≤ c) (h3 : c ≤ a) : a = b ∧ b = c := by",
+          "hint": "Build `hba : b ≤ a := Nat.le_trans h2 h3` and `hcb : c ≤ b := Nat.le_trans h3 h1`, then return `⟨Nat.le_antisymm h1 hba, Nat.le_antisymm h2 hcb⟩`!",
+          "explanation": "Every cycle in any partial order collapses to a single point—transitivity creates the reverse bounds and antisymmetry proves equality!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have hba : b ≤ a := Nat.le_trans h2 h3",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have hcb : c ≤ b := Nat.le_trans h3 h1",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact ⟨Nat.le_antisymm h1 hba, Nat.le_antisymm h2 hcb⟩",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "have hcb : c ≤ b := Nat.le_trans h3 h1",
+              "have hba : b ≤ a := Nat.le_trans h2 h3",
+              "exact ⟨Nat.le_antisymm h1 hba, Nat.le_antisymm h2 hcb⟩"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ⟨Nat.le_antisymm h1 h2, Nat.le_antisymm h2 h3⟩",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l2-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove the predicates `(fun n : Nat => 2 ∣ n)` and `(fun n => n % 2 = 0)` are EQUAL!",
+          "subtitle": "Combine `funext`, `propext`, and `Nat.dvd_iff_mod_eq_zero` in two crisp tactics!",
+          "editorTemplate": "theorem even_pred_eq : (fun n : Nat => 2 ∣ n) = (fun n => n % 2 = 0) := by\n  {{answer}}",
+          "hint": "Run `funext n`, then close `(2 ∣ n) = (n % 2 = 0)` with `exact propext Nat.dvd_iff_mod_eq_zero`!",
+          "explanation": "`funext n` compares the two predicates pointwise, and `propext Nat.dvd_iff_mod_eq_zero` proves the two `Prop`s are literally identical!",
+          "answerTokens": [
+            "funext n;",
+            "exact propext Nat.dvd_iff_mod_eq_zero"
+          ],
+          "distractors": [
+            "intro n;",
+            "exact Nat.dvd_iff_mod_eq_zero",
+            "omega"
+          ]
+        },
+        {
+          "id": "u16-l2-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove congruence mod `m` respects addition (`ModEq m a b → ModEq m c d → ModEq m (a + c) (b + d)`)",
+          "subtitle": "Use `Nat.add_mod` (`(x + y) % m = (x % m + y % m) % m`) to substitute `h1` and `h2` inside `% m`!",
+          "hint": "Unfold `ModEq` everywhere, expand `(a + c) % m` via `Nat.add_mod`, substitute `h1` and `h2`, and fold back with `← Nat.add_mod`!",
+          "explanation": "`rw [Nat.add_mod, h1, h2, ← Nat.add_mod]` turns `(a + c) % m` into `(a % m + c % m) % m`, replaces `a % m` and `c % m` with `b % m` and `d % m`, and folds back to `(b + d) % m`!",
+          "codeTemplate": "def ModEq (m a b : Nat) : Prop := a % m = b % m\n\ntheorem modEq_add {m a b c d : Nat} (h1 : ModEq m a b) (h2 : ModEq m c d) :\n    ModEq m (a + c) (b + d) := by\n  unfold ___0___ at *\n  rw [___1___, ___2___, h2, ← Nat.add_mod]",
+          "answers": [
+            "ModEq",
+            "Nat.add_mod",
+            "h1"
+          ],
+          "choices": [
+            "ModEq",
+            "Nat.add_mod",
+            "h1",
+            "Nat.mul_mod",
+            "propext",
+            "omega"
+          ]
+        },
+        {
+          "id": "u16-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove `2 ∣ n * (n + 1)` (the product of any two consecutive natural numbers is ALWAYS even!)",
+          "subtitle": "Rewrite divisibility to `% 2 = 0`, push `% 2` inside multiplication via `Nat.mul_mod`, and let `omega` check both parities of `n % 2`!",
+          "theoremSignature": "theorem two_dvd_mul_succ (n : Nat) : 2 ∣ n * (n + 1) := by",
+          "hint": "Rewrite with `Nat.dvd_iff_mod_eq_zero`, then `Nat.mul_mod`, assert `h : n % 2 = 0 ∨ n % 2 = 1` via `omega`, and split `cases h`!",
+          "explanation": "Because `n * (n + 1)` is nonlinear, `omega` alone cannot handle it! Pushing `% 2` inside via `Nat.mul_mod` reduces the question to `(n % 2) * ((n + 1) % 2) % 2 = 0`, which holds in both cases `n % 2 = 0` and `n % 2 = 1`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "2 ∣ n * (n + 1)"
+              },
+              "prompt": "Convert divisibility `2 ∣ ...` to remainder form `... % 2 = 0`:",
+              "options": [
+                {
+                  "code": "rw [Nat.dvd_iff_mod_eq_zero]",
+                  "note": "Turns goal into n * (n + 1) % 2 = 0"
+                },
+                {
+                  "code": "omega",
+                  "note": "Nonlinear product + divisibility"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n * (n + 1) % 2 = 0"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n * (n + 1) % 2 = 0"
+              },
+              "prompt": "Push `% 2` inside the nonlinear product using `Nat.mul_mod`:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_mod]",
+                  "note": "Exposes (n % 2 * ((n + 1) % 2)) % 2 = 0"
+                },
+                {
+                  "code": "rw [Nat.add_mod]"
+                },
+                {
+                  "code": "exact Nat.dvd_refl 2"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n % 2 * ((n + 1) % 2) % 2 = 0"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "n % 2 * ((n + 1) % 2) % 2 = 0"
+              },
+              "prompt": "Establish the parity dichotomy for `n % 2`:",
+              "options": [
+                {
+                  "code": "have h : n % 2 = 0 ∨ n % 2 = 1 := by omega",
+                  "note": "Adds h : n % 2 = 0 ∨ n % 2 = 1"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "apply propext"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n % 2 = 0 ∨ n % 2 = 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "n % 2 * ((n + 1) % 2) % 2 = 0"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n % 2 = 0 ∨ n % 2 = 1"
+                  }
+                ],
+                "goal": "n % 2 * ((n + 1) % 2) % 2 = 0"
+              },
+              "prompt": "Split `h` and close both parity cases:",
+              "options": [
+                {
+                  "code": "cases h with | inl h0 => simp [h0] | inr h1 => simp [Nat.add_mod, h1]",
+                  "note": "When n%2=0 left factor is 0; when n%2=1 right factor (1+1)%2 is 0!"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n % 2 = 0 ∨ n % 2 = 1"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u16-l3",
+      "unitId": "unit-16",
+      "order": 9,
+      "title": "Inductive Predicates & Rule Induction",
+      "subtitle": "Defining Even/Odd as inductive Prop families & proving by rule induction",
+      "icon": "ribbon-outline",
+      "xpReward": 35,
+      "tacticsIntroduced": [
+        "inductive ... : ... → Prop",
+        "induction h with",
+        "cases h"
+      ],
+      "exercises": [
+        {
+          "id": "u16-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each inductive-predicate concept to how it works in Lean 4",
+          "subtitle": "An inductive predicate (`inductive P : α → Prop`) defines a property by listing the exact inference rules that can prove it!",
+          "hint": "Constructors are inference rules; `cases h` performs inversion; `induction h with` performs rule induction over derivations.",
+          "explanation": "Inductive `Prop` families let you encode grammar rules, operational semantics, sortedness, and reachability directly in Lean—and prove theorems by inducting on proof trees!",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "inductive Even : Nat → Prop where",
+              "right": "Declares an indexed inductive predicate family over Nat"
+            },
+            {
+              "id": "p2",
+              "left": "| step : Even n → Even (n + 2)",
+              "right": "Inference rule building a derivation for n + 2 from n"
+            },
+            {
+              "id": "p3",
+              "left": "cases h",
+              "right": "Rule inversion (inspects which rule proved h; rules out impossible indices)"
+            },
+            {
+              "id": "p4",
+              "left": "induction h with",
+              "right": "Rule induction (proves a theorem for every derivation of h)"
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e2",
+          "kind": "fill_sorry",
+          "prompt": "Define `Even : Nat → Prop` as an inductive predicate with rules `zero` and `step`",
+          "subtitle": "The base rule proves `Even 0`, and `step` proves `Even (n + 2)` from `Even n`.",
+          "hint": "Fill in `Prop`, `0`, and `n + 2`!",
+          "explanation": "Every proof of `Even n` is a finite derivation tree built strictly from `Even.zero : Even 0` and `Even.step : Even n → Even (n + 2)`.",
+          "codeTemplate": "inductive Even : Nat → ___0___ where\n  | zero : Even ___1___\n  | step {n : Nat} : Even n → Even (___2___)",
+          "answers": [
+            "Prop",
+            "0",
+            "n + 2"
+          ],
+          "choices": [
+            "Prop",
+            "0",
+            "n + 2",
+            "Type",
+            "1",
+            "n + 1"
+          ]
+        },
+        {
+          "id": "u16-l3-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove `Even 4` by applying the inference rules `Even.step` and `Even.zero`",
+          "subtitle": "Work backward from `Even 4` to `Even 2` to `Even 0`!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_four : Even 4 := by",
+          "hint": "Run `apply Even.step`, then `apply Even.step`, then `exact Even.zero`!",
+          "explanation": "Because `4 = 2 + 2` and `2 = 0 + 2`, two backward steps of `Even.step` reduce `Even 4` to `Even 0`, closed by `Even.zero`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "Even 4"
+              },
+              "prompt": "Reduce `Even 4` by applying `Even.step`:",
+              "options": [
+                {
+                  "code": "apply Even.step",
+                  "note": "Matches 4 = 2 + 2 and leaves ⊢ Even 2"
+                },
+                {
+                  "code": "exact Even.zero",
+                  "note": "Even.zero only proves Even 0"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "Even 2"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "Even 2"
+              },
+              "prompt": "Apply `Even.step` once more:",
+              "options": [
+                {
+                  "code": "apply Even.step",
+                  "note": "Matches 2 = 0 + 2 and leaves ⊢ Even 0"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "exact Even.zero"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "Even 0"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "Even 0"
+              },
+              "prompt": "Close the base rule `Even 0`:",
+              "options": [
+                {
+                  "code": "apply Even.step"
+                },
+                {
+                  "code": "exact Even.zero",
+                  "note": "Closes Even 0 directly!"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e4",
+          "kind": "predict_goal",
+          "prompt": "What happens when you run `cases h` on `h : Even 1`?",
+          "subtitle": "Check which constructors of `Even` can unify with index `1`!",
+          "hint": "`0` cannot equal `1`, and `n + 2` cannot equal `1` for any `n : Nat`—so ZERO cases remain!",
+          "explanation": "Lean automatically checks constructor index unification during `cases h`: neither `Even 0` nor `Even (n + 2)` can match `Even 1`, so `cases h` closes the goal with zero subgoals immediately!",
+          "contextCode": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\nexample (h : Even 1) : False := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "h",
+                "type": "Even 1"
+              }
+            ],
+            "goal": "False"
+          },
+          "appliedTactic": "cases h",
+          "options": [
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "caseLabel": "case zero",
+              "hypotheses": [],
+              "goal": "False"
+            },
+            {
+              "caseLabel": "case step",
+              "hypotheses": [
+                {
+                  "name": "h'",
+                  "type": "Even 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "False"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l3-e5",
+          "kind": "assemble",
+          "prompt": "Prove `¬ Even 1` using rule inversion (`cases h`)",
+          "subtitle": "Assume `h : Even 1` and let `cases h` rule out every constructor!",
+          "editorTemplate": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem not_even_one : ¬ Even 1 := by\n  {{answer}}",
+          "hint": "Introduce `h : Even 1` and run `cases h`!",
+          "explanation": "Because `Even` has no rule whose conclusion unifies with `Even 1`, `intro h; cases h` proves `¬ Even 1` cleanly!",
+          "answerTokens": [
+            "intro h;",
+            "cases h"
+          ],
+          "distractors": [
+            "apply Even.step;",
+            "rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u16-l3-e6",
+          "kind": "order_lines",
+          "prompt": "Prove the inversion lemma `Even (n + 2) → Even n`",
+          "subtitle": "When `cases h` inspects `h : Even (n + 2)`, `Even.zero` (`0 = n + 2`) is ruled out automatically, leaving ONLY `| step hn =>`!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_inv {n : Nat} (h : Even (n + 2)) : Even n := by",
+          "hint": "Run `cases h with`, then handle the sole surviving branch `| step hn => exact hn`!",
+          "explanation": "Inversion peels off the last inference rule applied: since `n + 2 ≠ 0`, `Even (n + 2)` could ONLY have come from `Even.step hn` where `hn : Even n`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases h with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| step hn => exact hn",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| zero => exact Even.zero",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "apply Even.step",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove `¬ Even 3` by two inversion steps!",
+          "subtitle": "First invert `h : Even 3` to get `h1 : Even 1`, then invert `h1` to derive `False`!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem not_even_three : ¬ Even 3 := by",
+          "hint": "Run `intro h`, invert `h` with `cases h with | step h1 => cases h1` — step by step: `intro h`, `cases h` (which produces `a✝ : Even 1`), then `cases` on it — or let's use `have h1 : Even 1 := by cases h with | step hn => exact hn`, `cases h1`!",
+          "explanation": "`Even 3` can only come from `Even.step` applied to `Even 1`, and `Even 1` has zero valid rules, proving `¬ Even 3`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [],
+                "goal": "¬ Even 3"
+              },
+              "prompt": "Assume `h : Even 3`:",
+              "options": [
+                {
+                  "code": "intro h",
+                  "note": "Adds h : Even 3 and sets goal to False"
+                },
+                {
+                  "code": "apply Even.step"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "Even 3",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "Even 3"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Invert `h : Even 3` to extract `h1 : Even 1`:",
+              "options": [
+                {
+                  "code": "have h1 : Even 1 := by cases h with | step hn => exact hn",
+                  "note": "Only Even.step can produce Even 3, yielding h1 : Even 1"
+                },
+                {
+                  "code": "omega",
+                  "note": "omega knows nothing about custom inductive Prop Even"
+                },
+                {
+                  "code": "exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "Even 3"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Even 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "Even 3"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "Even 1"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Refute `h1 : Even 1` by rule inversion:",
+              "options": [
+                {
+                  "code": "cases h1",
+                  "note": "Zero constructors match Even 1 — closes False immediately!"
+                },
+                {
+                  "code": "apply Even.zero"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "h",
+                    "type": "Even 3"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What hypotheses does `induction h` produce in `case step` when proving `Even n → ∃ k, n = 2 * k`?",
+          "subtitle": "Rule induction on `h : Even n` gives you the premise derivation AND an induction hypothesis for it!",
+          "hint": "In `case step`, `n` is replaced by `n + 2` in the goal, and `ih : ∃ k, n = 2 * k` is added to context!",
+          "explanation": "Just like structural induction on `Nat` or `List`, rule induction `induction h` gives an induction hypothesis for every recursive premise of the rule (`Even n` inside `Even.step`)!",
+          "contextCode": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\nexample {n : Nat} (h : Even n) : ∃ k, n = 2 * k := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "Even n"
+              }
+            ],
+            "goal": "∃ k, n = 2 * k"
+          },
+          "appliedTactic": "induction h",
+          "options": [
+            {
+              "caseLabel": "case step (after case zero)",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "a",
+                  "type": "Even n",
+                  "highlight": true
+                },
+                {
+                  "name": "ih",
+                  "type": "∃ k, n = 2 * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "∃ k, n + 2 = 2 * k"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "∃ k, n = 2 * k",
+                  "highlight": true
+                }
+              ],
+              "goal": "∃ k, n + 1 = 2 * k"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l3-e9",
+          "kind": "assemble",
+          "prompt": "Prove `Even n → ∃ k, n = 2 * k` by rule induction on `h : Even n`",
+          "subtitle": "In `zero`, witness `0`; in `step _ ih`, unpack `k` from `ih` and witness `k + 1`!",
+          "editorTemplate": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_exists_double {n : Nat} (h : Even n) : ∃ k, n = 2 * k := by\n  {{answer}}",
+          "hint": "Run `induction h with`: `| zero => exact ⟨0, rfl⟩`, and `| step _ ih => cases ih with | intro k hk => exact ⟨k + 1, by omega⟩`!",
+          "explanation": "Rule induction directly connects the inductive predicate `Even n` to the algebraic characterization `∃ k, n = 2 * k`!",
+          "answerTokens": [
+            "induction h with",
+            "| zero => exact ⟨0, rfl⟩",
+            "| step _ ih => cases ih with | intro k hk => exact ⟨k + 1, by omega⟩"
+          ],
+          "distractors": [
+            "cases h with",
+            "| zero => rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u16-l3-e10",
+          "kind": "fill_sorry",
+          "prompt": "Define the inductive predicate `AllPos : List Nat → Prop` certifying every number in a list is positive",
+          "subtitle": "An empty list trivially satisfies `AllPos []`; `x :: xs` satisfies `AllPos` when `x > 0` AND `AllPos xs`!",
+          "hint": "Fill in `Prop`, `[]`, and `AllPos xs`!",
+          "explanation": "Inductive predicates over `List` mirror list recursion: one rule for `[]` and one rule for `x :: xs` requiring the property on `x` and recursively on `xs`.",
+          "codeTemplate": "inductive AllPos : List Nat → ___0___ where\n  | nil : AllPos ___1___\n  | cons {x : Nat} {xs : List Nat} : x > 0 → ___2___ → AllPos (x :: xs)",
+          "answers": [
+            "Prop",
+            "[]",
+            "AllPos xs"
+          ],
+          "choices": [
+            "Prop",
+            "[]",
+            "AllPos xs",
+            "Type",
+            "0",
+            "AllPos x"
+          ]
+        },
+        {
+          "id": "u16-l3-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each inductive-predicate proof situation to the right Lean 4 move",
+          "subtitle": "Knowing when to use `cases h`, `induction h`, or a constructor saves hours in formal verification.",
+          "hint": "Proving `Even 6` applies constructors; proving `¬ Even 1` or `Even (n + 2) → Even n` uses `cases h`; proving `Even n → P n` for arbitrary `n` uses `induction h`.",
+          "explanation": "Constructors build proof trees upward, `cases h` peels one layer (inversion/impossibility), and `induction h` walks the entire proof tree recursively!",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Goal is ⊢ Even 6",
+              "right": "Apply constructors (Even.step, Even.zero)"
+            },
+            {
+              "id": "p2",
+              "left": "Hypothesis h : Even 1, Goal is ⊢ False",
+              "right": "Run cases h (no constructor unifies with 1)"
+            },
+            {
+              "id": "p3",
+              "left": "Hypothesis h : Even (n + 2), Goal is ⊢ Even n",
+              "right": "Run cases h with | step hn => exact hn (inversion)"
+            },
+            {
+              "id": "p4",
+              "left": "Hypothesis h : Even n, Goal is ⊢ Even (n + m)",
+              "right": "Run induction h with (rule induction over derivation)"
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove the sum of two even numbers is even (`Even n → Even m → Even (n + m)`) by rule induction!",
+          "subtitle": "Induct on `hn : Even n`—finish the `| step _ ih =>` branch!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_add {n m : Nat} (hn : Even n) (hm : Even m) : Even (n + m) := by\n  induction hn with\n  | zero => simpa using hm\n  | step _ ih =>",
+          "hint": "Notice `n + 2 + m` is not syntactically `(n + m) + 2`! Swap `+ 2` and `+ m` via `rw [Nat.add_right_comm]`, then close with `exact Even.step ih`!",
+          "explanation": "`rw [Nat.add_right_comm]` turns `n + 2 + m` into `n + m + 2`, exposing the exact index shape expected by `Even.step`, after which `ih : Even (n + m)` closes the proof!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "m n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "Even m"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Even (n + m)"
+                  }
+                ],
+                "goal": "Even (n + 2 + m)"
+              },
+              "prompt": "Swap `+ 2` and `+ m` so the index matches `... + 2`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_right_comm]",
+                  "note": "Rewrites n + 2 + m to n + m + 2"
+                },
+                {
+                  "code": "exact Even.step ih",
+                  "note": "n + 2 + m is not definitionally (n + m) + 2!"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "m n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "Even m"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Even (n + m)"
+                  }
+                ],
+                "goal": "Even (n + m + 2)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "m n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "Even m"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Even (n + m)"
+                  }
+                ],
+                "goal": "Even (n + m + 2)"
+              },
+              "prompt": "Close `Even (n + m + 2)` using `Even.step` and `ih`:",
+              "options": [
+                {
+                  "code": "exact Even.zero"
+                },
+                {
+                  "code": "exact Even.step ih",
+                  "note": "Applies Even.step to ih : Even (n + m) and finishes!"
+                },
+                {
+                  "code": "exact hm"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "m n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hm",
+                    "type": "Even m"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Even (n + m)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Prove the converse: every double `2 * k` satisfies the inductive predicate `Even (2 * k)`!",
+          "subtitle": "Induct on `k : Nat`, since `2 * (k + 1) = 2 * k + 2` matches `Even.step`!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_double (k : Nat) : Even (2 * k) := by",
+          "hint": "Induct on `k`. In `zero`, `exact Even.zero`. In `succ k ih`, rewrite `2 * (k + 1)` to `2 * k + 2` with `Nat.mul_succ`, then `exact Even.step ih`!",
+          "explanation": "Together with `even_exists_double`, this completes the full equivalence `Even n ↔ ∃ k, n = 2 * k` between the inductive predicate and arithmetic!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction k with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => exact Even.zero",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| succ k ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [Nat.mul_succ]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "exact Even.step ih",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| succ k ih => exact ih",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e14",
+          "kind": "assemble",
+          "prompt": "Prove that concatenating two `AllPos` lists produces an `AllPos` list (`AllPos xs → AllPos ys → AllPos (xs ++ ys)`)",
+          "subtitle": "Use rule induction on `hxs : AllPos xs`!",
+          "editorTemplate": "inductive AllPos : List Nat → Prop where\n  | nil : AllPos []\n  | cons {x : Nat} {xs : List Nat} : x > 0 → AllPos xs → AllPos (x :: xs)\n\ntheorem allPos_append {xs ys : List Nat} (hxs : AllPos xs) (hys : AllPos ys) :\n    AllPos (xs ++ ys) := by\n  {{answer}}",
+          "hint": "Induct on `hxs`: `| nil => exact hys`, and `| cons hx _ ih => exact AllPos.cons hx ih`!",
+          "explanation": "Because `(x :: xs) ++ ys` is definitionally `x :: (xs ++ ys)`, `AllPos.cons hx ih` directly closes the inductive step!",
+          "answerTokens": [
+            "induction hxs with",
+            "| nil => exact hys",
+            "| cons hx _ ih => exact AllPos.cons hx ih"
+          ],
+          "altAnswers": [
+            [
+              "induction hxs with",
+              "| cons hx _ ih => exact AllPos.cons hx ih",
+              "| nil => exact hys"
+            ]
+          ],
+          "distractors": [
+            "induction xs with",
+            "| nil => rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u16-l3-e15",
+          "kind": "predict_goal",
+          "prompt": "What appears in `case cons` when running `induction h` on `h : AllPos xs` to prove `∀ y, y ∈ xs → y > 0`?",
+          "subtitle": "Watch how rule induction hands you BOTH `hx : x > 0` AND the inductive hypothesis for the tail `xs`!",
+          "hint": "`AllPos.cons` takes `hx : x > 0` and `hxs : AllPos xs`, so `induction h` gives `hx`, `hxs`, and `ih : ∀ y, y ∈ xs → y > 0`.",
+          "explanation": "Rule induction on `h : AllPos xs` simultaneously destructures `xs` into `[]` / `x :: xs` AND unpacks every proof premise (`x > 0` and `ih`)!",
+          "contextCode": "inductive AllPos : List Nat → Prop where\n  | nil : AllPos []\n  | cons {x : Nat} {xs : List Nat} : x > 0 → AllPos xs → AllPos (x :: xs)\n\nexample {xs : List Nat} (h : AllPos xs) : ∀ y, y ∈ xs → y > 0 := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "xs",
+                "type": "List Nat"
+              },
+              {
+                "name": "h",
+                "type": "AllPos xs"
+              }
+            ],
+            "goal": "∀ (y : Nat), y ∈ xs → y > 0"
+          },
+          "appliedTactic": "induction h",
+          "options": [
+            {
+              "caseLabel": "case cons (after case nil)",
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "xs",
+                  "type": "List Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "hx",
+                  "type": "x > 0",
+                  "highlight": true
+                },
+                {
+                  "name": "hxs",
+                  "type": "AllPos xs",
+                  "highlight": true
+                },
+                {
+                  "name": "ih",
+                  "type": "∀ (y : Nat), y ∈ xs → y > 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "∀ (y : Nat), y ∈ x :: xs → y > 0"
+            },
+            {
+              "caseLabel": "case cons",
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "xs",
+                  "type": "List Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "∀ (y : Nat), y ∈ x :: xs → y > 0"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u16-l3-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove `Even n → Odd (n + 1)` by rule induction on `h : Even n`!",
+          "subtitle": "Here `Odd` is defined inductively by `| one : Odd 1` and `| step : Odd n → Odd (n + 2)`.",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ninductive Odd : Nat → Prop where\n  | one : Odd 1\n  | step {n : Nat} : Odd n → Odd (n + 2)\n\ntheorem odd_succ_of_even {n : Nat} (h : Even n) : Odd (n + 1) := by\n  induction h with\n  | zero => exact Odd.one\n  | step _ ih =>",
+          "hint": "Align the index `n + 2 + 1` with `(n + 1) + 2` via `rw [Nat.add_right_comm]`, then apply `Odd.step ih`!",
+          "explanation": "`rw [Nat.add_right_comm]` turns `n + 2 + 1` into `n + 1 + 2` directly, and `Odd.step ih` closes `Odd ((n + 1) + 2)` immediately!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Odd (n + 1)"
+                  }
+                ],
+                "goal": "Odd (n + 2 + 1)"
+              },
+              "prompt": "Swap `+ 2` and `+ 1` so the index matches `Odd.step`'s conclusion `... + 2`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_right_comm]",
+                  "note": "Rewrites n + 2 + 1 to n + 1 + 2"
+                },
+                {
+                  "code": "exact Odd.step ih",
+                  "note": "n + 2 + 1 is not syntactically (n + 1) + 2"
+                },
+                {
+                  "code": "exact Odd.one"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Odd (n + 1)"
+                  }
+                ],
+                "goal": "Odd (n + 1 + 2)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Odd (n + 1)"
+                  }
+                ],
+                "goal": "Odd (n + 1 + 2)"
+              },
+              "prompt": "Close `Odd (n + 1 + 2)` using `Odd.step` and `ih`:",
+              "options": [
+                {
+                  "code": "exact Odd.step ih",
+                  "note": "Applies Odd.step to ih : Odd (n + 1) and finishes!"
+                },
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "cases ih"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Odd (n + 1)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove no natural number is both `Even` and `Odd` (`Even n → ¬ Odd n`)!",
+          "subtitle": "Combine rule induction on `he : Even n` with rule inversion `cases ho` on `ho : Odd _`!",
+          "theoremSignature": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ninductive Odd : Nat → Prop where\n  | one : Odd 1\n  | step {n : Nat} : Odd n → Odd (n + 2)\n\ntheorem not_odd_of_even {n : Nat} (he : Even n) : ¬ Odd n := by",
+          "hint": "Induct on `he`: in `zero`, `intro ho; cases ho` rules out `Odd 0` immediately; in `step _ ih`, `intro ho; cases ho with | step ho' => exact ih ho'`!",
+          "explanation": "Neither `Odd.one` nor `Odd.step` can prove `Odd 0`, and `Odd (n + 2)` inverts exclusively to `Odd n`, contradicting `ih : ¬ Odd n`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction he with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => intro ho; cases ho",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| step _ ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "intro ho",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "cases ho with | step ho' => exact ih ho'",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| zero => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u16-l3-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Certify that `[1, 3, 5]` satisfies the inductive predicate `Sorted`!",
+          "subtitle": "`Sorted` has three rules: `nil`, `single x`, and `cons (h : x ≤ y) (hs : Sorted (y :: xs))`.",
+          "editorTemplate": "inductive Sorted : List Nat → Prop where\n  | nil : Sorted []\n  | single (x : Nat) : Sorted [x]\n  | cons {x y : Nat} {xs : List Nat} : x ≤ y → Sorted (y :: xs) → Sorted (x :: y :: xs)\n\ntheorem sorted_135 : Sorted [1, 3, 5] := by\n  {{answer}}",
+          "hint": "Apply `Sorted.cons` with `(by omega)` for `1 ≤ 3`, then `Sorted.cons` with `(by omega)` for `3 ≤ 5`, ending with `Sorted.single 5`!",
+          "explanation": "Inductive predicates like `Sorted` let you prove exact structural invariants about sorting algorithms—every adjacent pair is checked cleanly by `Sorted.cons`!",
+          "answerTokens": [
+            "exact",
+            "Sorted.cons",
+            "(by omega)",
+            "(Sorted.cons (by omega) (Sorted.single 5))"
+          ],
+          "distractors": [
+            "Sorted.nil",
+            "rfl",
+            "(Sorted.single 1)"
+          ]
+        },
+        {
+          "id": "u16-l3-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Define the reflexive-transitive closure `Star R` of ANY binary relation `R : α → α → Prop`!",
+          "subtitle": "`Star R a b` holds when `b` is reachable from `a` in 0 or more `R`-steps (the core definition of multi-step execution in programming-language theory!).",
+          "hint": "Fill in `Prop`, `Star R a a` (0 steps), and `Star R b c` (remaining steps from `b` to `c`)!",
+          "explanation": "In verified compilers and state machines, `Star Step s₁ s₂` defines multi-step execution (`s₁ →* s₂`) from a single-step transition relation `Step`!",
+          "codeTemplate": "inductive Star {α : Type} (R : α → α → Prop) : α → α → ___0___ where\n  | refl (a : α) : ___1___\n  | step {a b c : α} : R a b → ___2___ → Star R a c",
+          "answers": [
+            "Prop",
+            "Star R a a",
+            "Star R b c"
+          ],
+          "choices": [
+            "Prop",
+            "Star R a a",
+            "Star R b c",
+            "Type",
+            "Star R a b",
+            "R b c"
+          ]
+        },
+        {
+          "id": "u16-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Track Boss: Prove transitivity of multi-step reachability `Star R a b → Star R b c → Star R a c`!",
+          "subtitle": "Induct on the derivation `hab : Star R a b`—congratulations on reaching the final capstone of the Verified Code track!",
+          "theoremSignature": "inductive Star {α : Type} (R : α → α → Prop) : α → α → Prop where\n  | refl (a : α) : Star R a a\n  | step {a b c : α} : R a b → Star R b c → Star R a c\n\ntheorem star_trans {α : Type} {R : α → α → Prop} {a b c : α}\n    (hab : Star R a b) (hbc : Star R b c) : Star R a c := by",
+          "hint": "Run `induction hab`, close `case refl` with `exact hbc`, and close `case step` with `exact Star.step hstep (ih hbc)` (using `induction hab with` inside steps or `induction hab` + 2 step lines)!",
+          "explanation": "Rule induction on `hab : Star R a b` concatenates two multi-step execution traces `a →* b` and `b →* c` into one trace `a →* c`: 0 steps gives `hbc`, and one step `a → x` followed by `x →* b` prepends that step to `ih hbc : x →* c`! You have mastered pure Lean 4 verified code!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  },
+                  {
+                    "name": "a b c",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hab",
+                    "type": "Star R a b"
+                  },
+                  {
+                    "name": "hbc",
+                    "type": "Star R b c"
+                  }
+                ],
+                "goal": "Star R a c"
+              },
+              "prompt": "Start rule induction on the derivation `hab : Star R a b`:",
+              "options": [
+                {
+                  "code": "induction hab",
+                  "note": "Splits into case refl (0 steps: a = b) and case step (1 step + ih)"
+                },
+                {
+                  "code": "apply Star.refl",
+                  "note": "a and c may not be equal!"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case refl (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  },
+                  {
+                    "name": "a c",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hbc",
+                    "type": "Star R a c"
+                  }
+                ],
+                "goal": "Star R a c"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case refl (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  },
+                  {
+                    "name": "a c",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hbc",
+                    "type": "Star R a c"
+                  }
+                ],
+                "goal": "Star R a c"
+              },
+              "prompt": "Close the 0-step base case `case refl`:",
+              "options": [
+                {
+                  "code": "exact hbc",
+                  "note": "When a = b, hbc already has type Star R a c!"
+                },
+                {
+                  "code": "exact Star.refl a"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case step (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  },
+                  {
+                    "name": "a x b c",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hstep",
+                    "type": "R a x"
+                  },
+                  {
+                    "name": "hxb",
+                    "type": "Star R x b"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Star R b c → Star R x c"
+                  },
+                  {
+                    "name": "hbc",
+                    "type": "Star R b c"
+                  }
+                ],
+                "goal": "Star R a c"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case step (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  },
+                  {
+                    "name": "a x b c",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hstep",
+                    "type": "R a x"
+                  },
+                  {
+                    "name": "hxb",
+                    "type": "Star R x b"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "Star R b c → Star R x c"
+                  },
+                  {
+                    "name": "hbc",
+                    "type": "Star R b c"
+                  }
+                ],
+                "goal": "Star R a c"
+              },
+              "prompt": "Prepend the first step to the inductively concatenated tail:",
+              "options": [
+                {
+                  "code": "exact Star.step ‹_› (by apply_assumption; exact hbc)",
+                  "note": "Prepends R a x onto Star R x c"
+                },
+                {
+                  "code": "apply Star.step; assumption; apply_assumption; exact hbc",
+                  "note": "Applies Star.step, uses R a x, then ih hbc!"
+                },
+                {
+                  "code": "exact hbc"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case step",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "R",
+                    "type": "α → α → Prop"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

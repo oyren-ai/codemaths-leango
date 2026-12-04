@@ -47,7 +47,7 @@
     {
       "id": "u1-l1",
       "unitId": "unit-1",
-      "order": 4,
+      "order": 5,
       "title": "Values & Types",
       "subtitle": "Nat, Bool, String & def",
       "icon": "cube-outline",
@@ -382,13 +382,175 @@
             { "id": "d1", "code": "rfl", "indent": 1 },
             { "id": "d2", "code": "exact n", "indent": 1 }
           ]
+        },
+        {
+          "id": "u1-l1-e16",
+          "kind": "fill_sorry",
+          "prompt": "Define recursive `sumTo` (0 + 1 + ⋯ + n) and compute `sumTo 4` by `rfl`",
+          "subtitle": "Recursive `def` functions using `match` on `Nat` compute automatically during proofs!",
+          "hint": "Recurse by calling `sumTo k` in the `k + 1` branch, compute `4 + 3 + 2 + 1 + 0 = 10`, and close with `rfl`.",
+          "explanation": "Lean evaluates recursive `def` functions on concrete inputs: `sumTo 4` unfolds `4 + (3 + (2 + (1 + 0))) = 10`, so `rfl` proves it directly.",
+          "codeTemplate": "def sumTo (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => (k + 1) + ___0___ k\n\ntheorem sumTo_four : sumTo 4 = ___1___ := by\n  ___2___",
+          "answers": [
+            "sumTo",
+            "10",
+            "rfl"
+          ],
+          "choices": [
+            "sumTo",
+            "10",
+            "rfl",
+            "6",
+            "n",
+            "sorry"
+          ]
+        },
+        {
+          "id": "u1-l1-e17",
+          "kind": "predict_goal",
+          "prompt": "Symbolic `x, y : Nat`! What happens when `rfl` runs on `choose true x y = x`?",
+          "subtitle": "Given `def choose (b : Bool) (x y : Nat) : Nat := if b then x else y`, does unknown `x` stop `rfl`?",
+          "hint": "Because `b` is the concrete Boolean `true`, `if true then x else y` reduces directly to `x` for any `x, y : Nat`.",
+          "explanation": "Even when `x` and `y` are arbitrary variables, concrete `Bool` branching reduces immediately: `choose true x y` becomes `x`, so `rfl` closes the goal (`No goals`).",
+          "contextCode": "def choose (b : Bool) (x y : Nat) : Nat := if b then x else y\nexample (x y : Nat) : choose true x y = x := by",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "x y", "type": "Nat" }
+            ],
+            "goal": "choose true x y = x"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "x y", "type": "Nat" }
+              ],
+              "goal": "if true then x else y = x"
+            },
+            {
+              "hypotheses": [
+                { "name": "x y", "type": "Nat" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "x y", "type": "Nat" }
+              ],
+              "goal": "x = y"
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u1-l1-e18",
+          "kind": "assemble",
+          "prompt": "Partially apply `add : Nat → Nat → Nat` to define `addTen : Nat → Nat` without `fun`",
+          "subtitle": "Passing one argument to a curried 2-argument `def` produces a 1-argument function!",
+          "editorTemplate": "def add (a b : Nat) : Nat := a + b\n{{answer}}\ntheorem check_addTen : addTen 7 = 17 := by rfl",
+          "hint": "Declare `def addTen : Nat → Nat := add 10` (supplying only the first argument `10`).",
+          "explanation": "Because `add` has curried type `Nat → (Nat → Nat)`, giving it a single argument `10` returns the function `add 10 : Nat → Nat` (and Lean can also infer the type if `: Nat → Nat` is omitted).",
+          "answerTokens": [
+            "def",
+            "addTen",
+            ":",
+            "Nat → Nat",
+            ":=",
+            "add",
+            "10"
+          ],
+          "altAnswers": [
+            ["def", "addTen", ":=", "add", "10"]
+          ],
+          "distractors": [
+            "Nat",
+            "add 10 0",
+            "fun",
+            "theorem"
+          ]
+        },
+        {
+          "id": "u1-l1-e19",
+          "kind": "tactic_step",
+          "prompt": "Combine `def` unfolding and `Nat` truncation inside a tactic proof",
+          "subtitle": "Here `def clamp (n : Nat) : Nat := n - 10`. Notice `n` is arbitrary, so `0 = n` is NOT reflexive!",
+          "theoremSignature": "def clamp (n : Nat) : Nat := n - 10\ntheorem clamp_zero_imp (n : Nat) : clamp 4 = n → 0 = n := by",
+          "hint": "Assume `h : clamp 4 = n` with `intro h`. Since `clamp 4` unfolds to `4 - 10 = 0`, `exact h` matches `⊢ 0 = n` directly!",
+          "explanation": "Calling `rfl` fails because `n` is unknown, yet `h : clamp 4 = n` is definitionally identical to `0 = n` (via `def` unfolding and truncated `Nat` subtraction), so `exact h` closes the goal.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" }
+                ],
+                "goal": "clamp 4 = n → 0 = n"
+              },
+              "prompt": "Assume the equality premise:",
+              "options": [
+                { "code": "intro h", "note": "Assumes h : clamp 4 = n" },
+                { "code": "rfl", "note": "Goal is an implication, not an equality" },
+                { "code": "exact 0", "note": "0 is a Nat, not a proof" }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "clamp 4 = n", "highlight": true }
+                ],
+                "goal": "0 = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "clamp 4 = n" }
+                ],
+                "goal": "0 = n"
+              },
+              "prompt": "Close `⊢ 0 = n` using definitional reduction of `clamp 4`:",
+              "options": [
+                { "code": "rfl", "note": "Fails: n is an arbitrary variable" },
+                { "code": "exact h", "note": "clamp 4 reduces to 4 - 10 = 0, so h matches 0 = n" },
+                { "code": "exact clamp 4", "note": "clamp 4 is a Nat, not a proof of 0 = n" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "clamp 4 = n" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l1-e20",
+          "kind": "order_lines",
+          "prompt": "Feed a recursive factorial `rfl` proof into a chain of implications",
+          "subtitle": "Because `fact 3` computes to `6`, the proof term `rfl` has type `fact 3 = 6`!",
+          "theoremSignature": "def fact (n : Nat) : Nat := match n with | 0 => 1 | k + 1 => (k + 1) * fact k\ntheorem fact_chain (P Q : Prop) : (fact 3 = 6 → P) → (P → Q) → Q := by",
+          "hint": "Introduce `hp : fact 3 = 6 → P`, then `hpq : P → Q`, and feed `hp rfl` (a proof of `P`) into `hpq`.",
+          "explanation": "`fact 3` unfolds to `3 * 2 * 1 * 1 = 6`, so `rfl` supplies `fact 3 = 6` to `hp`, yielding `hp rfl : P`, and `hpq (hp rfl)` proves `Q`.",
+          "correctLines": [
+            { "id": "l1", "code": "intro hp", "indent": 1 },
+            { "id": "l2", "code": "intro hpq", "indent": 1 },
+            { "id": "l3", "code": "exact hpq (hp rfl)", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact hp rfl", "indent": 1 },
+            { "id": "d2", "code": "rfl", "indent": 1 }
+          ]
         }
       ]
     },
     {
       "id": "u1-l2",
       "unitId": "unit-1",
-      "order": 5,
+      "order": 6,
       "title": "Functions & Maps (fun)",
       "subtitle": "Arrows → and x ↦ expr as fun x =>",
       "icon": "git-branch-outline",
@@ -759,13 +921,179 @@
             { "id": "p3", "left": "f g x", "right": "(f g) x (left-associative application)" },
             { "id": "p4", "left": "f (g x)", "right": "Apply g to x first, then f" }
           ]
+        },
+        {
+          "id": "u1-l2-e16",
+          "kind": "assemble",
+          "prompt": "Build the higher-order composition combinator `(B → C) → (A → B) → A → C`",
+          "subtitle": "The accompanying theorem verifies your lambda computes `(2 * (4 + 1)) = 10` by `rfl`.",
+          "editorTemplate": "def compHO (A B C : Type) : (B → C) → (A → B) → A → C :=\n  {{answer}}\ntheorem compHO_test : compHO Nat Nat Nat (fun n => n * 2) (fun n => n + 1) 4 = 10 := by rfl",
+          "hint": "Bind `f`, `g`, `x` in order (`fun f g x =>`), then apply `f` to `(g x)`.",
+          "explanation": "`fun f g x => f (g x)` is the classic `B` (compose) combinator. Without parentheses around `(g x)`, `f g x` would parse left-associatively as `(f g) x` and fail to typecheck.",
+          "answerTokens": [
+            "fun",
+            "f",
+            "g",
+            "x",
+            "=>",
+            "f",
+            "(g x)"
+          ],
+          "distractors": [
+            "(f g)",
+            "g",
+            "→",
+            "by"
+          ]
+        },
+        {
+          "id": "u1-l2-e17",
+          "kind": "fill_sorry",
+          "prompt": "Combinator Boss: prove `S K K x = x` holds by `rfl` for all `x : Nat`",
+          "subtitle": "In SKI combinatory logic, the identity function `I` is redundant — it reduces from `S K K`!",
+          "hint": "Pass `K Nat (Nat → Nat)` as `f`, `K Nat Nat` as `g`, and close the resulting beta-reduction with `rfl`.",
+          "explanation": "`S K K x` beta-reduces to `K x (K x)` and then directly to `x`! Even for an arbitrary variable `x : Nat`, Lean's kernel computes `S K K x = x` by `rfl`.",
+          "codeTemplate": "def K (A B : Type) : A → B → A := fun a _ => a\ndef S (A B C : Type) : (A → B → C) → (A → B) → A → C := fun f g x => f x (g x)\ntheorem skk_eq_id (x : Nat) :\n    S Nat (Nat → Nat) Nat (___0___ Nat (Nat → Nat)) (K Nat ___1___) x = x := by\n  ___2___",
+          "answers": [
+            "K",
+            "Nat",
+            "rfl"
+          ],
+          "choices": [
+            "K",
+            "S",
+            "Nat",
+            "Bool",
+            "rfl",
+            "sorry"
+          ]
+        },
+        {
+          "id": "u1-l2-e18",
+          "kind": "tactic_step",
+          "prompt": "Higher-order currying: build `((A → B) → C) → B → C` in tactic mode",
+          "subtitle": "You hold a functional `h : (A → B) → C` and a single value `b : B` — how do you feed `h` a function?",
+          "theoremSignature": "def applyConst (A B C : Type) : ((A → B) → C) → B → C := by",
+          "hint": "Introduce `h` and `b`, then pass the constant function `fun _ => b : A → B` into `h`.",
+          "explanation": "`h` cannot accept a raw `b : B` because it expects a function `A → B`. Wrapping `b` as the constant lambda `fun _ => b` matches `A → B`, so `h (fun _ => b)` produces `C`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "A B C", "type": "Type" }
+                ],
+                "goal": "((A → B) → C) → B → C"
+              },
+              "prompt": "Introduce both top-level inputs:",
+              "options": [
+                { "code": "intro h b", "note": "Binds h : (A → B) → C and b : B" },
+                { "code": "intro a b c", "note": "There are only two top-level arrows" },
+                { "code": "rfl", "note": "Goal is a function type, not an equality" }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "A B C", "type": "Type" },
+                  { "name": "h", "type": "(A → B) → C", "highlight": true },
+                  { "name": "b", "type": "B", "highlight": true }
+                ],
+                "goal": "C"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "A B C", "type": "Type" },
+                  { "name": "h", "type": "(A → B) → C" },
+                  { "name": "b", "type": "B" }
+                ],
+                "goal": "C"
+              },
+              "prompt": "Supply `h` with a function `A → B` built from `b`:",
+              "options": [
+                { "code": "exact h b", "note": "Fails: h needs A → B, not B" },
+                { "code": "exact h (fun _ => b)", "note": "Constant function A → B fed to h yields C" },
+                { "code": "exact fun _ => h b", "note": "Fails: returns a function instead of C" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "A B C", "type": "Type" },
+                  { "name": "h", "type": "(A → B) → C" },
+                  { "name": "b", "type": "B" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l2-e19",
+          "kind": "predict_goal",
+          "prompt": "Eta-equivalence (η): what happens when `rfl` checks `(fun x => f x) = f`?",
+          "subtitle": "Does wrapping an arbitrary function `f : A → B` inside `fun x => f x` change it definitionally?",
+          "hint": "In Lean 4's type theory, `fun x => f x` and `f` are definitionally equal by eta-reduction!",
+          "explanation": "Lean 4 includes definitional eta-equivalence (η-conversion) for functions: `(fun x => f x)` is definitionally equal to `f` for ANY `f : A → B`, so `rfl` solves the goal with `No goals`.",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "A B", "type": "Type" },
+              { "name": "f", "type": "A → B" }
+            ],
+            "goal": "(fun x => f x) = f"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "A B", "type": "Type" },
+                { "name": "f", "type": "A → B" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "A B", "type": "Type" },
+                { "name": "f", "type": "A → B" }
+              ],
+              "goal": "∀ x, f x = f x"
+            },
+            {
+              "hypotheses": [
+                { "name": "A B", "type": "Type" },
+                { "name": "f", "type": "A → B" }
+              ],
+              "goal": "f x = f"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u1-l2-e20",
+          "kind": "order_lines",
+          "prompt": "Build the 2-argument composition combinator `(C → D) → (A → B → C) → A → B → D`",
+          "subtitle": "Watch the parentheses: `g` takes two curried arguments `a` and `b` before `f` wraps the result!",
+          "theoremSignature": "def liftComp (A B C D : Type) : (C → D) → (A → B → C) → A → B → D := by",
+          "hint": "Introduce `f`, then `g`, then `a b`, and finish with `exact f (g a b)` (not left-associative `f g a b`).",
+          "explanation": "`g a b` applies the 2-input function `g` to `a` and `b` to get `C`, and `f (g a b)` maps that `C` to `D`. Dropping the parentheses (`f g a b`) would wrongly pass `g` to `f`!",
+          "correctLines": [
+            { "id": "l1", "code": "intro f", "indent": 1 },
+            { "id": "l2", "code": "intro g", "indent": 1 },
+            { "id": "l3", "code": "intro a b", "indent": 1 },
+            { "id": "l4", "code": "exact f (g a b)", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact f g a b", "indent": 1 },
+            { "id": "d2", "code": "exact g (f a) b", "indent": 1 }
+          ]
         }
       ]
     },
     {
       "id": "u1-l3",
       "unitId": "unit-1",
-      "order": 6,
+      "order": 7,
       "title": "Reflexivity & rfl",
       "subtitle": "Your first Lean 4 proofs",
       "icon": "sparkles-outline",
@@ -1224,6 +1552,168 @@
             "n + 0",
             "intro",
             "sorry"
+          ]
+        },
+        {
+          "id": "u1-l3-e16",
+          "kind": "tactic_step",
+          "prompt": "Spot the decoy hypothesis: `n + 0` reduces inside `n * (n + 0) = n * n`",
+          "subtitle": "Don't get distracted by `h : 0 + n = n` — ask whether the goal itself is already definitional!",
+          "theoremSignature": "theorem rfl_vs_hyp (n : Nat) : (0 + n = n) → n * (n + 0) = n * n := by",
+          "hint": "First introduce `h`, then look closely at `n * (n + 0) = n * n`: `n + 0` reduces to `n` by definition!",
+          "explanation": "Definitional reduction works *inside* compound expressions: `n + 0` becomes `n` inside `n * (n + 0)`, so `rfl` closes `n * (n + 0) = n * n` without ever touching `h`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" }
+                ],
+                "goal": "0 + n = n → n * (n + 0) = n * n"
+              },
+              "prompt": "Peel off the implication premise first:",
+              "options": [
+                { "code": "intro h", "note": "Moves 0 + n = n into context" },
+                { "code": "rfl", "note": "Goal is an arrow →, not =" },
+                { "code": "exact n", "note": "n is a Nat, not a proof" }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "0 + n = n", "highlight": true }
+                ],
+                "goal": "n * (n + 0) = n * n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "0 + n = n" }
+                ],
+                "goal": "n * (n + 0) = n * n"
+              },
+              "prompt": "Close `⊢ n * (n + 0) = n * n`:",
+              "options": [
+                { "code": "exact h", "note": "h proves 0 + n = n, not this goal" },
+                { "code": "rfl", "note": "n + 0 reduces to n inside the product!" },
+                { "code": "exact n", "note": "n is a Nat, not a proof of equality" }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  { "name": "n", "type": "Nat" },
+                  { "name": "h", "type": "0 + n = n" }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u1-l3-e17",
+          "kind": "predict_goal",
+          "prompt": "Recursive `def` on a symbolic input: what does `rfl` leave on `myDouble (n + 1) = myDouble n + 2`?",
+          "subtitle": "With `myDouble | 0 => 0 | k + 1 => myDouble k + 2`, does `rfl` unfold `myDouble (n + 1)` for unknown `n`?",
+          "hint": "`n + 1` is constructor `Nat.succ n`, which matches the `k + 1` branch even when `n` is a variable!",
+          "explanation": "Pattern matching in Lean reduces whenever the top-level constructor is known. Since `n + 1` is `Nat.succ n`, `myDouble (n + 1)` unfolds definitionally to `myDouble n + 2`, so `rfl` solves it (`No goals`)!",
+          "contextCode": "def myDouble (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => myDouble k + 2\ntheorem myDouble_succ (n : Nat) : myDouble (n + 1) = myDouble n + 2 := by",
+          "stateBefore": {
+            "hypotheses": [
+              { "name": "n", "type": "Nat" }
+            ],
+            "goal": "myDouble (n + 1) = myDouble n + 2"
+          },
+          "appliedTactic": "rfl",
+          "options": [
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "myDouble n + 2 = myDouble n + 2"
+            },
+            {
+              "hypotheses": [
+                { "name": "n", "type": "Nat" }
+              ],
+              "goal": "n + 1 = n + 1"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u1-l3-e18",
+          "kind": "fill_sorry",
+          "prompt": "Trace `n * 2` vs `addTwice (n + 0)` to the exact normal form `rfl` accepts",
+          "subtitle": "Careful: `n * 2 = n + n` FAILS `rfl`, because `Nat.mul` stops at `(0 + n) + n`!",
+          "hint": "`n * 2` unfolds to `(n * 1) + n = (0 + n) + n`, while `addTwice (n + 0)` unfolds to `(n + 0) + (n + 0) = n + n`.",
+          "explanation": "Because `Nat.mul n 2 = (Nat.mul n 0 + n) + n = 0 + n + n`, `rfl` proves `n * 2 = 0 + n + n` (NOT `n + n`). By contrast, `addTwice (n + 0)` directly reduces `n + 0` to `n`, yielding `n + n` by `rfl`.",
+          "codeTemplate": "def addTwice (n : Nat) : Nat := n + n\ntheorem mul_two_def (n : Nat) : n * 2 = ___0___ + n := by rfl\ntheorem addTwice_def (n : Nat) : addTwice (n + 0) = ___1___ + n := by ___2___",
+          "answers": [
+            "0 + n",
+            "n",
+            "rfl"
+          ],
+          "choices": [
+            "0 + n",
+            "n",
+            "rfl",
+            "0",
+            "2 * n",
+            "sorry"
+          ]
+        },
+        {
+          "id": "u1-l3-e19",
+          "kind": "assemble",
+          "prompt": "Combine beta- and eta-reduction in one `rfl` theorem for any `f : Nat → Nat`",
+          "subtitle": "Both `(fun g => g) f` (beta) and `(fun x => f x)` (eta) are definitionally equal to `f`!",
+          "editorTemplate": "theorem beta_eta_rfl (f : Nat → Nat) : {{answer}}",
+          "hint": "Equate `(fun g => g) f` and `(fun x => f x)`, then close with `:= by rfl` (or `:= rfl`).",
+          "explanation": "`(fun g => g) f` beta-reduces to `f` and `(fun x => f x)` eta-reduces to `f`, so Lean's kernel sees both sides as identical and accepts `rfl`! (Parentheses around `(fun x => f x)` keep `=` outside the lambda.)",
+          "answerTokens": [
+            "(fun g => g) f",
+            "=",
+            "(fun x => f x)",
+            ":=",
+            "by",
+            "rfl"
+          ],
+          "altAnswers": [
+            ["(fun x => f x)", "=", "(fun g => g) f", ":=", "by", "rfl"],
+            ["(fun g => g) f", "=", "(fun x => f x)", ":=", "rfl"],
+            ["(fun x => f x)", "=", "(fun g => g) f", ":=", "rfl"]
+          ],
+          "distractors": [
+            "(fun x => x)",
+            "sorry",
+            "intro"
+          ]
+        },
+        {
+          "id": "u1-l3-e20",
+          "kind": "order_lines",
+          "prompt": "Definitional vs non-definitional gate: supply `rfl` ONLY where `rfl` works!",
+          "subtitle": "`hq` asks for both `n + 0 = n` and `0 + n = n`. One is `rfl`, the other MUST come from `h0`!",
+          "theoremSignature": "theorem def_vs_nondef_gate (n : Nat) (Q : Prop) :\n    (0 + n = n) → (n + 0 = n → 0 + n = n → Q) → Q := by",
+          "hint": "Introduce `h0 : 0 + n = n`, then `hq`, then pass `rfl` for `n + 0 = n` and `h0` for `0 + n = n`.",
+          "explanation": "`exact hq rfl rfl` fails because `0 + n = n` is not definitional, and `exact hq h0 rfl` swaps the two arguments. Only `exact hq rfl h0` satisfies both equalities!",
+          "correctLines": [
+            { "id": "l1", "code": "intro h0", "indent": 1 },
+            { "id": "l2", "code": "intro hq", "indent": 1 },
+            { "id": "l3", "code": "exact hq rfl h0", "indent": 1 }
+          ],
+          "distractorLines": [
+            { "id": "d1", "code": "exact hq rfl rfl", "indent": 1 },
+            { "id": "d2", "code": "exact hq h0 rfl", "indent": 1 }
           ]
         }
       ]

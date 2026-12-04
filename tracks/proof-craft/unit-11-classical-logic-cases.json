@@ -1,0 +1,3626 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-11",
+  "number": 7,
+  "title": "Classical Logic & Case Analysis",
+  "description": "Harness the Law of Excluded Middle with by_cases, master proof by contradiction via Classical.byContradiction, and prove contrapositives, De Morgan's laws, and classical paradoxes.",
+  "accentColor": "#ec4899",
+  "intro": {
+    "overview": "Up to now, every proof you built was constructive: to prove `P ∨ Q`, you had to exhibit a proof of `P` or a proof of `Q`. In classical mathematics, however, we routinely split on whether an arbitrary statement `P` is true or false (`P ∨ ¬P`) and prove `P` by assuming `¬P` leads to a contradiction. Lean 4's core `Classical` namespace gives you full classical reasoning (`by_cases`, `Classical.em`, `Classical.byContradiction`, and `Classical.not_not`) right out of the box—no Mathlib required.",
+    "mathToLean": [
+      {
+        "math": "Either P holds or ¬P holds",
+        "lean": "Classical.em P",
+        "note": "Has type `P ∨ ¬P` for any proposition `P`"
+      },
+      {
+        "math": "Case split on whether P is true or false",
+        "lean": "by_cases h : P",
+        "note": "Creates `case pos` (`h : P`) and `case neg` (`h : ¬P`)"
+      },
+      {
+        "math": "Suppose for contradiction that ¬P",
+        "lean": "apply Classical.byContradiction; intro hnp",
+        "note": "Replaces goal `⊢ P` with `hnp : ¬P ⊢ False`"
+      },
+      {
+        "math": "Cancel double negation (¬¬P ⇔ P)",
+        "lean": "rw [Classical.not_not]",
+        "note": "Works in the goal or inside a hypothesis with `at h`"
+      },
+      {
+        "math": "Contrapositive (P ⇒ Q ⇔ ¬Q ⇒ ¬P)",
+        "lean": "(P → Q) ↔ (¬Q → ¬P)",
+        "note": "Forward direction is constructive; reverse requires classical logic"
+      },
+      {
+        "math": "De Morgan for conjunction",
+        "lean": "¬(P ∧ Q) ↔ ¬P ∨ ¬Q",
+        "note": "Forward direction needs `by_cases` or `Classical.byContradiction`"
+      }
+    ],
+    "watchOut": [
+      "In pure Lean 4 (without Mathlib), use `Classical.byContradiction` and `by_cases`—tactics like `by_contra` and `push_neg` come from Mathlib and are not part of core Lean 4.",
+      "`by_cases h : P` gives the new hypothesis the same name `h` in both branches: `h : P` in `case pos` and `h : ¬P` in `case neg`.",
+      "Know what is constructive vs classical: `P → ¬¬P`, `(P → Q) → (¬Q → ¬P)`, and `¬(P ∨ Q) ↔ ¬P ∧ ¬Q` need no classical axioms, while `¬¬P → P`, `(¬Q → ¬P) → (P → Q)`, and `¬(P ∧ Q) → ¬P ∨ ¬Q` genuinely rely on `Classical`."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "by_cases h : P",
+      "mathMeaning": "Either P is true or P is false; check both cases.",
+      "summary": "Splits the current proof into two subgoals: `case pos` with hypothesis `h : P`, and `case neg` with hypothesis `h : ¬P`. Under the hood it splits `Classical.em P`.",
+      "whenToUse": "Whenever your proof branches naturally depending on whether some proposition `P` holds or fails.",
+      "example": "theorem em_flip (P : Prop) : ¬P ∨ P := by\n  by_cases h : P\n  · exact Or.inr h\n  · exact Or.inl h"
+    },
+    {
+      "tactic": "Classical.em P",
+      "mathMeaning": "Law of Excluded Middle: P ∨ ¬P.",
+      "summary": "Directly produces a proof term of type `P ∨ ¬P` for any proposition `P`. Pair with `cases Classical.em P with` or use `Classical.byCases` for concise case analysis.",
+      "whenToUse": "When you need `P ∨ ¬P` as a term directly, or want to feed excluded middle into `cases`.",
+      "example": "theorem by_em (P Q : Prop) (h1 : P → Q) (h2 : ¬P → Q) : Q := by\n  cases Classical.em P with\n  | inl hp => exact h1 hp\n  | inr hnp => exact h2 hnp"
+    },
+    {
+      "tactic": "Classical.byContradiction",
+      "mathMeaning": "Proof by contradiction: (¬P → False) → P.",
+      "summary": "Applying `Classical.byContradiction` transforms a goal `⊢ P` into `⊢ ¬P → False`. Follow with `intro hnp` to assume `¬P` and deduce `False`.",
+      "whenToUse": "When assuming `¬P` makes it easy to clash with an existing hypothesis (such as `h : ¬¬P`, `h : ¬(P → Q)`, or `h : ¬∀ x, P x`).",
+      "example": "theorem dne (P : Prop) (h : ¬¬P) : P := by\n  apply Classical.byContradiction\n  intro hnp\n  exact h hnp"
+    },
+    {
+      "tactic": "Classical.not_not",
+      "mathMeaning": "Double negation law: ¬¬P ↔ P.",
+      "summary": "A core equivalence lemma letting you simplify `¬¬P` to `P` (or introduce `¬¬`) using `rw [Classical.not_not]` in the goal or `rw [Classical.not_not] at h` in a hypothesis.",
+      "whenToUse": "When a double negation `¬¬P` appears directly in the goal or inside a hypothesis.",
+      "example": "theorem not_not_cancel (P : Prop) (h : ¬¬P) : P := by\n  rw [Classical.not_not] at h\n  exact h"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u11-l1",
+      "unitId": "unit-11",
+      "order": 1,
+      "title": "by_cases & Excluded Middle",
+      "subtitle": "Splitting on P ∨ ¬P with by_cases & Classical.em",
+      "icon": "git-branch-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "by_cases",
+        "Classical.em",
+        "Or.inl",
+        "Or.inr"
+      ],
+      "exercises": [
+        {
+          "id": "u11-l1-e1",
+          "kind": "predict_goal",
+          "prompt": "What does `by_cases h : P` create as the first subgoal?",
+          "hint": "`by_cases h : P` keeps the same goal `⊢ P ∨ ¬P` and adds `h : P` in the positive branch (and `h : ¬P` in the negative branch).",
+          "explanation": "`by_cases h : P` splits on `Classical.em P`, producing `case pos` with `h : P` and `case neg` with `h : ¬P`, both proving the original goal.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P",
+                "type": "Prop"
+              }
+            ],
+            "goal": "P ∨ ¬P"
+          },
+          "appliedTactic": "by_cases h : P",
+          "options": [
+            {
+              "caseLabel": "case pos (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "P ∨ ¬P   -- then case neg with h : ¬P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "P ∨ ¬P",
+                  "highlight": true
+                }
+              ],
+              "goal": "False"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l1-e2",
+          "kind": "assemble",
+          "prompt": "Prove the Law of Excluded Middle directly using `Classical.em`",
+          "prefix": "theorem lem (P : Prop) : P ∨ ¬P := by",
+          "hint": "`Classical.em P` already has the exact type `P ∨ ¬P`.",
+          "explanation": "`Classical.em : ∀ (p : Prop), p ∨ ¬p` is Lean 4's built-in Law of Excluded Middle.",
+          "answerTokens": [
+            "exact",
+            "Classical.em",
+            "P"
+          ],
+          "distractors": [
+            "rfl",
+            "by_cases",
+            "Or.inl"
+          ]
+        },
+        {
+          "id": "u11-l1-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove `¬P ∨ P` by splitting with `by_cases h : P`",
+          "theoremSignature": "theorem em_comm (P : Prop) : ¬P ∨ P := by",
+          "hint": "Split on `P` with `by_cases h : P`; when `h : P`, pick the right side (`Or.inr h`), and when `h : ¬P`, pick the left side (`Or.inl h`).",
+          "explanation": "`by_cases h : P` hands you `h : P` in the first branch and `h : ¬P` in the second, letting `Or.inr` and `Or.inl` close both immediately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "¬P ∨ P"
+              },
+              "prompt": "Split into the cases `P` and `¬P`:",
+              "options": [
+                {
+                  "code": "by_cases h : P"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P ∨ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P"
+                  }
+                ],
+                "goal": "¬P ∨ P"
+              },
+              "prompt": "Close the positive branch using `h : P`:",
+              "options": [
+                {
+                  "code": "· exact Or.inr h"
+                },
+                {
+                  "code": "· exact Or.inl h"
+                },
+                {
+                  "code": "· contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P ∨ P"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "¬P ∨ P"
+              },
+              "prompt": "Close the negative branch using `h : ¬P`:",
+              "options": [
+                {
+                  "code": "· exact Or.inr h"
+                },
+                {
+                  "code": "· exact Or.inl h"
+                },
+                {
+                  "code": "· exact h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove `Q` when both `P → Q` and `¬P → Q` hold",
+          "hint": "Use `by_cases h : P`, then apply `h1` to `h` in the first branch and `h2` to `h` in the second.",
+          "explanation": "If a conclusion follows both when `P` is true and when `P` is false, `by_cases` finishes the proof in two short branches.",
+          "codeTemplate": "theorem cases_elim (P Q : Prop) (h1 : P → Q) (h2 : ¬P → Q) : Q := by\n  ___0___ h : P\n  · exact ___1___ h\n  · exact ___2___ h",
+          "answers": [
+            "by_cases",
+            "h1",
+            "h2"
+          ],
+          "choices": [
+            "by_cases",
+            "cases",
+            "h1",
+            "h2",
+            "Or.inl"
+          ]
+        },
+        {
+          "id": "u11-l1-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each excluded-middle tool with what it does",
+          "hint": "`Classical.em P` is a term of type `P ∨ ¬P`, while `by_cases h : P` is a tactic that splits the goal into two branches.",
+          "explanation": "Knowing both the tactic (`by_cases`) and the underlying constructors (`Classical.em`, `Or.inl`, `Or.inr`) lets you write concise classical case splits.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Classical.em P",
+              "right": "Proof term of type P ∨ ¬P"
+            },
+            {
+              "id": "p2",
+              "left": "by_cases h : P",
+              "right": "Split goal into h : P and h : ¬P branches"
+            },
+            {
+              "id": "p3",
+              "left": "Or.inl hp",
+              "right": "Prove P ∨ Q from hp : P"
+            },
+            {
+              "id": "p4",
+              "left": "Or.inr hq",
+              "right": "Prove P ∨ Q from hq : Q"
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e6",
+          "kind": "order_lines",
+          "prompt": "Prove classical material implication: `(P → Q) → ¬P ∨ Q`",
+          "theoremSignature": "theorem imp_to_not_or (P Q : Prop) : (P → Q) → ¬P ∨ Q := by",
+          "hint": "Introduce `hpq : P → Q`, split on `P` with `by_cases hp : P`, then use `Or.inr (hpq hp)` when `P` holds and `Or.inl hp` when `¬P` holds.",
+          "explanation": "Classically, every implication `P → Q` yields `¬P ∨ Q`: if `P` is true we get `Q`, and otherwise we already have `¬P`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hpq",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "by_cases hp : P",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact Or.inr (hpq hp)",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact Or.inl hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact Or.inl (hpq hp)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e7",
+          "kind": "predict_goal",
+          "prompt": "What does `by_cases h : n = 0` add in the first subgoal?",
+          "hint": "`by_cases` works on ANY proposition, including equalities like `n = 0`!",
+          "explanation": "You can split on any proposition—not just abstract variables `P`. Here `case pos` adds `h : n = 0`, and `case neg` adds `h : ¬n = 0` (which is definitionally `n ≠ 0`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "n = 0 ∨ n ≠ 0"
+          },
+          "appliedTactic": "by_cases h : n = 0",
+          "options": [
+            {
+              "caseLabel": "case pos (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n = 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "n = 0 ∨ n ≠ 0   -- then case neg with h : ¬n = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "0 = 0 ∨ 0 ≠ 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l1-e8",
+          "kind": "fill_sorry",
+          "prompt": "Prove `P ∨ (P → Q)` for arbitrary propositions `P` and `Q`",
+          "hint": "Split on `P`: if `hp : P`, take `Or.inl hp`; if `hp : ¬P`, prove `P → Q` using `False.elim (hp h)`.",
+          "explanation": "From `hp : ¬P`, an extra assumption `h : P` produces `hp h : False`, from which `False.elim` proves any `Q`.",
+          "codeTemplate": "theorem p_or_imp (P Q : Prop) : P ∨ (P → Q) := by\n  by_cases hp : P\n  · exact ___0___ hp\n  · exact ___1___ (fun h => False.elim (___2___ h))",
+          "answers": [
+            "Or.inl",
+            "Or.inr",
+            "hp"
+          ],
+          "choices": [
+            "Or.inl",
+            "Or.inr",
+            "hp",
+            "h",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u11-l1-e9",
+          "kind": "tactic_step",
+          "prompt": "Prove `Q ∨ R` from `hpq : P → Q` and `hnpr : ¬P → R`",
+          "theoremSignature": "theorem split_to_or (P Q R : Prop) (hpq : P → Q) (hnpr : ¬P → R) : Q ∨ R := by",
+          "hint": "Split on `P` with `by_cases hp : P`: the positive branch feeds `hp` to `hpq` for `Q`, and the negative branch feeds `hp` to `hnpr` for `R`.",
+          "explanation": "Excluded middle turns two implications with complementary hypotheses (`P` and `¬P`) into a disjunction of their conclusions.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  }
+                ],
+                "goal": "Q ∨ R"
+              },
+              "prompt": "Split the proof on whether `P` holds:",
+              "options": [
+                {
+                  "code": "by_cases hp : P"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q ∨ R"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q ∨ R"
+              },
+              "prompt": "Close `case pos` by proving `Q`:",
+              "options": [
+                {
+                  "code": "· exact Or.inl (hpq hp)"
+                },
+                {
+                  "code": "· exact Or.inr (hpq hp)"
+                },
+                {
+                  "code": "· exact hpq hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Q ∨ R"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "Q ∨ R"
+              },
+              "prompt": "Close `case neg` by proving `R`:",
+              "options": [
+                {
+                  "code": "· exact Or.inl (hnpr hp)"
+                },
+                {
+                  "code": "· exact Or.inr (hnpr hp)"
+                },
+                {
+                  "code": "· exact hnpr hp"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnpr",
+                    "type": "¬P → R"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e10",
+          "kind": "assemble",
+          "prompt": "Prove `Q` in one line from `h1 : P → Q` and `h2 : ¬P → Q` using `Classical.byCases`",
+          "prefix": "theorem by_cases_term (P Q : Prop) (h1 : P → Q) (h2 : ¬P → Q) : Q := by",
+          "hint": "`Classical.byCases` has type `(P → Q) → (¬P → Q) → Q`.",
+          "explanation": "`Classical.byCases h1 h2` is the term-level counterpart of the `by_cases` tactic.",
+          "answerTokens": [
+            "exact",
+            "Classical.byCases",
+            "h1",
+            "h2"
+          ],
+          "distractors": [
+            "Classical.em",
+            "by_cases",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u11-l1-e11",
+          "kind": "order_lines",
+          "prompt": "Prove classical linearity of implication: `(P → Q) ∨ (Q → P)`",
+          "theoremSignature": "theorem imp_linearity (P Q : Prop) : (P → Q) ∨ (Q → P) := by",
+          "hint": "Split on `Q`: if `hq : Q`, then `P → Q` holds trivially (ignoring `P`); if `hq : ¬Q`, then `Q → P` holds vacuously via `False.elim`.",
+          "explanation": "Remarkably, for ANY two propositions `P` and `Q`, either `P → Q` or `Q → P` holds classically—and splitting on `Q` alone settles both sides!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "by_cases hq : Q",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· exact Or.inl (fun _ => hq)",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact Or.inr (fun hq' => False.elim (hq hq'))",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact Or.inr (fun _ => hq)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e12",
+          "kind": "fill_sorry",
+          "prompt": "Distribute implication over disjunction: `(P → Q ∨ R) → (P → Q) ∨ (P → R)`",
+          "hint": "Split on `P`: if `hp : P`, unpack `h hp : Q ∨ R`; if `hp : ¬P`, `P → Q` holds vacuously!",
+          "explanation": "In constructive logic you cannot pull `∨` out of `P → Q ∨ R`, because you don't know whether `P` holds. `by_cases hp : P` resolves that immediately.",
+          "codeTemplate": "theorem imp_or_distrib (P Q R : Prop) (h : P → Q ∨ R) : (P → Q) ∨ (P → R) := by\n  by_cases hp : P\n  · cases h hp with\n    | inl hq => exact ___0___ (fun _ => hq)\n    | inr hr => exact ___1___ (fun _ => hr)\n  · exact Or.inl (fun hp' => False.elim (___2___ hp'))",
+          "answers": [
+            "Or.inl",
+            "Or.inr",
+            "hp"
+          ],
+          "choices": [
+            "Or.inl",
+            "Or.inr",
+            "hp",
+            "hp'",
+            "h"
+          ]
+        },
+        {
+          "id": "u11-l1-e13",
+          "kind": "match_pairs",
+          "prompt": "Match each classical goal with the cleanest `by_cases` strategy",
+          "hint": "Look at which proposition lets one branch produce a constant function `fun _ => ...` and the other branch derive `False.elim`.",
+          "explanation": "Choosing the right pivot proposition in `by_cases` turns seemingly tricky tautologies into two-line proofs.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "⊢ (P → Q) ∨ (Q → P)",
+              "right": "Split on Q: pos gives P → Q, neg gives vacuous Q → P"
+            },
+            {
+              "id": "p2",
+              "left": "⊢ P ∨ (P → Q)",
+              "right": "Split on P: pos picks left, neg gives vacuous P → Q"
+            },
+            {
+              "id": "p3",
+              "left": "h : ¬(P → Q) ⊢ P",
+              "right": "Split on P: pos closes, neg builds vacuous P → Q to clash with h"
+            },
+            {
+              "id": "p4",
+              "left": "h : P → Q ∨ R ⊢ (P → Q) ∨ (P → R)",
+              "right": "Split on P: pos inspects h hp, neg gives vacuous P → Q"
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e14",
+          "kind": "tactic_step",
+          "prompt": "From `h : ¬(P → Q)`, deduce `P ∧ ¬Q` using `by_cases`",
+          "theoremSignature": "theorem not_imp_to_and (P Q : Prop) (h : ¬(P → Q)) : P ∧ ¬Q := by",
+          "hint": "Split on `P`: if `hp : P`, you only need `¬Q` (since `hq : Q` gives `fun _ => hq : P → Q`, contradicting `h`); if `hp : ¬P`, build a vacuous `P → Q` to contradict `h`.",
+          "explanation": "The only way an implication `P → Q` can be false is if its premise `P` is true and its conclusion `Q` is false.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  }
+                ],
+                "goal": "P ∧ ¬Q"
+              },
+              "prompt": "Split on whether `P` holds:",
+              "options": [
+                {
+                  "code": "by_cases hp : P"
+                },
+                {
+                  "code": "exact ⟨h, h⟩"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P ∧ ¬Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "P ∧ ¬Q"
+              },
+              "prompt": "Close `case pos` by pairing `hp` with a proof of `¬Q`:",
+              "options": [
+                {
+                  "code": "· exact ⟨hp, fun hq => h (fun _ => hq)⟩"
+                },
+                {
+                  "code": "· exact ⟨hp, fun _ => h⟩"
+                },
+                {
+                  "code": "· exact hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "P ∧ ¬Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "P ∧ ¬Q"
+              },
+              "prompt": "Close `case neg` by feeding a vacuous `P → Q` into `h`:",
+              "options": [
+                {
+                  "code": "· exact False.elim (h (fun hp' => False.elim (hp hp')))"
+                },
+                {
+                  "code": "· exact ⟨hp, hp⟩"
+                },
+                {
+                  "code": "· exact h hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P → Q)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e15",
+          "kind": "assemble",
+          "prompt": "Complete the `case neg` branch proving `P` from `h : ¬(P → Q)`",
+          "editorTemplate": "theorem not_imp_left (P Q : Prop) (h : ¬(P → Q)) : P := by\n  by_cases hp : P\n  · exact hp\n  · {{answer}}",
+          "hint": "With `hp : ¬P`, construct `fun hp' => False.elim (hp hp') : P → Q`, apply `h` to get `False`, and eliminate with `False.elim`.",
+          "explanation": "Any vacuous implication `fun hp' => False.elim (hp hp')` has type `P → Q`, clashing with `h : ¬(P → Q)`.",
+          "answerTokens": [
+            "exact",
+            "False.elim",
+            "(h",
+            "(fun",
+            "hp'",
+            "=>",
+            "False.elim",
+            "(hp",
+            "hp')))"
+          ],
+          "distractors": [
+            "Or.inl",
+            "rfl",
+            "by_cases"
+          ]
+        },
+        {
+          "id": "u11-l1-e16",
+          "kind": "order_lines",
+          "prompt": "Boss 1: Prove Peirce's Law `((P → Q) → P) → P` with `by_cases`",
+          "theoremSignature": "theorem peirce_law (P Q : Prop) : ((P → Q) → P) → P := by",
+          "hint": "Introduce `h : (P → Q) → P`, then split on `P`: if `hp : P`, you are done; if `hp : ¬P`, supply a vacuous `P → Q` to `h` to obtain `P`!",
+          "explanation": "Peirce's Law is one of the most famous classical tautologies—it is actually logically equivalent to the Law of Excluded Middle!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "by_cases hp : P",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact hp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact h (fun hp' => False.elim (hp hp'))",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact False.elim (h hp)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e17",
+          "kind": "fill_sorry",
+          "prompt": "Boss 2: Prove the full classical equivalence `(P → Q) ↔ ¬P ∨ Q`",
+          "hint": "In the forward direction split with `by_cases hp : P`; in the backward direction `cases h` on `¬P ∨ Q` and use `False.elim (hnp hp)` in the `inl` branch.",
+          "explanation": "In classical logic, implication `P → Q` is completely interchangeable with `¬P ∨ Q`—the foundation of truth-table simplification.",
+          "codeTemplate": "theorem imp_iff_not_or (P Q : Prop) : (P → Q) ↔ ¬P ∨ Q := by\n  constructor\n  · intro hpq\n    ___0___ hp : P\n    · exact Or.inr (___1___ hp)\n    · exact Or.inl hp\n  · intro h hp\n    cases h with\n    | inl hnp => exact False.elim (___2___ hp)\n    | inr hq => exact hq",
+          "answers": [
+            "by_cases",
+            "hpq",
+            "hnp"
+          ],
+          "choices": [
+            "by_cases",
+            "cases",
+            "hpq",
+            "hnp",
+            "hq"
+          ]
+        },
+        {
+          "id": "u11-l1-e18",
+          "kind": "tactic_step",
+          "prompt": "Boss 3: Prove `(P ∧ Q → R) → (P → R) ∨ (Q → R)` in a single `by_cases` split",
+          "theoremSignature": "theorem and_imp_to_or_imp (P Q R : Prop) (h : P ∧ Q → R) : (P → R) ∨ (Q → R) := by",
+          "hint": "Split on `P`: when `hp : P` holds, `Q → R` follows via `h ⟨hp, hq⟩`; when `hp : ¬P` holds, `P → R` holds vacuously!",
+          "explanation": "If `P` and `Q` together force `R`, then classically either `P` alone forces `R` (when `P` is false) or `Q` alone forces `R` (when `P` is true).",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  }
+                ],
+                "goal": "(P → R) ∨ (Q → R)"
+              },
+              "prompt": "Split on `P`:",
+              "options": [
+                {
+                  "code": "by_cases hp : P"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "right"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(P → R) ∨ (Q → R)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "(P → R) ∨ (Q → R)"
+              },
+              "prompt": "With `hp : P`, prove the right disjunct `Q → R`:",
+              "options": [
+                {
+                  "code": "· exact Or.inr (fun hq => h ⟨hp, hq⟩)"
+                },
+                {
+                  "code": "· exact Or.inl (fun hq => h ⟨hp, hq⟩)"
+                },
+                {
+                  "code": "· exact Or.inr h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(P → R) ∨ (Q → R)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "(P → R) ∨ (Q → R)"
+              },
+              "prompt": "With `hp : ¬P`, prove the left disjunct `P → R` vacuously:",
+              "options": [
+                {
+                  "code": "· exact Or.inl (fun hp' => False.elim (hp hp'))"
+                },
+                {
+                  "code": "· exact Or.inr (fun hp' => False.elim (hp hp'))"
+                },
+                {
+                  "code": "· contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P ∧ Q → R"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss 4: Prove `¬(∀ x, P x) → ∃ x, ¬P x` using nested `by_cases`",
+          "hint": "First split on `he : ∃ x, ¬P x`. In the `neg` branch, contradict `h` by proving `∀ x, P x`, splitting on `P x` inside.",
+          "explanation": "If not everyone satisfies `P`, classical logic guarantees a counterexample witness `x` with `¬P x`—even without a constructive algorithm to find `x`.",
+          "codeTemplate": "theorem not_forall_exists_not (α : Type) (P : α → Prop) (h : ¬∀ x, P x) : ∃ x, ¬P x := by\n  by_cases he : ∃ x, ¬P x\n  · exact ___0___\n  · exfalso\n    apply ___1___\n    intro x\n    by_cases hx : P x\n    · exact hx\n    · exact False.elim (he ___2___)",
+          "answers": [
+            "he",
+            "h",
+            "⟨x, hx⟩"
+          ],
+          "choices": [
+            "he",
+            "h",
+            "⟨x, hx⟩",
+            "hx",
+            "Or.inl hx"
+          ]
+        },
+        {
+          "id": "u11-l1-e20",
+          "kind": "order_lines",
+          "prompt": "Boss 5: Prove the Drinker's Paradox — in any nonempty pub (`a : α`), there is someone `x` such that if `x` drinks (`P x`), everyone drinks!",
+          "theoremSignature": "theorem drinkers_paradox (α : Type) (P : α → Prop) (a : α) : ∃ x : α, P x → ∀ y : α, P y := by",
+          "hint": "Split on whether a non-drinker exists (`h : ∃ x, ¬P x`): if yes, pick that non-drinker `x` (the implication holds vacuously!); if no, pick `a` and prove everyone drinks using `by_cases hy : P y`.",
+          "explanation": "Smullyan's Drinker's Paradox is a crowning showcase of `by_cases`: either someone doesn't drink (making `P x → ∀ y, P y` vacuously true for them) or everyone drinks (making it true for any person `a`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "by_cases h : ∃ x, ¬P x",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· cases h with | intro x hnx => exact ⟨x, fun hx => False.elim (hnx hx)⟩",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· apply Exists.intro a",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "intro _ y",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "by_cases hy : P y",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "· exact hy",
+              "indent": 2
+            },
+            {
+              "id": "l7",
+              "code": "· exact False.elim (h ⟨y, hy⟩)",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact ⟨a, fun ha => ha⟩",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u11-l2",
+      "unitId": "unit-11",
+      "order": 2,
+      "title": "Proof by Contradiction",
+      "subtitle": "Classical.byContradiction & double negation ¬¬P → P",
+      "icon": "contrast-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "Classical.byContradiction",
+        "Classical.not_not",
+        "¬¬P → P"
+      ],
+      "exercises": [
+        {
+          "id": "u11-l2-e1",
+          "kind": "predict_goal",
+          "prompt": "What goal does `apply Classical.byContradiction` leave when proving `⊢ P`?",
+          "hint": "`Classical.byContradiction` has type `(¬P → False) → P`.",
+          "explanation": "Applying `Classical.byContradiction` replaces `⊢ P` with `⊢ ¬P → False`, ready for `intro hnp` to assume `¬P` and prove `False`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P",
+                "type": "Prop"
+              },
+              {
+                "name": "h",
+                "type": "¬¬P"
+              }
+            ],
+            "goal": "P"
+          },
+          "appliedTactic": "apply Classical.byContradiction",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "¬¬P"
+                }
+              ],
+              "goal": "¬P → False"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "¬¬P"
+                }
+              ],
+              "goal": "P → False"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h",
+                  "type": "¬¬P"
+                }
+              ],
+              "goal": "¬¬P"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l2-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove Double Negation Elimination (`¬¬P → P`) using `Classical.byContradiction`",
+          "theoremSignature": "theorem dne_step (P : Prop) (h : ¬¬P) : P := by",
+          "hint": "Apply `Classical.byContradiction`, introduce `hnp : ¬P`, and feed `hnp` to `h : ¬¬P` (which means `¬P → False`).",
+          "explanation": "`¬¬P` is definitionally `(¬P) → False`, so once `Classical.byContradiction` gives `hnp : ¬P`, `h hnp` immediately derives `False`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Switch to proof by contradiction:",
+              "options": [
+                {
+                  "code": "apply Classical.byContradiction"
+                },
+                {
+                  "code": "intro hnp"
+                },
+                {
+                  "code": "exfalso"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  }
+                ],
+                "goal": "¬P → False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  }
+                ],
+                "goal": "¬P → False"
+              },
+              "prompt": "Assume `¬P`:",
+              "options": [
+                {
+                  "code": "intro hnp"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Derive `False` from `h : ¬¬P` and `hnp : ¬P`:",
+              "options": [
+                {
+                  "code": "exact h hnp"
+                },
+                {
+                  "code": "exact hnp h"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬¬P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e3",
+          "kind": "assemble",
+          "prompt": "Close `¬¬P → P` in one line using `Classical.not_not.mp`",
+          "prefix": "theorem dne_mp (P : Prop) (h : ¬¬P) : P := by",
+          "hint": "`Classical.not_not` has type `¬¬P ↔ P`, so `.mp` gives `¬¬P → P`.",
+          "explanation": "`Classical.not_not.mp h` directly strips the double negation off `h : ¬¬P`.",
+          "answerTokens": [
+            "exact",
+            "Classical.not_not.mp",
+            "h"
+          ],
+          "distractors": [
+            "Classical.not_not.mpr",
+            "Classical.em",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u11-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Cancel `¬¬` inside hypothesis `h` with `rw`",
+          "hint": "Use `rw [Classical.not_not] at h` to rewrite `h : ¬¬P` into `h : P`.",
+          "explanation": "Because `Classical.not_not` is an `↔` equivalence (`¬¬a ↔ a`), `rw` can rewrite with it in goals or hypotheses.",
+          "codeTemplate": "theorem dne_rw_hyp (P : Prop) (h : ¬¬P) : P := by\n  rw [___0___] ___1___ h\n  exact h",
+          "answers": [
+            "Classical.not_not",
+            "at"
+          ],
+          "choices": [
+            "Classical.not_not",
+            "Classical.em",
+            "at",
+            "by",
+            "←"
+          ]
+        },
+        {
+          "id": "u11-l2-e5",
+          "kind": "match_pairs",
+          "prompt": "Match each negation & contradiction concept with its meaning in Lean 4",
+          "hint": "Remember that `¬P` is defined as `P → False`, so `¬¬P` means `(P → False) → False`.",
+          "explanation": "Understanding how Lean represents `¬P` makes `Classical.byContradiction` and `Classical.not_not` completely transparent.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "¬P",
+              "right": "Definitionally P → False"
+            },
+            {
+              "id": "p2",
+              "left": "Classical.byContradiction",
+              "right": "Proves P from (¬P → False)"
+            },
+            {
+              "id": "p3",
+              "left": "Classical.not_not",
+              "right": "Equivalence ¬¬P ↔ P"
+            },
+            {
+              "id": "p4",
+              "left": "P → ¬¬P",
+              "right": "Constructive double negation introduction (no Classical needed)"
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e6",
+          "kind": "order_lines",
+          "prompt": "Prove Clavius's Law: if assuming `¬P` yields `P`, then `P` must be true!",
+          "theoremSignature": "theorem clavius_law (P : Prop) (h : ¬P → P) : P := by",
+          "hint": "Apply `Classical.byContradiction`, assume `hnp : ¬P`, then apply `hnp` to `h hnp : P`.",
+          "explanation": "Clavius's Law (`(¬P → P) → P`) is a classic form of proof by contradiction: assuming `¬P` produces `P`, immediately clashing with `¬P`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply Classical.byContradiction",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hnp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact hnp (h hnp)",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact h (hnp h)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e7",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [Classical.not_not]` leave on `⊢ ¬¬(P ∧ Q)`?",
+          "hint": "`Classical.not_not` matches `¬¬a` with `a := P ∧ Q` and rewrites it to `a`.",
+          "explanation": "`rw [Classical.not_not]` peels off the double negation in the goal, simplifying `⊢ ¬¬(P ∧ Q)` directly to `⊢ P ∧ Q`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hq",
+                "type": "Q"
+              }
+            ],
+            "goal": "¬¬(P ∧ Q)"
+          },
+          "appliedTactic": "rw [Classical.not_not]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "P ∧ Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "¬P ∧ ¬Q"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l2-e8",
+          "kind": "tactic_step",
+          "prompt": "Prove `P ∨ Q` from `h : ¬(¬P ∧ ¬Q)` by contradiction",
+          "theoremSignature": "theorem not_and_not_to_or (P Q : Prop) (h : ¬(¬P ∧ ¬Q)) : P ∨ Q := by",
+          "hint": "Assume `hnor : ¬(P ∨ Q)` via `Classical.byContradiction`, then build `¬P ∧ ¬Q` by feeding `Or.inl` and `Or.inr` into `hnor`.",
+          "explanation": "Assuming `¬(P ∨ Q)` immediately forces both `¬P` and `¬Q`, contradicting `h : ¬(¬P ∧ ¬Q)`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  }
+                ],
+                "goal": "P ∨ Q"
+              },
+              "prompt": "Start a proof by contradiction:",
+              "options": [
+                {
+                  "code": "apply Classical.byContradiction"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "right"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  }
+                ],
+                "goal": "¬(P ∨ Q) → False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  }
+                ],
+                "goal": "¬(P ∨ Q) → False"
+              },
+              "prompt": "Introduce the negated goal `hnor`:",
+              "options": [
+                {
+                  "code": "intro hnor"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(P ∨ Q)",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(P ∨ Q)"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Feed a proof of `¬P ∧ ¬Q` into `h`:",
+              "options": [
+                {
+                  "code": "exact h ⟨fun hp => hnor (Or.inl hp), fun hq => hnor (Or.inr hq)⟩"
+                },
+                {
+                  "code": "exact hnor ⟨fun hp => h hp, fun hq => h hq⟩"
+                },
+                {
+                  "code": "exact h hnor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(¬P ∧ ¬Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(P ∨ Q)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove `P` from `h : ¬P → ¬Q` and `hq : Q` via contradiction",
+          "hint": "Assume `hnp : ¬P`, apply `h hnp` to obtain `¬Q`, and feed it `hq`.",
+          "explanation": "Reversing `¬P → ¬Q` into `Q → P` is the textbook classical contrapositive step using `Classical.byContradiction`.",
+          "codeTemplate": "theorem contra_back (P Q : Prop) (h : ¬P → ¬Q) (hq : Q) : P := by\n  apply ___0___\n  intro hnp\n  exact h ___1___ ___2___",
+          "answers": [
+            "Classical.byContradiction",
+            "hnp",
+            "hq"
+          ],
+          "choices": [
+            "Classical.byContradiction",
+            "Classical.em",
+            "hnp",
+            "hq",
+            "h"
+          ]
+        },
+        {
+          "id": "u11-l2-e10",
+          "kind": "assemble",
+          "prompt": "Simplify triple negation `h : ¬¬¬P` to prove `¬P` using `Classical.not_not`",
+          "editorTemplate": "theorem triple_neg_rw (P : Prop) (h : ¬¬¬P) : ¬P := by\n  {{answer}}\n  exact h",
+          "hint": "Rewrite `Classical.not_not` inside hypothesis `h` to peel two negations off `¬¬(¬P)`.",
+          "explanation": "`¬¬¬P` parses as `¬¬(¬P)`, so `rw [Classical.not_not] at h` turns `h` straight into `¬P` (though `¬¬¬P → ¬P` is also provable constructively!).",
+          "answerTokens": [
+            "rw",
+            "[",
+            "Classical.not_not",
+            "]",
+            "at",
+            "h"
+          ],
+          "distractors": [
+            "←",
+            "exact",
+            "Classical.em"
+          ]
+        },
+        {
+          "id": "u11-l2-e11",
+          "kind": "order_lines",
+          "prompt": "Prove `P` from `h : ¬(P → Q)` using `Classical.byContradiction`",
+          "theoremSignature": "theorem not_imp_fst (P Q : Prop) (h : ¬(P → Q)) : P := by",
+          "hint": "Apply `Classical.byContradiction`, introduce `hnp : ¬P`, and feed the vacuous implication `fun hp => False.elim (hnp hp)` into `h`.",
+          "explanation": "Compare this proof with `by_cases`: `Classical.byContradiction` skips the trivial positive branch because you only need to rule out `¬P`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply Classical.byContradiction",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hnp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "exact h (fun hp => False.elim (hnp hp))",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hnp (fun hp => h hp)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e12",
+          "kind": "fill_sorry",
+          "prompt": "Prove `(¬Q → P) → (¬P → Q)` using `Classical.byContradiction`",
+          "hint": "After `intro hnp`, apply `Classical.byContradiction` to get `hnq : ¬Q`, then clash `hnp` with `h hnq`.",
+          "explanation": "Assuming `¬P` and `¬Q` simultaneously lets `h : ¬Q → P` derive `P`, contradicting `hnp : ¬P`.",
+          "codeTemplate": "theorem not_imp_swap (P Q : Prop) (h : ¬Q → P) (hnp : ¬P) : Q := by\n  apply ___0___\n  intro hnq\n  exact ___1___ (h ___2___)",
+          "answers": [
+            "Classical.byContradiction",
+            "hnp",
+            "hnq"
+          ],
+          "choices": [
+            "Classical.byContradiction",
+            "Classical.not_not",
+            "hnp",
+            "hnq",
+            "h"
+          ]
+        },
+        {
+          "id": "u11-l2-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove `¬(P ∧ Q) → ¬P ∨ ¬Q` using `Classical.byContradiction` and intermediate `have` steps",
+          "theoremSignature": "theorem de_morgan_contra (P Q : Prop) (h : ¬(P ∧ Q)) : ¬P ∨ ¬Q := by",
+          "hint": "Assume `hnor : ¬(¬P ∨ ¬Q)`. Then `¬P` and `¬Q` are both impossible, giving `hp : P` and `hq : Q` by `Classical.byContradiction`—which clash with `h`!",
+          "explanation": "Using `Classical.byContradiction` as a term inside `have` lets you extract `hp : P` and `hq : Q` cleanly without deep nesting.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              },
+              "prompt": "Assume the negation of the goal:",
+              "options": [
+                {
+                  "code": "apply Classical.byContradiction"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  }
+                ],
+                "goal": "¬(¬P ∨ ¬Q) → False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  }
+                ],
+                "goal": "¬(¬P ∨ ¬Q) → False"
+              },
+              "prompt": "Name the assumption `hnor`:",
+              "options": [
+                {
+                  "code": "intro hnor"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "exfalso"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(¬P ∨ ¬Q)",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(¬P ∨ ¬Q)"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Deduce `hp : P` from `hnor`:",
+              "options": [
+                {
+                  "code": "have hp : P := Classical.byContradiction (fun hnp => hnor (Or.inl hnp))"
+                },
+                {
+                  "code": "have hp : P := hnor (Or.inl h)"
+                },
+                {
+                  "code": "have hp : ¬P := hnor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(¬P ∨ ¬Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(¬P ∨ ¬Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Deduce `hq : Q` similarly and contradict `h : ¬(P ∧ Q)`:",
+              "options": [
+                {
+                  "code": "exact h ⟨hp, Classical.byContradiction (fun hnq => hnor (Or.inr hnq))⟩"
+                },
+                {
+                  "code": "exact hnor (Or.inl hp)"
+                },
+                {
+                  "code": "exact h hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hnor",
+                    "type": "¬(¬P ∨ ¬Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e14",
+          "kind": "predict_goal",
+          "prompt": "What happens to hypothesis `h : ¬¬(n = 0)` after `rw [Classical.not_not] at h`?",
+          "hint": "`Classical.not_not` replaces `¬¬(n = 0)` with `n = 0` inside `h`.",
+          "explanation": "Rewriting `Classical.not_not` at `h` turns `h : ¬¬(n = 0)` into `h : n = 0`, which now directly matches the goal!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "¬¬(n = 0)"
+              }
+            ],
+            "goal": "n = 0"
+          },
+          "appliedTactic": "rw [Classical.not_not] at h",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n = 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "n = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "n ≠ 0",
+                  "highlight": true
+                }
+              ],
+              "goal": "n = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l2-e15",
+          "kind": "match_pairs",
+          "prompt": "Classify each principle as constructive or classical",
+          "hint": "Adding double negations or collapsing triple negation is constructive; removing `¬¬` or assuming `¬P → P` is classical.",
+          "explanation": "Distinguishing constructive tautologies from genuinely classical principles helps you avoid unnecessary `Classical` calls when direct proofs are shorter.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "P → ¬¬P",
+              "right": "Constructive (fun hp hnp => hnp hp)"
+            },
+            {
+              "id": "p2",
+              "left": "¬¬P → P",
+              "right": "Classical (requires Classical.byContradiction)"
+            },
+            {
+              "id": "p3",
+              "left": "¬¬¬P → ¬P",
+              "right": "Constructive (triple negation collapses directly)"
+            },
+            {
+              "id": "p4",
+              "left": "(¬P → P) → P",
+              "right": "Classical (Clavius's Law)"
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e16",
+          "kind": "order_lines",
+          "prompt": "Boss 1: Prove Double Negation Shift across `∀`: `¬¬(∀ x, P x) → ∀ x, P x`",
+          "theoremSignature": "theorem not_not_forall (α : Type) (P : α → Prop) : ¬¬(∀ x, P x) → ∀ x, P x := by",
+          "hint": "Introduce `h` and `x`, apply `Classical.byContradiction`, assume `hnpx : ¬P x`, and feed `fun hall => hnpx (hall x)` into `h`.",
+          "explanation": "Notice how smoothly `intro h x` moves inside the universal quantifier before calling `Classical.byContradiction` on `P x`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h x",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "apply Classical.byContradiction",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "intro hnpx",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact h (fun hall => hnpx (hall x))",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hnpx (h x)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e17",
+          "kind": "fill_sorry",
+          "prompt": "Boss 2: Prove `(¬∀ x, ¬P x) ↔ ∃ x, P x`",
+          "hint": "In the forward direction, use `Classical.byContradiction` to assume `hne : ¬∃ x, P x`, then feed `fun x hx => hne ⟨x, hx⟩` into `h`. In the reverse direction, unpack `∃` with `cases`.",
+          "explanation": "Classically, saying \"not everything fails `P`\" is equivalent to \"something satisfies `P`\"—a fundamental existential existence principle.",
+          "codeTemplate": "theorem not_forall_not_iff (α : Type) (P : α → Prop) : (¬∀ x, ¬P x) ↔ ∃ x, P x := by\n  constructor\n  · intro h\n    apply ___0___\n    intro hne\n    exact h (fun x hx => hne ___1___)\n  · intro h hall\n    cases h with\n    | intro x hx => exact ___2___ x hx",
+          "answers": [
+            "Classical.byContradiction",
+            "⟨x, hx⟩",
+            "hall"
+          ],
+          "choices": [
+            "Classical.byContradiction",
+            "Classical.em",
+            "⟨x, hx⟩",
+            "hall",
+            "hne"
+          ]
+        },
+        {
+          "id": "u11-l2-e18",
+          "kind": "tactic_step",
+          "prompt": "Boss 3: Prove Peirce's Law `((P → Q) → P) → P` using `Classical.byContradiction`",
+          "theoremSignature": "theorem peirce_contra (P Q : Prop) (h : (P → Q) → P) : P := by",
+          "hint": "Assume `hnp : ¬P`, construct `hp : P` by feeding a vacuous `P → Q` to `h`, and contradict `hnp`!",
+          "explanation": "Proof by contradiction gives an ultra-direct 4-step proof of Peirce's Law without splitting into two branches.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  }
+                ],
+                "goal": "P"
+              },
+              "prompt": "Begin a proof by contradiction:",
+              "options": [
+                {
+                  "code": "apply Classical.byContradiction"
+                },
+                {
+                  "code": "apply h"
+                },
+                {
+                  "code": "exfalso"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  }
+                ],
+                "goal": "¬P → False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  }
+                ],
+                "goal": "¬P → False"
+              },
+              "prompt": "Introduce `hnp : ¬P`:",
+              "options": [
+                {
+                  "code": "intro hnp"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Use `h` and `hnp` to derive `hp : P`:",
+              "options": [
+                {
+                  "code": "have hp : P := h (fun hp' => False.elim (hnp hp'))"
+                },
+                {
+                  "code": "have hp : P := h hnp"
+                },
+                {
+                  "code": "have hp : ¬P := hnp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Close the contradiction:",
+              "options": [
+                {
+                  "code": "exact hnp hp"
+                },
+                {
+                  "code": "exact hp hnp"
+                },
+                {
+                  "code": "exact h hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → P"
+                  },
+                  {
+                    "name": "hnp",
+                    "type": "¬P"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l2-e19",
+          "kind": "assemble",
+          "prompt": "Boss 4: Complete the Barber/Russell Paradox `¬(P ↔ ¬P)` — no classical axiom needed!",
+          "editorTemplate": "theorem no_self_neg (P : Prop) : ¬(P ↔ ¬P) := by\n  intro h\n  have hnp : ¬P := fun hp => h.mp hp hp\n  {{answer}}",
+          "hint": "You have `hnp : ¬P` and `h.mpr : ¬P → P`. Apply `h.mpr` to `hnp` to obtain `P`, then feed that to `hnp`!",
+          "explanation": "Proving a negation `¬A` only needs `intro h` to reach `False`—so `¬(P ↔ ¬P)` is completely constructive!",
+          "answerTokens": [
+            "exact",
+            "hnp",
+            "(h.mpr",
+            "hnp)"
+          ],
+          "distractors": [
+            "(h.mp",
+            "Classical.byContradiction",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u11-l2-e20",
+          "kind": "fill_sorry",
+          "prompt": "Boss 5: Prove the full quantifier negation law `¬(∀ x, P x) ↔ ∃ x, ¬P x` using `Classical.byContradiction`",
+          "hint": "Forward: assume `hne : ¬∃ x, ¬P x`; to prove `∀ x, P x`, assume `hnpx : ¬P x` by contradiction and feed `⟨x, hnpx⟩` to `hne`. Backward: unpack `∃` and apply `hall x`.",
+          "explanation": "Combining `Classical.byContradiction` twice—once for `∃` and once inside `∀`—proves the fundamental duality between `∀` and `∃`.",
+          "codeTemplate": "theorem not_forall_iff (α : Type) (P : α → Prop) : (¬∀ x, P x) ↔ ∃ x, ¬P x := by\n  constructor\n  · intro h\n    apply ___0___\n    intro hne\n    apply h\n    intro x\n    apply Classical.byContradiction\n    intro hnpx\n    exact hne ___1___\n  · intro h hall\n    cases h with\n    | intro x hnpx => exact hnpx (___2___ x)",
+          "answers": [
+            "Classical.byContradiction",
+            "⟨x, hnpx⟩",
+            "hall"
+          ],
+          "choices": [
+            "Classical.byContradiction",
+            "Classical.em",
+            "⟨x, hnpx⟩",
+            "hall",
+            "hne"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u11-l3",
+      "unitId": "unit-11",
+      "order": 3,
+      "title": "Contrapositive & De Morgan",
+      "subtitle": "Classical equivalences, Peirce's law & drinker-style puzzles",
+      "icon": "swap-horizontal-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "¬(P ∧ Q)",
+        "¬(P ∨ Q)",
+        "P → Q ↔ ¬Q → ¬P"
+      ],
+      "exercises": [
+        {
+          "id": "u11-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each classical logical equivalence with its right-hand side",
+          "hint": "Negating `∧` turns it into `∨`, negating `∨` turns it into `∧`, and contrapositive flips the arrow.",
+          "explanation": "These four equivalences are the workhorses of everyday mathematical negation and proof restructuring.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "¬(P ∨ Q)",
+              "right": "¬P ∧ ¬Q"
+            },
+            {
+              "id": "p2",
+              "left": "¬(P ∧ Q)",
+              "right": "¬P ∨ ¬Q"
+            },
+            {
+              "id": "p3",
+              "left": "P → Q",
+              "right": "¬Q → ¬P"
+            },
+            {
+              "id": "p4",
+              "left": "¬(P → Q)",
+              "right": "P ∧ ¬Q"
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e2",
+          "kind": "tactic_step",
+          "prompt": "Prove the forward contrapositive `(P → Q) → (¬Q → ¬P)` constructively",
+          "theoremSignature": "theorem contrapositive_fwd (P Q : Prop) (h : P → Q) : ¬Q → ¬P := by",
+          "hint": "`¬Q → ¬P` unfolds to `¬Q → P → False`, so `intro hnq hp` puts both assumptions in context.",
+          "explanation": "The forward contrapositive needs zero classical axioms: `h hp : Q` directly contradicts `hnq : ¬Q`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P → Q"
+                  }
+                ],
+                "goal": "¬Q → ¬P"
+              },
+              "prompt": "Introduce both `hnq : ¬Q` and `hp : P`:",
+              "options": [
+                {
+                  "code": "intro hnq hp"
+                },
+                {
+                  "code": "apply Classical.byContradiction"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬Q",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Close `⊢ False`:",
+              "options": [
+                {
+                  "code": "exact hnq (h hp)"
+                },
+                {
+                  "code": "exact h (hnq hp)"
+                },
+                {
+                  "code": "exact hp hnq"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hnq",
+                    "type": "¬Q"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e3",
+          "kind": "order_lines",
+          "prompt": "Prove the classical converse contrapositive: `(¬Q → ¬P) → (P → Q)`",
+          "theoremSignature": "theorem contrapositive_bwd (P Q : Prop) (h : ¬Q → ¬P) : P → Q := by",
+          "hint": "Introduce `hp : P`, apply `Classical.byContradiction`, introduce `hnq : ¬Q`, and derive `False` from `h hnq hp`.",
+          "explanation": "Going backwards from `¬Q → ¬P` to `P → Q` genuinely requires classical logic (`Classical.byContradiction` or `by_cases`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "apply Classical.byContradiction",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "intro hnq",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact h hnq hp",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact h hp hnq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove the constructive direction of conjunction De Morgan: `¬P ∨ ¬Q → ¬(P ∧ Q)`",
+          "hint": "Case-split on `h : ¬P ∨ ¬Q`, then feed `hpq.1` to `hnp` and `hpq.2` to `hnq`.",
+          "explanation": "If at least one of `P` or `Q` is false, their conjunction `P ∧ Q` cannot possibly hold—and no classical axiom is needed for this direction.",
+          "codeTemplate": "theorem or_not_to_not_and (P Q : Prop) (h : ¬P ∨ ¬Q) : ¬(P ∧ Q) := by\n  intro hpq\n  cases h with\n  | inl hnp => exact hnp ___0___\n  | inr hnq => exact hnq ___1___",
+          "answers": [
+            "hpq.1",
+            "hpq.2"
+          ],
+          "choices": [
+            "hpq.1",
+            "hpq.2",
+            "hpq",
+            "Or.inl",
+            "Or.inr"
+          ]
+        },
+        {
+          "id": "u11-l3-e5",
+          "kind": "predict_goal",
+          "prompt": "What is the first subgoal after `constructor` on `⊢ (P → Q) ↔ (¬Q → ¬P)`?",
+          "hint": "`constructor` splits `A ↔ B` into `A → B` (`case mp`) and `B → A` (`case mpr`).",
+          "explanation": "Splitting an `↔` equivalence with `constructor` lets you handle the constructive forward direction and the classical reverse direction cleanly one at a time.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              }
+            ],
+            "goal": "(P → Q) ↔ (¬Q → ¬P)"
+          },
+          "appliedTactic": "constructor",
+          "options": [
+            {
+              "caseLabel": "case mp (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "(P → Q) → ¬Q → ¬P   -- then (¬Q → ¬P) → P → Q"
+            },
+            {
+              "caseLabel": "case left (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "P → Q   -- then ¬Q → ¬P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l3-e6",
+          "kind": "fill_sorry",
+          "prompt": "Prove the full contrapositive equivalence `(P → Q) ↔ (¬Q → ¬P)`",
+          "hint": "Forward: `exact hnq (h hp)`. Backward: `apply Classical.byContradiction`, `intro hnq`, `exact h hnq hp`.",
+          "explanation": "Putting both directions together gives Lean's classical contrapositive equivalence.",
+          "codeTemplate": "theorem contrapositive_iff (P Q : Prop) : (P → Q) ↔ (¬Q → ¬P) := by\n  constructor\n  · intro h hnq hp\n    exact hnq (___0___ hp)\n  · intro h hp\n    apply ___1___\n    intro hnq\n    exact h ___2___ hp",
+          "answers": [
+            "h",
+            "Classical.byContradiction",
+            "hnq"
+          ],
+          "choices": [
+            "h",
+            "Classical.byContradiction",
+            "hnq",
+            "hp",
+            "Classical.em"
+          ]
+        },
+        {
+          "id": "u11-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove the classical direction of conjunction De Morgan `¬(P ∧ Q) → ¬P ∨ ¬Q` using `by_cases`",
+          "theoremSignature": "theorem not_and_to_or_not (P Q : Prop) (h : ¬(P ∧ Q)) : ¬P ∨ ¬Q := by",
+          "hint": "Split on `hp : P`: if `P` holds, then `Q` must be false (`Or.inr (fun hq => h ⟨hp, hq⟩)`); if `¬P` holds, pick `Or.inl hp`!",
+          "explanation": "Compare this 3-line `by_cases` proof with the contradiction proof in Lesson 2—often `by_cases` is even shorter for disjunction goals!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              },
+              "prompt": "Split on `P`:",
+              "options": [
+                {
+                  "code": "by_cases hp : P"
+                },
+                {
+                  "code": "left"
+                },
+                {
+                  "code": "right"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              },
+              "prompt": "With `hp : P`, prove `¬Q` (the right side):",
+              "options": [
+                {
+                  "code": "· exact Or.inr (fun hq => h ⟨hp, hq⟩)"
+                },
+                {
+                  "code": "· exact Or.inl hp"
+                },
+                {
+                  "code": "· exact Or.inr h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P"
+                  }
+                ],
+                "goal": "¬P ∨ ¬Q"
+              },
+              "prompt": "With `hp : ¬P`, close the left side:",
+              "options": [
+                {
+                  "code": "· exact Or.inl hp"
+                },
+                {
+                  "code": "· exact Or.inr hp"
+                },
+                {
+                  "code": "· contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬(P ∧ Q)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e8",
+          "kind": "assemble",
+          "prompt": "Prove the symmetric negation swap `(P → ¬Q) → (Q → ¬P)` in one line",
+          "editorTemplate": "theorem imp_not_swap (P Q : Prop) (h : P → ¬Q) : Q → ¬P := by\n  intro hq hp\n  {{answer}}",
+          "hint": "`h hp` has type `¬Q`, so applying it to `hq` yields `False`.",
+          "explanation": "`P → ¬Q` and `Q → ¬P` are both simply saying `P` and `Q` are mutually exclusive—constructively equivalent!",
+          "answerTokens": [
+            "exact",
+            "h",
+            "hp",
+            "hq"
+          ],
+          "distractors": [
+            "Classical.byContradiction",
+            "hq",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u11-l3-e9",
+          "kind": "order_lines",
+          "prompt": "Prove `(¬P → Q) ↔ (¬Q → P)`",
+          "theoremSignature": "theorem not_imp_iff (P Q : Prop) : (¬P → Q) ↔ (¬Q → P) := by",
+          "hint": "Split with `constructor`; each direction uses `Classical.byContradiction` to turn `¬P` and `¬Q` into a clash.",
+          "explanation": "Both directions of `(¬P → Q) ↔ (¬Q → P)` are completely symmetric and rely on `Classical.byContradiction`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h hnq; exact Classical.byContradiction (fun hnp => hnq (h hnp))",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· intro h hnp; exact Classical.byContradiction (fun hnq => hnp (h hnq))",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· intro h hnq; exact h hnq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e10",
+          "kind": "predict_goal",
+          "prompt": "What happens when you run `rw [Classical.not_not]` on `⊢ (¬¬P → Q) ↔ (P → Q)`?",
+          "hint": "`rw [Classical.not_not]` replaces `¬¬P` with `P`, leaving `(P → Q) ↔ (P → Q)`—and remember Lean 4's `rw` automatically tries `rfl`!",
+          "explanation": "Rewriting `¬¬P` to `P` turns the goal into `(P → Q) ↔ (P → Q)`, which `rw` immediately closes by reflexivity of `↔` (`Iff.rfl`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q",
+                "type": "Prop"
+              }
+            ],
+            "goal": "(¬¬P → Q) ↔ (P → Q)"
+          },
+          "appliedTactic": "rw [Classical.not_not]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "¬¬P ↔ P"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q",
+                  "type": "Prop"
+                }
+              ],
+              "goal": "(P → Q) → (P → Q)"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u11-l3-e11",
+          "kind": "fill_sorry",
+          "prompt": "Prove the complete classical De Morgan law `¬(P ∧ Q) ↔ ¬P ∨ ¬Q`",
+          "hint": "Forward uses `by_cases hp : P`; backward uses `cases h with | inl hnp => ... | inr hnq => ...`.",
+          "explanation": "Together with `¬(P ∨ Q) ↔ ¬P ∧ ¬Q`, this completes De Morgan's duality between `∧` and `∨`.",
+          "codeTemplate": "theorem not_and_iff (P Q : Prop) : ¬(P ∧ Q) ↔ ¬P ∨ ¬Q := by\n  constructor\n  · intro h\n    ___0___ hp : P\n    · exact Or.inr (fun hq => h ___1___)\n    · exact Or.inl hp\n  · intro h hpq\n    cases h with\n    | inl hnp => exact hnp ___2___\n    | inr hnq => exact hnq hpq.2",
+          "answers": [
+            "by_cases",
+            "⟨hp, hq⟩",
+            "hpq.1"
+          ],
+          "choices": [
+            "by_cases",
+            "cases",
+            "⟨hp, hq⟩",
+            "hpq.1",
+            "hpq.2"
+          ]
+        },
+        {
+          "id": "u11-l3-e12",
+          "kind": "order_lines",
+          "prompt": "Prove `¬(P → Q) ↔ P ∧ ¬Q`",
+          "theoremSignature": "theorem not_imp_iff_and (P Q : Prop) : ¬(P → Q) ↔ P ∧ ¬Q := by",
+          "hint": "Split with `constructor`. Forward: `by_cases hp : P`; backward: introduce `h` and `hpq`, then clash `h.2` with `hpq h.1`.",
+          "explanation": "Knowing `¬(P → Q) ↔ P ∧ ¬Q` is essential whenever you negate an implication in a proof by contradiction.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "by_cases hp : P",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "· exact ⟨hp, fun hq => h (fun _ => hq)⟩",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "· exact False.elim (h (fun hp' => False.elim (hp hp')))",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "· intro h hpq; exact h.2 (hpq h.1)",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· intro h hpq; exact h.1 (hpq h.2)",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e13",
+          "kind": "tactic_step",
+          "prompt": "Prove `(P ∨ Q) ↔ (¬P → Q)`",
+          "theoremSignature": "theorem or_iff_not_imp (P Q : Prop) : (P ∨ Q) ↔ (¬P → Q) := by",
+          "hint": "Forward: case-split `h : P ∨ Q`. Backward: split on `P` with `by_cases hp : P`—if `P`, take `Or.inl hp`, else apply `h hp` for `Or.inr`.",
+          "explanation": "Classically, saying \"`P` or `Q`\" is the exact same thing as saying \"if not `P`, then `Q`\".",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∨ Q ↔ ¬P → Q"
+              },
+              "prompt": "Split the bi-implication into two directions:",
+              "options": [
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "by_cases hp : P"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mp (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∨ Q → ¬P → Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mp (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "P ∨ Q → ¬P → Q"
+              },
+              "prompt": "Prove `P ∨ Q → ¬P → Q` by case-splitting `h`:",
+              "options": [
+                {
+                  "code": "· intro h hnp; cases h with | inl hp => exact False.elim (hnp hp) | inr hq => exact hq"
+                },
+                {
+                  "code": "· intro h hnp; exact hnp h"
+                },
+                {
+                  "code": "· intro h; exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mpr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(¬P → Q) → P ∨ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mpr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(¬P → Q) → P ∨ Q"
+              },
+              "prompt": "Prove `(¬P → Q) → P ∨ Q` using `Classical.byCases`:",
+              "options": [
+                {
+                  "code": "· intro h; exact Classical.byCases Or.inl (fun hnp => Or.inr (h hnp))"
+                },
+                {
+                  "code": "· intro h; exact Or.inl h"
+                },
+                {
+                  "code": "· intro h; exact Or.inr h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove three-way De Morgan: `¬(P ∧ Q ∧ R) → ¬P ∨ ¬Q ∨ ¬R`",
+          "hint": "Split on `hp : P` and then `hq : Q`. If both `P` and `Q` hold, then `R` must fail via `h ⟨hp, hq, hr⟩`.",
+          "explanation": "Nested `by_cases` scales effortlessly to n-way De Morgan splits.",
+          "codeTemplate": "theorem not_and3 (P Q R : Prop) (h : ¬(P ∧ Q ∧ R)) : ¬P ∨ ¬Q ∨ ¬R := by\n  by_cases hp : P\n  · by_cases hq : Q\n    · exact Or.inr (___0___ (fun hr => h ⟨hp, hq, hr⟩))\n    · exact Or.inr (___1___ hq)\n  · exact ___2___ hp",
+          "answers": [
+            "Or.inr",
+            "Or.inl",
+            "Or.inl"
+          ],
+          "choices": [
+            "Or.inl",
+            "Or.inr",
+            "hp",
+            "hq",
+            "hr"
+          ]
+        },
+        {
+          "id": "u11-l3-e15",
+          "kind": "match_pairs",
+          "prompt": "Match each named classical law with its Lean 4 statement",
+          "hint": "Peirce's law nests two implications; contraposition flips `P → Q` into `¬Q → ¬P`.",
+          "explanation": "Recognizing classic named laws lets you spot their shape instantly inside larger proofs.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Law of Excluded Middle",
+              "right": "P ∨ ¬P"
+            },
+            {
+              "id": "p2",
+              "left": "Peirce's Law",
+              "right": "((P → Q) → P) → P"
+            },
+            {
+              "id": "p3",
+              "left": "Contraposition",
+              "right": "(P → Q) ↔ (¬Q → ¬P)"
+            },
+            {
+              "id": "p4",
+              "left": "Clavius's Law",
+              "right": "(¬P → P) → P"
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e16",
+          "kind": "fill_sorry",
+          "prompt": "Boss 1: Prove classical truth-table equivalence `(P ↔ Q) ↔ (P ∧ Q) ∨ (¬P ∧ ¬Q)`",
+          "hint": "Forward: split on `hp : P`—if `P`, then `Q` holds by `h.mp hp`, else `¬Q` holds by `fun hq => hp (h.mpr hq)`. Backward: unpack both disjuncts.",
+          "explanation": "Classically, `P ↔ Q` holds precisely when `P` and `Q` share the same truth value: either both true or both false.",
+          "codeTemplate": "theorem iff_iff_and_or_not_and_not (P Q : Prop) : (P ↔ Q) ↔ (P ∧ Q) ∨ (¬P ∧ ¬Q) := by\n  constructor\n  · intro h\n    ___0___ hp : P\n    · exact Or.inl ⟨hp, h.mp hp⟩\n    · exact Or.inr ⟨hp, fun hq => hp (___1___ hq)⟩\n  · intro h\n    cases h with\n    | inl hpq => exact ⟨fun _ => hpq.2, fun _ => hpq.1⟩\n    | inr hnpq => exact ⟨fun hp => False.elim (___2___ hp), fun hq => False.elim (hnpq.2 hq)⟩",
+          "answers": [
+            "by_cases",
+            "h.mpr",
+            "hnpq.1"
+          ],
+          "choices": [
+            "by_cases",
+            "h.mp",
+            "h.mpr",
+            "hnpq.1",
+            "hnpq.2"
+          ]
+        },
+        {
+          "id": "u11-l3-e17",
+          "kind": "order_lines",
+          "prompt": "Boss 2: Prove the generalized Peirce equivalence `((P → Q) → Q) ↔ P ∨ Q`",
+          "theoremSignature": "theorem peirce_or_iff (P Q : Prop) : ((P → Q) → Q) ↔ P ∨ Q := by",
+          "hint": "Forward: split on `P`—if `hp : P`, take `Or.inl hp`; if `hp : ¬P`, feed a vacuous `P → Q` into `h` to get `Q`! Backward: case-split `h : P ∨ Q`.",
+          "explanation": "This elegant equivalence reveals why `((P → Q) → Q)` behaves exactly like disjunction `P ∨ Q` in classical logic.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "by_cases hp : P",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "· exact Or.inl hp",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "· exact Or.inr (h (fun hp' => False.elim (hp hp')))",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "· intro h hpq; cases h with | inl hp => exact hpq hp | inr hq => exact hq",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· intro h hpq; exact hpq h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e18",
+          "kind": "tactic_step",
+          "prompt": "Boss 3: Prove quantified De Morgan `¬(∃ x, P x ∧ Q x) → ∀ x, ¬P x ∨ ¬Q x`",
+          "theoremSignature": "theorem not_exists_and (α : Type) (P Q : α → Prop) (h : ¬∃ x, P x ∧ Q x) : ∀ x, ¬P x ∨ ¬Q x := by",
+          "hint": "Introduce `x`, then split with `by_cases hp : P x`. If `P x` holds, prove `¬Q x` by feeding `⟨x, hp, hq⟩` into `h`.",
+          "explanation": "Quantified De Morgan combines `intro x` with `by_cases` to push negation past both `∃` and `∧`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  }
+                ],
+                "goal": "∀ x, ¬P x ∨ ¬Q x"
+              },
+              "prompt": "Fix an arbitrary element `x`:",
+              "options": [
+                {
+                  "code": "intro x"
+                },
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              },
+              "prompt": "Split on whether `P x` holds:",
+              "options": [
+                {
+                  "code": "by_cases hp : P x"
+                },
+                {
+                  "code": "apply h"
+                },
+                {
+                  "code": "exfalso"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P x",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case pos (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P x"
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              },
+              "prompt": "Prove `¬Q x` on the right side:",
+              "options": [
+                {
+                  "code": "· exact Or.inr (fun hq => h ⟨x, hp, hq⟩)"
+                },
+                {
+                  "code": "· exact Or.inl hp"
+                },
+                {
+                  "code": "· exact Or.inr (h hp)"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P x",
+                    "highlight": true
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case neg (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "¬P x"
+                  }
+                ],
+                "goal": "¬P x ∨ ¬Q x"
+              },
+              "prompt": "Close `case neg` with `hp : ¬P x`:",
+              "options": [
+                {
+                  "code": "· exact Or.inl hp"
+                },
+                {
+                  "code": "· exact Or.inr hp"
+                },
+                {
+                  "code": "· contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "P Q",
+                    "type": "α → Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "¬∃ x, P x ∧ Q x"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u11-l3-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss 4: Prove the Dual Drinker Puzzle — in any nonempty room (`a : α`), there is someone `x` such that if anyone satisfies `P`, then `x` satisfies `P`!",
+          "hint": "Split on `h : ∃ y, P y`: if someone `y` satisfies `P`, pick that `y` as your witness `x`; otherwise pick `a` and contradict `h`!",
+          "explanation": "This dual of the Drinker's Paradox splits directly on `∃ y, P y`, yielding an astonishingly short 4-line proof!",
+          "codeTemplate": "theorem dual_drinker (α : Type) (P : α → Prop) (a : α) : ∃ x : α, (∃ y, P y) → P x := by\n  ___0___ h : ∃ y, P y\n  · cases h with\n    | intro y hy => exact ⟨___1___, fun _ => hy⟩\n  · exact ⟨a, fun he => False.elim (___2___ he)⟩",
+          "answers": [
+            "by_cases",
+            "y",
+            "h"
+          ],
+          "choices": [
+            "by_cases",
+            "cases",
+            "y",
+            "a",
+            "h"
+          ]
+        },
+        {
+          "id": "u11-l3-e20",
+          "kind": "order_lines",
+          "prompt": "Boss 5: Prove full classical disjunctive exportation `((P ∧ Q) → R) ↔ (P → R) ∨ (Q → R)`",
+          "theoremSignature": "theorem and_imp_iff_or_imp (P Q R : Prop) : ((P ∧ Q) → R) ↔ (P → R) ∨ (Q → R) := by",
+          "hint": "Forward: split on `P` with `by_cases hp : P`. Backward: introduce `h` and `hpq`, then case-split `h` into `hpr : P → R` and `hqr : Q → R`.",
+          "explanation": "Combining classical case splitting in the forward direction with constructive elimination in the backward direction completes this flagship Unit 11 equivalence!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "constructor",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· intro h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "by_cases hp : P",
+              "indent": 2
+            },
+            {
+              "id": "l4",
+              "code": "· exact Or.inr (fun hq => h ⟨hp, hq⟩)",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "· exact Or.inl (fun hp' => False.elim (hp hp'))",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "· intro h hpq; cases h with | inl hpr => exact hpr hpq.1 | inr hqr => exact hqr hpq.2",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· intro h hpq; exact h hpq.1",
+              "indent": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

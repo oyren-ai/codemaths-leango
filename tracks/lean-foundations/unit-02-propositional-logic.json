@@ -54,7 +54,7 @@
     {
       "id": "u2-l1",
       "unitId": "unit-2",
-      "order": 7,
+      "order": 8,
       "title": "intro & exact",
       "subtitle": "Reading the ⊢ Infoview",
       "icon": "arrow-forward-circle-outline",
@@ -957,13 +957,281 @@
             }
           ],
           "correctIndex": 2
+        },
+        {
+          "id": "u2-l1-e16",
+          "kind": "tactic_step",
+          "prompt": "Higher-order proposition: prove `((P → Q) → R) → Q → R` using `intro` and `exact`",
+          "subtitle": "`h` expects a proof of `P → Q`, not a bare proof of `Q` — wrap `hq` as a constant function!",
+          "theoremSignature": "theorem higher_order_const (P Q R : Prop) : ((P → Q) → R) → Q → R := by",
+          "hint": "Introduce `h` and `hq`, then pass `fun _ => hq` (a proof of `P → Q`) to `h`.",
+          "explanation": "`fun _ => hq` ignores any hypothetical proof of `P` and returns `hq : Q`, so it has type `P → Q`. Feeding it to `h : (P → Q) → R` closes `⊢ R` in one line!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "((P → Q) → R) → Q → R"
+              },
+              "prompt": "Assume both top-level premises:",
+              "options": [
+                {
+                  "code": "intro h hq"
+                },
+                {
+                  "code": "intro hp hq hr"
+                },
+                {
+                  "code": "exact h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → R",
+                    "highlight": true
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → R"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Build a proof of `P → Q` inline and feed it to `h`:",
+              "options": [
+                {
+                  "code": "exact h hq"
+                },
+                {
+                  "code": "exact h (fun _ => hq)"
+                },
+                {
+                  "code": "exact fun _ => h hq"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → Q) → R"
+                  },
+                  {
+                    "name": "hq",
+                    "type": "Q"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e17",
+          "kind": "order_lines",
+          "prompt": "Prove Frege’s implication distribution `(P → Q → R) → (P → Q) → P → R`",
+          "subtitle": "This is the logical version of the `S` combinator: share `hp : P` across both `hpqr` and `hpq`!",
+          "theoremSignature": "theorem imp_distrib (P Q R : Prop) : (P → Q → R) → (P → Q) → P → R := by",
+          "hint": "Introduce `hpqr`, `hpq`, and `hp` in order, then feed `hp` and `(hpq hp)` to `hpqr`.",
+          "explanation": "`hpqr : P → Q → R` expects a proof of `P` first (`hp`) and a proof of `Q` second (`hpq hp`). Writing `hpqr (hpq hp) hp` swaps the types and fails.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro hpqr",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "intro hpq",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "intro hp",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact hpqr hp (hpq hp)",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact hpqr (hpq hp) hp",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact hpqr hp hpq",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l1-e18",
+          "kind": "assemble",
+          "prompt": "Higher-order continuation lift: prove `R` from `hpq : P → Q`, `k : (P → R) → R`, and `hqr : Q → R`",
+          "subtitle": "`k` wants a proof of `P → R`; construct it inline by composing `hqr` after `hpq`!",
+          "editorTemplate": "theorem lift_cont (P Q R : Prop) (hpq : P → Q) (k : (P → R) → R) (hqr : Q → R) : R := by\n  {{answer}}",
+          "hint": "Pass `fun hp => hqr (hpq hp)` (which proves `P → R`) directly to `k` inside `exact`.",
+          "explanation": "`fun hp => hqr (hpq hp)` turns any `hp : P` into `hpq hp : Q` and then `hqr (hpq hp) : R`, giving `k` the exact `P → R` proof it needs to return `R`.",
+          "answerTokens": [
+            "exact",
+            "k",
+            "(fun hp =>",
+            "hqr",
+            "(hpq hp))"
+          ],
+          "distractors": [
+            "(hpq hqr)",
+            "(fun hq =>",
+            "intro"
+          ]
+        },
+        {
+          "id": "u2-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Close a branching 5-proposition chain in a single compound `exact` term",
+          "subtitle": "`hcde` needs TWO computed proofs: first `C` (via `hab` and `hbc`), then `D` (via `had`).",
+          "hint": "Call `hcde` on `(hbc (hab ha)) : C` and `(had ha) : D`.",
+          "explanation": "Compound proof terms mirror nested function calls: `hab ha : B`, `hbc (hab ha) : C`, `had ha : D`, so `hcde (hbc (hab ha)) (had ha) : E`.",
+          "codeTemplate": "theorem fork_chain (A B C D E : Prop) :\n    (A → B) → (B → C) → (A → D) → (C → D → E) → A → E := by\n  intro hab hbc had hcde ha\n  exact ___0___ (___1___ (hab ha)) (___2___ ha)",
+          "answers": [
+            "hcde",
+            "hbc",
+            "had"
+          ],
+          "choices": [
+            "hcde",
+            "hbc",
+            "had",
+            "hab",
+            "ha",
+            "E"
+          ]
+        },
+        {
+          "id": "u2-l1-e20",
+          "kind": "predict_goal",
+          "prompt": "Nested parentheses boss: what does `intro h1 h2` leave on `⊢ ((P → Q) → R) → (P → Q) → S → R`?",
+          "subtitle": "Count top-level arrows carefully — parentheses protect inner arrows from `intro`!",
+          "hint": "The first top-level premise is the whole block `(P → Q) → R`, and the second is `(P → Q)`.",
+          "explanation": "`intro` only peels top-level arrows: `h1` receives `(P → Q) → R`, `h2` receives `P → Q`, and `⊢ S → R` stays as the remaining goal.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R S",
+                "type": "Prop"
+              }
+            ],
+            "goal": "((P → Q) → R) → (P → Q) → S → R"
+          },
+          "appliedTactic": "intro h1 h2",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "(P → Q) → R",
+                  "highlight": true
+                },
+                {
+                  "name": "h2",
+                  "type": "P → Q",
+                  "highlight": true
+                }
+              ],
+              "goal": "S → R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "P → Q",
+                  "highlight": true
+                },
+                {
+                  "name": "h2",
+                  "type": "R",
+                  "highlight": true
+                }
+              ],
+              "goal": "(P → Q) → S → R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "h1",
+                  "type": "(P → Q) → R",
+                  "highlight": true
+                },
+                {
+                  "name": "h2",
+                  "type": "P",
+                  "highlight": true
+                }
+              ],
+              "goal": "Q → S → R"
+            }
+          ],
+          "correctIndex": 0
         }
       ]
     },
     {
       "id": "u2-l2",
       "unitId": "unit-2",
-      "order": 8,
+      "order": 9,
       "title": "Backward Reasoning",
       "subtitle": "Working backward with apply",
       "icon": "return-up-back-outline",
@@ -1998,13 +2266,441 @@
               "right": "⊢ P → Q"
             }
           ]
+        },
+        {
+          "id": "u2-l2-e16",
+          "kind": "predict_goal",
+          "prompt": "Partial application in `apply`: what does `apply h hp` leave when `h : P → Q → R → S`?",
+          "subtitle": "`h hp` already uses up the first premise `P`, so `h hp` has type `Q → R → S`!",
+          "hint": "`apply` splits the remaining premises of `h hp : Q → R → S` into separate subgoals.",
+          "explanation": "Because `h hp : Q → R → S` has two remaining premises (`Q` and `R`), `apply h hp` discharges `P` immediately and opens two subgoals: `⊢ Q` followed by `⊢ R`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R S",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "h",
+                "type": "P → Q → R → S"
+              }
+            ],
+            "goal": "S"
+          },
+          "appliedTactic": "apply h hp",
+          "options": [
+            {
+              "caseLabel": "case a (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R → S"
+                }
+              ],
+              "goal": "Q   -- followed by ⊢ R"
+            },
+            {
+              "caseLabel": "case a (1 of 3)",
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R → S"
+                }
+              ],
+              "goal": "P   -- followed by ⊢ Q and ⊢ R"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "h",
+                  "type": "P → Q → R → S"
+                }
+              ],
+              "goal": "Q → R"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l2-e17",
+          "kind": "tactic_step",
+          "prompt": "Higher-order backward reasoning: prove `S` from `h : (P → R) → S`, `hpq : P → Q`, and `hqr : Q → R`",
+          "subtitle": "Apply `h` to expose the implication goal `⊢ P → R`, then switch seamlessly between `intro`, `apply`, and `exact`!",
+          "theoremSignature": "theorem ho_backward (P Q R S : Prop) (h : (P → R) → S) (hpq : P → Q) (hqr : Q → R) : S := by",
+          "hint": "Use `apply h` to get `⊢ P → R`, assume `hp : P`, reduce `⊢ R` to `⊢ Q` with `apply hqr`, then finish with `exact hpq hp`.",
+          "explanation": "Higher-order hypotheses shine with `apply`: `apply h` turns `⊢ S` into the subproblem `⊢ P → R`, where `intro hp`, `apply hqr`, and `exact hpq hp` bridge `P` to `R`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  }
+                ],
+                "goal": "S"
+              },
+              "prompt": "Reduce `⊢ S` backward using the higher-order hypothesis `h`:",
+              "options": [
+                {
+                  "code": "apply h"
+                },
+                {
+                  "code": "apply hqr"
+                },
+                {
+                  "code": "intro hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  }
+                ],
+                "goal": "P → R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  }
+                ],
+                "goal": "P → R"
+              },
+              "prompt": "The goal is now an implication `⊢ P → R`. Assume `P`:",
+              "options": [
+                {
+                  "code": "apply hpq"
+                },
+                {
+                  "code": "intro hp"
+                },
+                {
+                  "code": "exact hqr"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P",
+                    "highlight": true
+                  }
+                ],
+                "goal": "R"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "R"
+              },
+              "prompt": "Step backward from `⊢ R`:",
+              "options": [
+                {
+                  "code": "apply hpq"
+                },
+                {
+                  "code": "exact hp"
+                },
+                {
+                  "code": "apply hqr"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "Q"
+              },
+              "prompt": "Close `⊢ Q` with a compound proof term:",
+              "options": [
+                {
+                  "code": "exact hpq hp"
+                },
+                {
+                  "code": "exact hqr hp"
+                },
+                {
+                  "code": "exact hpq"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "hp",
+                    "type": "P"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e18",
+          "kind": "order_lines",
+          "prompt": "Branch into 3 subgoals with `apply h` and close each bullet with a compound term",
+          "subtitle": "`h : A → B → C → D` spawns three goals in strict order: `⊢ A`, `⊢ B`, and `⊢ C`.",
+          "theoremSignature": "theorem three_way_apply (A B C D : Prop) (ha : A) (hab : A → B) (hbc : B → C) (h : A → B → C → D) : D := by",
+          "hint": "Start with `apply h`, then close `⊢ A` (`ha`), `⊢ B` (`hab ha`), and `⊢ C` (`hbc (hab ha)`) in order.",
+          "explanation": "Focusing dots `·` isolate each subgoal produced by `apply h`: first `⊢ A`, then `⊢ B`, then `⊢ C`. Trying `hbc ha` fails because `hbc` requires `B`, not `A`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "· exact ha",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "· exact hab ha",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "· exact hbc (hab ha)",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "· exact hbc ha",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l2-e19",
+          "kind": "fill_sorry",
+          "prompt": "Split a higher-order 2-premise rule `h1 : (P → Q) → R → S` into two focused subgoals",
+          "subtitle": "Subgoal 1 is the implication `⊢ P → Q`; subgoal 2 is `⊢ R`.",
+          "hint": "Apply `h1` to spawn `⊢ P → Q` and `⊢ R`, close `⊢ Q` with `h2`, and close `⊢ R` using `h3` on `hp`.",
+          "explanation": "`apply h1` matches the final conclusion `S` and generates two subgoals: `⊢ P → Q` (proved by ignoring `P` and returning `h2 : Q`) and `⊢ R` (proved by `h3 hp`).",
+          "codeTemplate": "theorem nested_apply_boss (P Q R S : Prop)\n    (h1 : (P → Q) → R → S) (h2 : Q) (h3 : P → R) (hp : P) : S := by\n  apply ___0___\n  · intro _\n    exact ___1___\n  · exact ___2___ hp",
+          "answers": [
+            "h1",
+            "h2",
+            "h3"
+          ],
+          "choices": [
+            "h1",
+            "h2",
+            "h3",
+            "hp",
+            "S",
+            "R"
+          ]
+        },
+        {
+          "id": "u2-l2-e20",
+          "kind": "assemble",
+          "prompt": "`apply` vs `exact` with a compound term: reduce `⊢ R` to `⊢ Q` in one line",
+          "subtitle": "`h : P → Q → R` needs `P` (from `hap ha`) and `Q` (handled by the final `exact hq`).",
+          "editorTemplate": "theorem partial_apply_compound (A P Q R : Prop)\n    (ha : A) (hap : A → P) (hq : Q) (h : P → Q → R) : R := by\n  {{answer}}\n  exact hq",
+          "hint": "`h (hap ha)` has type `Q → R` (not `R`), so use `apply`, not `exact`, to leave `⊢ Q`!",
+          "explanation": "`exact h (hap ha)` fails because `h (hap ha)` still expects a proof of `Q`. Using `apply h (hap ha)` matches its conclusion `R` and leaves only `⊢ Q`, closed by `exact hq`.",
+          "answerTokens": [
+            "apply",
+            "h",
+            "(hap ha)"
+          ],
+          "distractors": [
+            "exact",
+            "(h ha)",
+            "hap",
+            "ha"
+          ]
         }
       ]
     },
     {
       "id": "u2-l3",
       "unitId": "unit-2",
-      "order": 9,
+      "order": 10,
       "title": "Forward Steps with have",
       "subtitle": "Building intermediate facts",
       "icon": "layers-outline",
@@ -3108,6 +3804,444 @@
             "(hyz hx)",
             "hxy",
             "hx"
+          ]
+        },
+        {
+          "id": "u2-l3-e16",
+          "kind": "predict_goal",
+          "prompt": "Curried partial application inside `have`: what does `have hrs : R → S := f hp hq` produce?",
+          "subtitle": "`f : P → Q → R → S` takes three arguments, and we only supplied two (`hp` and `hq`)!",
+          "hint": "Supplying `P` and `Q` to `P → Q → R → S` leaves an implication `R → S`, and `have` never changes the goal.",
+          "explanation": "`f hp hq` partially applies `f` to its first two premises, producing a new hypothesis `hrs : R → S` above `⊢` while keeping the target goal `⊢ S` unchanged.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "P Q R S",
+                "type": "Prop"
+              },
+              {
+                "name": "hp",
+                "type": "P"
+              },
+              {
+                "name": "hq",
+                "type": "Q"
+              },
+              {
+                "name": "f",
+                "type": "P → Q → R → S"
+              }
+            ],
+            "goal": "S"
+          },
+          "appliedTactic": "have hrs : R → S := f hp hq",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "f",
+                  "type": "P → Q → R → S"
+                },
+                {
+                  "name": "hrs",
+                  "type": "R → S",
+                  "highlight": true
+                }
+              ],
+              "goal": "S"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "f",
+                  "type": "P → Q → R → S"
+                },
+                {
+                  "name": "hrs",
+                  "type": "S",
+                  "highlight": true
+                }
+              ],
+              "goal": "S"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "P Q R S",
+                  "type": "Prop"
+                },
+                {
+                  "name": "hp",
+                  "type": "P"
+                },
+                {
+                  "name": "hq",
+                  "type": "Q"
+                },
+                {
+                  "name": "f",
+                  "type": "P → Q → R → S"
+                }
+              ],
+              "goal": "R"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u2-l3-e17",
+          "kind": "tactic_step",
+          "prompt": "Forward-chain a syllogism into a higher-order hypothesis `h : (P → R) → S`",
+          "subtitle": "You can use `have` to build intermediate *implications* (`P → R`), not just atomic facts!",
+          "theoremSignature": "theorem forward_ho_chain (P Q R S T : Prop) (hpq : P → Q) (hqr : Q → R) (h : (P → R) → S) (hst : S → T) : T := by",
+          "hint": "First compose `hpq` and `hqr` into `hpr : P → R`, then apply `h` forward to get `hs : S`, then apply `hst`.",
+          "explanation": "Building `have hpr : P → R := fun hp => hqr (hpq hp)` packs the syllogism into a single hypothesis that feeds `h` to yield `hs : S`, and `exact hst hs` finishes `⊢ T`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  }
+                ],
+                "goal": "T"
+              },
+              "prompt": "First build the intermediate implication `hpr : P → R`:",
+              "options": [
+                {
+                  "code": "have hpr : P → R := fun hp => hqr (hpq hp)"
+                },
+                {
+                  "code": "have hpr : P → R := hqr hpq"
+                },
+                {
+                  "code": "intro hp"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  },
+                  {
+                    "name": "hpr",
+                    "type": "P → R",
+                    "highlight": true
+                  }
+                ],
+                "goal": "T"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  },
+                  {
+                    "name": "hpr",
+                    "type": "P → R"
+                  }
+                ],
+                "goal": "T"
+              },
+              "prompt": "Feed `hpr` into `h : (P → R) → S` forward:",
+              "options": [
+                {
+                  "code": "have hs : S := hst hpr"
+                },
+                {
+                  "code": "have hs : S := h hpr"
+                },
+                {
+                  "code": "exact h hpr"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  },
+                  {
+                    "name": "hpr",
+                    "type": "P → R"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "S",
+                    "highlight": true
+                  }
+                ],
+                "goal": "T"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  },
+                  {
+                    "name": "hpr",
+                    "type": "P → R"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "S"
+                  }
+                ],
+                "goal": "T"
+              },
+              "prompt": "Close the final goal `⊢ T`:",
+              "options": [
+                {
+                  "code": "exact hs"
+                },
+                {
+                  "code": "exact h hpr"
+                },
+                {
+                  "code": "exact hst hs"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P Q R S T",
+                    "type": "Prop"
+                  },
+                  {
+                    "name": "hpq",
+                    "type": "P → Q"
+                  },
+                  {
+                    "name": "hqr",
+                    "type": "Q → R"
+                  },
+                  {
+                    "name": "h",
+                    "type": "(P → R) → S"
+                  },
+                  {
+                    "name": "hst",
+                    "type": "S → T"
+                  },
+                  {
+                    "name": "hpr",
+                    "type": "P → R"
+                  },
+                  {
+                    "name": "hs",
+                    "type": "S"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e18",
+          "kind": "order_lines",
+          "prompt": "Forward cascade: derive `B`, `C`, and `D` in sequence, then combine all three in `f`",
+          "subtitle": "Every step feeds the next — and the curried rule `f : B → C → D → E` needs all three derived facts!",
+          "theoremSignature": "theorem forward_cascade (A B C D E : Prop) (ha : A) (hab : A → B) (hbc : B → C) (hcd : C → D) (f : B → C → D → E) : E := by",
+          "hint": "Chain `hb : B`, `hc : C`, `hd : D` in strict dependency order, then pass `hb hc hd` to `f`.",
+          "explanation": "Each `have` unlocks the next link (`ha` → `hb` → `hc` → `hd`), and all three stay in context so `exact f hb hc hd` can use them together at the end.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have hb : B := hab ha",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have hc : C := hbc hb",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "have hd : D := hcd hc",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact f hb hc hd",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact f ha hb hc",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "have hd : D := hcd hb",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u2-l3-e19",
+          "kind": "fill_sorry",
+          "prompt": "Prove an intermediate lemma using a nested `have ... := by` tactic block",
+          "subtitle": "When an intermediate fact needs multiple steps, `have name : Prop := by` opens a mini tactic proof!",
+          "hint": "Start the tactic block with `by`, derive `hq : Q` using `hpq hp`, then apply `hqr` to `hq`.",
+          "explanation": "`have hpr : P → R := by` lets you prove `P → R` with tactics (`intro hp`, `have hq`, `exact hqr hq`), and once the indented block ends, `hpr : P → R` is ready for `exact h hpr`.",
+          "codeTemplate": "theorem have_by_subproof (P Q R S : Prop)\n    (hpq : P → Q) (hqr : Q → R) (h : (P → R) → S) : S := by\n  have hpr : P → R := ___0___\n    intro hp\n    have hq : Q := ___1___ hp\n    exact hqr ___2___\n  exact h hpr",
+          "answers": [
+            "by",
+            "hpq",
+            "hq"
+          ],
+          "choices": [
+            "by",
+            "hpq",
+            "hq",
+            "fun",
+            "hqr",
+            "hp"
+          ]
+        },
+        {
+          "id": "u2-l3-e20",
+          "kind": "assemble",
+          "prompt": "Chain anonymous `have` steps by advancing `this` from `Q` to `R`",
+          "subtitle": "Line 1 sets `this : Q`, and the final line runs `exact hrs this` (which expects `this : R`)!",
+          "editorTemplate": "theorem chain_this (P Q R S : Prop)\n    (hp : P) (hpq : P → Q) (hqr : Q → R) (hrs : R → S) : S := by\n  have : Q := hpq hp\n  {{answer}}\n  exact hrs this",
+          "hint": "Write an unnamed `have` (no hypothesis name before `:`) applying `hqr` to the previous `this`.",
+          "explanation": "A second unnamed `have : R := hqr this` (or `have := hqr this`) consumes the previous `this : Q` and rebinds `this` to `R`, so `exact hrs this` closes `⊢ S`!",
+          "answerTokens": [
+            "have",
+            ":",
+            "R",
+            ":=",
+            "hqr",
+            "this"
+          ],
+          "altAnswers": [
+            ["have", ":=", "hqr", "this"]
+          ],
+          "distractors": [
+            "hr",
+            "hpq",
+            "Q",
+            "exact"
           ]
         }
       ]

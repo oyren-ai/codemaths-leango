@@ -1,0 +1,4650 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-15",
+  "number": 11,
+  "title": "Verified Lists & Recursion",
+  "description": "Prove List length, append, map, and reverse theorems by structural induction, enforce invariants with Subtype and Fin, and verify tail-recursive functions with generalizing induction.",
+  "accentColor": "#f59e0b",
+  "intro": {
+    "overview": "Lists and recursion are the heart of functional code—and structural induction on `List α` (`| nil =>` and `| cons x xs ih =>`) is how you prove every list algorithm obeys its specification. In this unit, you will prove foundational `length`, `++`, `map`, and `reverse` laws from scratch, pack compile-time invariants into values with subtypes `{ x // P x }` and bounded indices `Fin n`, and master `induction ... generalizing` to verify fast tail-recursive accumulators!",
+    "mathToLean": [
+      {
+        "math": "Structural induction on a list",
+        "lean": "induction xs with | nil => ... | cons x xs ih => ...",
+        "note": "`ih` is your induction hypothesis for the tail `xs`"
+      },
+      {
+        "math": "Append base & step laws",
+        "lean": "List.nil_append  /  List.cons_append",
+        "note": "`[] ++ xs = xs` and `(x :: xs) ++ ys = x :: (xs ++ ys)`"
+      },
+      {
+        "math": "Functor & reversal identities",
+        "lean": "List.map_append  /  List.reverse_append",
+        "note": "`map` preserves `++`; `reverse` swaps the order of `++`"
+      },
+      {
+        "math": "Refinement type (value + proof)",
+        "lean": "{ x : α // P x }   (Subtype)",
+        "note": "Build with `⟨val, proof⟩`; read `.val` and `.property`"
+      },
+      {
+        "math": "Bounded natural index i < n",
+        "lean": "Fin n",
+        "note": "Carries `.val : Nat` and `.isLt : val < n`; equate via `Fin.ext`"
+      },
+      {
+        "math": "Generalize accumulator in induction",
+        "lean": "induction xs generalizing acc with",
+        "note": "Quantifies `∀ acc` inside `ih` so tail-recursive steps succeed"
+      }
+    ],
+    "watchOut": [
+      "`[] ++ xs = xs` holds by `rfl`, but `xs ++ [] = xs` needs `induction xs`! Because `++` recurses on its *left* list, always induct on `xs` (not `ys`) when proving facts about `xs ++ ys`.",
+      "When verifying a tail-recursive function like `sumAcc xs acc` or `List.reverseAux xs acc`, forgetting `generalizing acc` freezes `acc` in `ih` so `ih` cannot match the updated accumulator (`acc + x` or `x :: acc`)!",
+      "Linear arithmetic (`omega`) only reads hypotheses in your local context: when working with `s : { n : Nat // n > 0 }` or `i : Fin n`, first pull the invariant into context via `have h := s.property` or `have h := i.isLt`."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "induction xs with",
+      "mathMeaning": "Structural induction on `List α`: base case `[]` (`nil`) and step `x :: xs` (`cons`).",
+      "summary": "Splits a goal mentioning `xs : List α` into `| nil =>` (prove for `[]`) and `| cons x xs ih =>` (assuming `ih` holds for `xs`, prove it for `x :: xs`).",
+      "whenToUse": "Whenever proving universal properties about `List.length`, `++`, `map`, `filter`, or your own recursive list functions.",
+      "example": "theorem append_nil_ex {α : Type} (xs : List α) : xs ++ [] = xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih => rw [List.cons_append, ih]"
+    },
+    {
+      "tactic": "List.map & List.reverse laws",
+      "mathMeaning": "Algebraic laws for transforming and reversing sequences.",
+      "summary": "Key core Lean 4 lemmas: `List.map_cons`, `List.map_append`, `List.map_map`, `List.length_map`, `List.reverse_cons`, `List.reverse_append`, `List.reverse_reverse`, and `List.append_assoc`.",
+      "whenToUse": "When proving optimizations like loop fusion (`map_map`) or verifying reversal properties (`reverse_reverse`, `map_reverse`).",
+      "example": "theorem rev_rev_ex {α : Type} (xs : List α) : xs.reverse.reverse = xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>\n    rw [List.reverse_cons, List.reverse_append, ih]\n    rfl"
+    },
+    {
+      "tactic": "Subtype { x // P x } & Fin n",
+      "mathMeaning": "Values paired with a compile-time proof of an invariant (`⟨val, proof⟩`).",
+      "summary": "`{ x : α // P x }` (`Subtype`) bundles a value `.val` with a proof `.property : P val`. `Fin n` is a `Nat` with `.isLt : val < n`. Prove equality by comparing `.val` via `Subtype.ext` or `Fin.ext`.",
+      "whenToUse": "Whenever making invalid states (like zero divisors, empty lists, or out-of-bounds indices) impossible to construct.",
+      "example": "def posThree : { n : Nat // n > 0 } := ⟨3, by omega⟩\n\ntheorem fin1_eq (x : Fin 1) : x = ⟨0, by omega⟩ := by\n  apply Fin.ext\n  have h := x.isLt\n  omega"
+    },
+    {
+      "tactic": "induction xs generalizing acc with",
+      "mathMeaning": "Strengthen the induction hypothesis to `∀ acc, ...` before inducting.",
+      "summary": "Moves `acc` back into the goal as `∀ acc, ...` before running `induction xs`, so `ih` can be instantiated at a modified accumulator such as `acc + x` or `x :: acc`.",
+      "whenToUse": "Whenever proving correctness of tail-recursive accumulator functions (`reverseAux`, `foldl`, `sumAcc`, `factAcc`).",
+      "example": "def sumAcc : List Nat → Nat → Nat\n  | [], acc => acc\n  | x :: xs, acc => sumAcc xs (acc + x)\n\ndef sumList : List Nat → Nat\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ntheorem sumAcc_spec (xs : List Nat) (acc : Nat) : sumAcc xs acc = acc + sumList xs := by\n  induction xs generalizing acc with\n  | nil => simp [sumAcc, sumList]\n  | cons x xs ih =>\n    simp only [sumAcc, sumList]\n    rw [ih (acc + x)]\n    omega"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u15-l1",
+      "unitId": "unit-15",
+      "order": 4,
+      "title": "Induction on Lists",
+      "subtitle": "Proving length & append (++) theorems by structural induction",
+      "icon": "layers-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "induction xs with",
+        "List.length",
+        "List.nil_append",
+        "List.cons_append"
+      ],
+      "exercises": [
+        {
+          "id": "u15-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each fundamental `List` equation to what it says",
+          "subtitle": "In Lean 4, `List α` is inductively built from `[]` (`nil`) and `x :: xs` (`cons`), and both `length` and `++` recurse on the left.",
+          "hint": "`[] ++ xs = xs` holds by definition (`rfl`), while `(x :: xs).length` adds `1` to `xs.length`.",
+          "explanation": "Because `List.append` (`++`) pattern-matches on its *left* argument, `[] ++ xs` and `(x :: xs) ++ ys` reduce immediately by definition, while `xs ++ []` needs induction on `xs`.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "List.nil_append",
+              "right": "[] ++ xs = xs  (holds by rfl!)"
+            },
+            {
+              "id": "p2",
+              "left": "List.cons_append",
+              "right": "(x :: xs) ++ ys = x :: (xs ++ ys)"
+            },
+            {
+              "id": "p3",
+              "left": "List.length_nil",
+              "right": "[].length = 0"
+            },
+            {
+              "id": "p4",
+              "left": "List.length_cons",
+              "right": "(x :: xs).length = xs.length + 1"
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e2",
+          "kind": "predict_goal",
+          "prompt": "What subgoals does `induction xs` produce when proving `xs ++ [] = xs`?",
+          "subtitle": "Structural induction on `List α` has a base case `nil` (`[]`) and a step case `cons head tail tail_ih` (`head :: tail`).",
+          "hint": "In `case cons`, you receive the head, the tail, and the induction hypothesis `tail ++ [] = tail`.",
+          "explanation": "Just as `Nat` induction splits into `zero` and `succ n ih`, `List` induction splits into `nil` (base case `[]`) and `cons head tail ih` (assuming the claim for `tail`, prove it for `head :: tail`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "xs",
+                "type": "List α"
+              }
+            ],
+            "goal": "xs ++ [] = xs"
+          },
+          "appliedTactic": "induction xs",
+          "options": [
+            {
+              "caseLabel": "case cons (after case nil)",
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "head",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "tail",
+                  "type": "List α",
+                  "highlight": true
+                },
+                {
+                  "name": "tail_ih",
+                  "type": "tail ++ [] = tail",
+                  "highlight": true
+                }
+              ],
+              "goal": "head :: tail ++ [] = head :: tail"
+            },
+            {
+              "caseLabel": "case cons",
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "head",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "tail",
+                  "type": "List α",
+                  "highlight": true
+                }
+              ],
+              "goal": "head :: tail ++ [] = head :: tail"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l1-e3",
+          "kind": "tactic_step",
+          "prompt": "Finish the inductive step of `xs ++ [] = xs` from scratch",
+          "subtitle": "Pull `x ::` outside `++` with `List.cons_append` so the induction hypothesis `ih` matches!",
+          "theoremSignature": "theorem my_append_nil {α : Type} (xs : List α) : xs ++ [] = xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "First rewrite with `List.cons_append` to turn `(x :: xs) ++ []` into `x :: (xs ++ [])`, then rewrite with `ih`.",
+          "explanation": "`List.cons_append` exposes `xs ++ []` inside `x :: (xs ++ [])`, and `rw [ih]` rewrites it to `x :: xs`, closing the goal automatically!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs ++ [] = xs"
+                  }
+                ],
+                "goal": "x :: xs ++ [] = x :: xs"
+              },
+              "prompt": "Pull `x ::` outside `++` using `List.cons_append`:",
+              "options": [
+                {
+                  "code": "rw [List.cons_append]",
+                  "note": "Rewrites (x :: xs) ++ [] to x :: (xs ++ [])"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "xs ++ [] is blocked by x :: xs ++ []"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs ++ [] = xs"
+                  }
+                ],
+                "goal": "x :: (xs ++ []) = x :: xs"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs ++ [] = xs"
+                  }
+                ],
+                "goal": "x :: (xs ++ []) = x :: xs"
+              },
+              "prompt": "Apply the induction hypothesis `ih` to close the proof:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Replaces xs ++ [] with xs and closes x :: xs = x :: xs"
+                },
+                {
+                  "code": "rw [List.nil_append]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs ++ [] = xs"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e4",
+          "kind": "fill_sorry",
+          "prompt": "Complete the full structural induction proving `xs ++ [] = xs`",
+          "subtitle": "Fill in the `induction` keyword and both `List` constructor branch names (`nil` and `cons`).",
+          "hint": "Induct on `xs` with branches `| nil =>` and `| cons x xs ih =>`.",
+          "explanation": "Notice the asymmetry: `[] ++ xs = xs` is true by `rfl`, whereas `xs ++ [] = xs` requires `induction xs with | nil => ... | cons x xs ih => ...`.",
+          "codeTemplate": "theorem nil_append_rfl {α : Type} (xs : List α) : [] ++ xs = xs := by rfl\n\ntheorem append_nil_ind {α : Type} (xs : List α) : xs ++ [] = xs := by\n  ___0___ xs with\n  | ___1___ => rfl\n  | ___2___ x xs ih => rw [List.cons_append, ih]",
+          "answers": [
+            "induction",
+            "nil",
+            "cons"
+          ],
+          "choices": [
+            "induction",
+            "nil",
+            "cons",
+            "cases",
+            "zero",
+            "succ"
+          ]
+        },
+        {
+          "id": "u15-l1-e5",
+          "kind": "assemble",
+          "prompt": "Complete the inductive step of `xs ++ [] = xs` in a single `rw` line",
+          "subtitle": "Chain `List.cons_append` and `ih` inside `rw [...]`.",
+          "editorTemplate": "theorem append_nil_short {α : Type} (xs : List α) : xs ++ [] = xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih => {{answer}}",
+          "hint": "Write `rw [List.cons_append, ih]` to pull `x ::` out and immediately apply `ih`.",
+          "explanation": "Chaining `rw [List.cons_append, ih]` rewrites `(x :: xs) ++ []` to `x :: (xs ++ [])`, then to `x :: xs`, and closes the reflexive goal automatically.",
+          "answerTokens": [
+            "rw",
+            "[",
+            "List.cons_append,",
+            "ih",
+            "]"
+          ],
+          "distractors": [
+            "rfl",
+            "List.nil_append,",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l1-e6",
+          "kind": "order_lines",
+          "prompt": "Prove `(xs ++ ys).length = xs.length + ys.length` from scratch by induction on `xs`",
+          "subtitle": "Induct on the *left* list `xs` because `++` recurses on its left argument!",
+          "theoremSignature": "theorem my_length_append {α : Type} (xs ys : List α) : (xs ++ ys).length = xs.length + ys.length := by",
+          "hint": "In `nil`, simplify `([] ++ ys).length = 0 + ys.length` with `simp`. In `cons x xs ih`, unfold `List.cons_append` and `List.length_cons`, rewrite `ih`, and close with `omega` (or `Nat.succ_add`)!",
+          "explanation": "Inducting on `xs` matches the recursive structure of `++`: `[] ++ ys` reduces immediately, and `(x :: xs) ++ ys` reduces to `x :: (xs ++ ys)` so `ih` applies cleanly.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => simp",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [List.cons_append, List.length_cons, List.length_cons, ih]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "omega",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "induction ys with",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| cons x xs ih => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove list append associativity `(xs ++ ys) ++ zs = xs ++ (ys ++ zs)` from scratch",
+          "subtitle": "Finish the `cons x xs ih` step by pulling `x ::` out of every `++` and applying `ih`!",
+          "theoremSignature": "theorem my_append_assoc {α : Type} (xs ys zs : List α) :\n    (xs ++ ys) ++ zs = xs ++ (ys ++ zs) := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "First simplify all `x :: ... ++ ...` expressions with `simp only [List.cons_append]`, then close with `rw [ih]`!",
+          "explanation": "`simp only [List.cons_append]` pulls `x ::` to the outside on BOTH sides, turning the goal into `x :: (xs ++ ys ++ zs) = x :: (xs ++ (ys ++ zs))`, which `rw [ih]` closes immediately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys zs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys) ++ zs = xs ++ (ys ++ zs)"
+                  }
+                ],
+                "goal": "((x :: xs) ++ ys) ++ zs = (x :: xs) ++ (ys ++ zs)"
+              },
+              "prompt": "Pull `x ::` outside every `++` on both sides:",
+              "options": [
+                {
+                  "code": "simp only [List.cons_append]",
+                  "note": "Turns goal into x :: ((xs ++ ys) ++ zs) = x :: (xs ++ (ys ++ zs))"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "x :: blocks ih from matching"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys zs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys) ++ zs = xs ++ (ys ++ zs)"
+                  }
+                ],
+                "goal": "x :: ((xs ++ ys) ++ zs) = x :: (xs ++ (ys ++ zs))"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys zs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys) ++ zs = xs ++ (ys ++ zs)"
+                  }
+                ],
+                "goal": "x :: ((xs ++ ys) ++ zs) = x :: (xs ++ (ys ++ zs))"
+              },
+              "prompt": "Substitute `ih` to close the associativity proof:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Makes both sides identical and closes the goal"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys zs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys) ++ zs = xs ++ (ys ++ zs)"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [List.cons_append]` do inside the inductive step of `length_append`?",
+          "subtitle": "`List.cons_append` states `(x :: xs) ++ ys = x :: (xs ++ ys)`.",
+          "hint": "Only the expression inside `.length` on the left changes from `(x :: xs) ++ ys` to `x :: (xs ++ ys)`.",
+          "explanation": "Pulling `x ::` outside `++` exposes `(x :: (xs ++ ys)).length`, which lets `List.length_cons` peel off `+ 1` next!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "xs ys",
+                "type": "List α"
+              },
+              {
+                "name": "ih",
+                "type": "(xs ++ ys).length = xs.length + ys.length"
+              }
+            ],
+            "goal": "((x :: xs) ++ ys).length = (x :: xs).length + ys.length"
+          },
+          "appliedTactic": "rw [List.cons_append]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(xs ++ ys).length = xs.length + ys.length"
+                }
+              ],
+              "goal": "(x :: (xs ++ ys)).length = (x :: xs).length + ys.length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(xs ++ ys).length = xs.length + ys.length"
+                }
+              ],
+              "goal": "(xs ++ ys).length + 1 = xs.length + 1 + ys.length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l1-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove that `sumList` distributes over list concatenation: `sumList (xs ++ ys) = sumList xs + sumList ys`",
+          "subtitle": "Structural induction works on your own recursive list functions just like on built-in `List.length`!",
+          "hint": "Induct on `xs`. In `nil`, `0 + sumList ys = sumList ys` (`Nat.zero_add`). In `cons x xs ih`, unfold `List.cons_append` and `sumList`, rewrite `ih`, and associate `+`!",
+          "explanation": "`sumList (x :: (xs ++ ys))` reduces to `x + sumList (xs ++ ys)`, which by `ih` is `x + (sumList xs + sumList ys) = (x + sumList xs) + sumList ys`.",
+          "codeTemplate": "def sumList (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ntheorem sumList_append (xs ys : List Nat) : sumList (xs ++ ys) = sumList xs + sumList ys := by\n  ___0___ xs with\n  | nil => simp [sumList]\n  | cons x xs ih =>\n    simp only [List.cons_append, ___1___]\n    rw [___2___, Nat.add_assoc]",
+          "answers": [
+            "induction",
+            "sumList",
+            "ih"
+          ],
+          "choices": [
+            "induction",
+            "sumList",
+            "ih",
+            "cases",
+            "rfl",
+            "List.length_cons"
+          ]
+        },
+        {
+          "id": "u15-l1-e10",
+          "kind": "assemble",
+          "prompt": "Prove that any list of length `0` must be the empty list `[]`",
+          "subtitle": "Notice you only need `cases xs with` (no recursion needed!) plus `nomatch h` in the impossible `cons` case.",
+          "editorTemplate": "theorem eq_nil_of_length_eq_zero {α : Type} (xs : List α) (h : xs.length = 0) : xs = [] := by\n  {{answer}}",
+          "hint": "Split `xs` with `cases xs with`: `nil` closes by `rfl`, while `cons x xs` makes `h : xs.length + 1 = 0`, refuted by `nomatch h`!",
+          "explanation": "For `x :: xs`, `(x :: xs).length = xs.length + 1` is a `Nat.succ`, so `h : xs.length + 1 = 0` clashes with `0` and `nomatch h` closes it immediately.",
+          "answerTokens": [
+            "cases xs with",
+            "| nil => rfl",
+            "| cons x xs => nomatch h"
+          ],
+          "altAnswers": [
+            [
+              "cases xs with",
+              "| cons x xs => nomatch h",
+              "| nil => rfl"
+            ]
+          ],
+          "distractors": [
+            "induction xs with",
+            "| cons x xs ih => rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l1-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each list-induction pitfall to why it happens",
+          "subtitle": "Picking the right variable to induct on is half the battle in verified list proofs.",
+          "hint": "Look at which argument `++` and `List.length` match on first.",
+          "explanation": "Because `xs ++ ys` pattern-matches on `xs`, inducting on `xs` lets `[] ++ ys` and `(x :: xs) ++ ys` compute immediately, whereas inducting on `ys` gets stuck!",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Inducting on `ys` in `xs ++ ys`",
+              "right": "Gets stuck because `++` pattern-matches on its LEFT list `xs`"
+            },
+            {
+              "id": "p2",
+              "left": "Using `cases` instead of `induction` on `xs ++ [] = xs`",
+              "right": "Gives no `ih : xs ++ [] = xs` for the recursive tail"
+            },
+            {
+              "id": "p3",
+              "left": "Writing `xs ++ ys ++ zs`",
+              "right": "Left-associates to `(xs ++ ys) ++ zs` in Lean 4"
+            },
+            {
+              "id": "p4",
+              "left": "`h : (x :: xs).length = 0`",
+              "right": "Impossible because `xs.length + 1 ≠ 0` (`nomatch h` or `omega`)"
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove that `List.replicate n x` always has length `n`",
+          "subtitle": "Induct on the count `n : Nat`—finish the `succ n ih` step!",
+          "theoremSignature": "theorem my_length_replicate {α : Type} (n : Nat) (x : α) :\n    (List.replicate n x).length = n := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>",
+          "hint": "Unfold `List.replicate_succ` to turn `List.replicate (n + 1) x` into `x :: List.replicate n x`, then use `List.length_cons` and `ih`!",
+          "explanation": "`List.replicate_succ` peels off one copy `x :: List.replicate n x`, `List.length_cons` extracts `+ 1`, and `rw [ih]` finishes `n + 1 = n + 1`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "(List.replicate (n + 1) x).length = n + 1"
+              },
+              "prompt": "Unfold one step of `List.replicate (n + 1) x`:",
+              "options": [
+                {
+                  "code": "rw [List.replicate_succ]",
+                  "note": "Turns LHS into (x :: List.replicate n x).length"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "List.replicate n x is not visible yet"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "(x :: List.replicate n x).length = n + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "(x :: List.replicate n x).length = n + 1"
+              },
+              "prompt": "Peel off `+ 1` from `(x :: ...).length`:",
+              "options": [
+                {
+                  "code": "rw [List.length_cons]",
+                  "note": "Rewrites goal to (List.replicate n x).length + 1 = n + 1"
+                },
+                {
+                  "code": "rw [List.cons_append]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "(List.replicate n x).length + 1 = n + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "(List.replicate n x).length + 1 = n + 1"
+              },
+              "prompt": "Apply `ih` to close the proof:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Turns LHS into n + 1 and closes n + 1 = n + 1"
+                },
+                {
+                  "code": "rw [← ih]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.replicate n x).length = n"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e13",
+          "kind": "order_lines",
+          "prompt": "Prove that doubling every number in a list doubles `sumList`",
+          "subtitle": "Unfold `List.map_cons` and `sumList`, apply `ih`, and finish the linear arithmetic with `omega`!",
+          "theoremSignature": "def sumList : List Nat → Nat\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ntheorem sumList_double (xs : List Nat) : sumList (xs.map (fun x => 2 * x)) = 2 * sumList xs := by",
+          "hint": "Induct on `xs`. In `nil`, `rfl` works. In `cons x xs ih`, unfold `List.map_cons` and `sumList`, rewrite `ih`, and close `2 * x + 2 * sumList xs = 2 * (x + sumList xs)` with `omega`!",
+          "explanation": "Induction reduces the whole-list specification to one element: `2 * x + 2 * sumList xs = 2 * (x + sumList xs)`, which `omega` proves immediately.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "simp only [List.map_cons, sumList]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "rw [ih]; omega",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| cons x xs ih => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove that if `xs ++ ys = []`, then both `xs = []` and `ys = []`",
+          "subtitle": "Case-split `xs`: `nil` simplifies `[] ++ ys` to `ys`, while `cons x xs` makes `(x :: xs) ++ ys = []` impossible!",
+          "hint": "Use `cases xs with`, return `⟨rfl, h⟩` in the `nil` case, and refute `h : x :: (xs ++ ys) = []` with `nomatch h` in the `cons` case!",
+          "explanation": "A concatenation is empty if and only if both halves are empty. `cases xs` separates the valid `nil` case from the impossible `cons` case cleanly.",
+          "codeTemplate": "theorem append_eq_nil {α : Type} {xs ys : List α} (h : xs ++ ys = []) : xs = [] ∧ ys = [] := by\n  ___0___ xs with\n  | nil => exact ⟨___1___, h⟩\n  | cons x xs => ___2___ h",
+          "answers": [
+            "cases",
+            "rfl",
+            "nomatch"
+          ],
+          "choices": [
+            "cases",
+            "rfl",
+            "nomatch",
+            "induction",
+            "injection",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [List.length_append]` produce on `(xs ++ ys ++ zs).length = xs.length + ys.length + zs.length`?",
+          "subtitle": "Remember `xs ++ ys ++ zs` parses as `(xs ++ ys) ++ zs`!",
+          "hint": "The outermost `++` is `(xs ++ ys) ++ zs`, so `List.length_append` splits off `+ zs.length` first.",
+          "explanation": "Because `++` is left-associative, `rw [List.length_append]` splits `((xs ++ ys) ++ zs).length` into `(xs ++ ys).length + zs.length` (and a second `rw [List.length_append]` finishes the goal!).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "xs ys zs",
+                "type": "List α"
+              }
+            ],
+            "goal": "(xs ++ ys ++ zs).length = xs.length + ys.length + zs.length"
+          },
+          "appliedTactic": "rw [List.length_append]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "xs ys zs",
+                  "type": "List α"
+                }
+              ],
+              "goal": "(xs ++ ys).length + zs.length = xs.length + ys.length + zs.length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "xs ys zs",
+                  "type": "List α"
+                }
+              ],
+              "goal": "xs.length + (ys ++ zs).length = xs.length + ys.length + zs.length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l1-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove filtering never increases a list's length: `(xs.filter p).length ≤ xs.length`",
+          "subtitle": "In the `cons x xs ih` step, unfold `List.filter_cons` and split on whether `p x` is `false` or `true`!",
+          "theoremSignature": "theorem my_length_filter_le {α : Type} (p : α → Bool) (xs : List α) :\n    (xs.filter p).length ≤ xs.length := by\n  induction xs with\n  | nil => simp\n  | cons x xs ih =>",
+          "hint": "Unfold `List.filter_cons`, split on `p x` with `cases p x`, then close the `false` branch (dropped `x`) and `true` branch (kept `x`) using `simp; omega`!",
+          "explanation": "When `p x = false`, `filter` drops `x` so `(xs.filter p).length ≤ xs.length + 1`. When `p x = true`, `filter` keeps `x` so `(xs.filter p).length + 1 ≤ xs.length + 1`. Both follow immediately from `ih` via `omega`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "((x :: xs).filter p).length ≤ (x :: xs).length"
+              },
+              "prompt": "Unfold `filter` on `x :: xs`:",
+              "options": [
+                {
+                  "code": "simp only [List.filter_cons]",
+                  "note": "Exposes the `if p x = true then x :: ... else ...` branch"
+                },
+                {
+                  "code": "omega",
+                  "note": "Cannot see inside List.filter"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(match p x with | true => x :: xs.filter p | false => xs.filter p).length ≤ (x :: xs).length"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(match p x with | true => x :: xs.filter p | false => xs.filter p).length ≤ (x :: xs).length"
+              },
+              "prompt": "Case-split on the Boolean predicate `p x`:",
+              "options": [
+                {
+                  "code": "cases p x",
+                  "note": "Splits into case false (x dropped) and case true (x kept)"
+                },
+                {
+                  "code": "cases x"
+                },
+                {
+                  "code": "rw [ih]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case false (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(xs.filter p).length ≤ (x :: xs).length"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case false (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(xs.filter p).length ≤ (x :: xs).length"
+              },
+              "prompt": "Close `case false` (`x` dropped):",
+              "options": [
+                {
+                  "code": "simp; omega",
+                  "note": "Unfolds length_cons and closes from ih"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "exact ih"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case true (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(x :: xs.filter p).length ≤ (x :: xs).length"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case true (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "(x :: xs.filter p).length ≤ (x :: xs).length"
+              },
+              "prompt": "Close `case true` (`x` kept):",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "simp; omega",
+                  "note": "Turns both lengths into + 1 and closes from ih"
+                },
+                {
+                  "code": "nomatch ih"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case true",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs.filter p).length ≤ xs.length"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove `List.filter` distributes over `++` from scratch",
+          "subtitle": "Induct on `xs` and split `p x` inside `cons x xs ih` so both `true` and `false` branches match `ih`!",
+          "theoremSignature": "theorem my_filter_append {α : Type} (p : α → Bool) (xs ys : List α) :\n    (xs ++ ys).filter p = xs.filter p ++ ys.filter p := by",
+          "hint": "In `nil`, `rfl` works. In `cons x xs ih`, unfold `List.cons_append` and `List.filter_cons`, then run `cases p x <;> simp [ih]`!",
+          "explanation": "Whether `p x` is `true` (prepends `x ::` on both sides) or `false` (drops `x` on both sides), rewriting with `ih` makes both sides identical.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "simp only [List.cons_append, List.filter_cons]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "cases p x <;> simp [ih]",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| cons x xs ih => rw [ih]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l1-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove left cancellation of list append (`xs ++ ys = xs ++ zs → ys = zs`)",
+          "subtitle": "Combine structural induction on `xs` with constructor `injection`!",
+          "editorTemplate": "theorem my_append_cancel_left {α : Type} (xs ys zs : List α)\n    (h : xs ++ ys = xs ++ zs) : ys = zs := by\n  induction xs with\n  | nil => exact h\n  | cons x xs ih => {{answer}}",
+          "hint": "Peel off `x ::` from `h : x :: (xs ++ ys) = x :: (xs ++ zs)` using `injection h with _ htail`, then hand `htail` to `ih`!",
+          "explanation": "Because `(x :: xs) ++ ys` reduces definitionally to `x :: (xs ++ ys)`, `injection h with _ htail` strips the shared head `x` and leaves `htail : xs ++ ys = xs ++ zs`, which `ih` closes!",
+          "answerTokens": [
+            "injection h with _ htail;",
+            "exact ih htail"
+          ],
+          "distractors": [
+            "nomatch h;",
+            "rfl",
+            "exact h"
+          ]
+        },
+        {
+          "id": "u15-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove membership in a concatenation (`a ∈ xs ++ ys ↔ a ∈ xs ∨ a ∈ ys`) from scratch",
+          "subtitle": "Induct on `xs` and unpack `List.mem_cons` in the inductive step!",
+          "hint": "In `nil`, `a ∈ []` is `False` so `simp` closes `a ∈ ys ↔ False ∨ a ∈ ys`. In `cons x xs ih`, unfold `List.cons_append` and `List.mem_cons`, rewrite `ih`, and associate `∨`!",
+          "explanation": "Membership in `x :: xs ++ ys` means `a = x ∨ a ∈ xs ++ ys`, which by `ih` is `a = x ∨ (a ∈ xs ∨ a ∈ ys)`, equivalent by `or_assoc` to `(a = x ∨ a ∈ xs) ∨ a ∈ ys`!",
+          "codeTemplate": "theorem my_mem_append {α : Type} (a : α) (xs ys : List α) :\n    a ∈ xs ++ ys ↔ a ∈ xs ∨ a ∈ ys := by\n  ___0___ xs with\n  | nil => simp\n  | cons x xs ih =>\n    simp only [List.cons_append, List.mem_cons, ___1___]\n    exact ___2___.symm",
+          "answers": [
+            "induction",
+            "ih",
+            "or_assoc"
+          ],
+          "choices": [
+            "induction",
+            "ih",
+            "or_assoc",
+            "cases",
+            "and_assoc",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u15-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove `xs.take n ++ xs.drop n = xs` for EVERY list `xs` and index `n`!",
+          "subtitle": "Notice `take` and `drop` recurse on BOTH `xs` and `n` simultaneously—so we induct on `xs` generalizing `n`, then split `n` inside `cons x xs ih`!",
+          "theoremSignature": "theorem my_take_append_drop {α : Type} (xs : List α) (n : Nat) :\n    xs.take n ++ xs.drop n = xs := by\n  induction xs generalizing n with\n  | nil => simp\n  | cons x xs ih =>",
+          "hint": "Split `n` with `cases n` (`zero` leaves `[] ++ (x :: xs) = x :: xs`, closed by `rfl`; `succ k` unfolds `List.take_succ_cons`, `List.drop_succ_cons`, `List.cons_append`, and closes via `ih k`!).",
+          "explanation": "Inducting on `xs` while generalizing `n` gives `ih : ∀ n, xs.take n ++ xs.drop n = xs`. Splitting `n` into `0` and `k + 1` lets us apply `ih k` on the shrunk index `k`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  },
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(x :: xs).take n ++ (x :: xs).drop n = x :: xs"
+              },
+              "prompt": "Split `n` into `0` and `k + 1` so `take` and `drop` can compute:",
+              "options": [
+                {
+                  "code": "cases n",
+                  "note": "Splits into n = 0 and n = succ k"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "take/drop on x :: xs needs to know whether n is 0 or succ"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case zero (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  }
+                ],
+                "goal": "(x :: xs).take 0 ++ (x :: xs).drop 0 = x :: xs"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case zero (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  }
+                ],
+                "goal": "(x :: xs).take 0 ++ (x :: xs).drop 0 = x :: xs"
+              },
+              "prompt": "Close `case zero` (`take 0` is `[]`, `drop 0` is `x :: xs`):",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "[] ++ (x :: xs) computes directly to x :: xs"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "exact ih 0"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  },
+                  {
+                    "name": "k",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(x :: xs).take (k + 1) ++ (x :: xs).drop (k + 1) = x :: xs"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  },
+                  {
+                    "name": "k",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(x :: xs).take (k + 1) ++ (x :: xs).drop (k + 1) = x :: xs"
+              },
+              "prompt": "Simplify `take (k + 1)`, `drop (k + 1)`, and apply `ih`:",
+              "options": [
+                {
+                  "code": "simp [ih]",
+                  "note": "Simplifies to x :: (xs.take k ++ xs.drop k) = x :: xs and closes via ih k!"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (n : Nat), xs.take n ++ xs.drop n = xs"
+                  },
+                  {
+                    "name": "k",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u15-l2",
+      "unitId": "unit-15",
+      "order": 5,
+      "title": "Proving map & reverse Laws",
+      "subtitle": "List.map_append, map_map, reverse_append & reverse_reverse",
+      "icon": "repeat-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "List.map",
+        "List.reverse",
+        "List.append_assoc",
+        "List.length_map"
+      ],
+      "exercises": [
+        {
+          "id": "u15-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each classic `List.map` and `List.reverse` law to its mathematical meaning",
+          "subtitle": "These four equations form the algebraic backbone of verified list pipelines.",
+          "hint": "`map` preserves `++` and fuses compositions (`g ∘ f`), while `reverse` flips the order of `++` and cancels itself when applied twice.",
+          "explanation": "`List.map_append` and `List.map_map` are functor laws for lists; `List.reverse_append` is an anti-homomorphism (it swaps `xs` and `ys`!); and `List.reverse_reverse` says `reverse` is an involution.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "List.map_append",
+              "right": "map f (xs ++ ys) = map f xs ++ map f ys"
+            },
+            {
+              "id": "p2",
+              "left": "List.map_map",
+              "right": "map g (map f xs) = map (g ∘ f) xs"
+            },
+            {
+              "id": "p3",
+              "left": "List.reverse_append",
+              "right": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+            },
+            {
+              "id": "p4",
+              "left": "List.reverse_reverse",
+              "right": "xs.reverse.reverse = xs"
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e2",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [List.map_cons]` produce inside the proof of `(xs.map f).length = xs.length`?",
+          "subtitle": "`List.map_cons` says `List.map f (x :: xs) = f x :: List.map f xs`.",
+          "hint": "Only `List.map f (x :: xs)` on the left side expands into `f x :: List.map f xs`.",
+          "explanation": "Exposing the outer `::` via `List.map_cons` lets `List.length_cons` turn both sides into `... + 1`, ready for `ih`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α β",
+                "type": "Type"
+              },
+              {
+                "name": "f",
+                "type": "α → β"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "xs",
+                "type": "List α"
+              },
+              {
+                "name": "ih",
+                "type": "(List.map f xs).length = xs.length"
+              }
+            ],
+            "goal": "(List.map f (x :: xs)).length = (x :: xs).length"
+          },
+          "appliedTactic": "rw [List.map_cons]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                },
+                {
+                  "name": "f",
+                  "type": "α → β"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(List.map f xs).length = xs.length"
+                }
+              ],
+              "goal": "(f x :: List.map f xs).length = (x :: xs).length"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                },
+                {
+                  "name": "f",
+                  "type": "α → β"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(List.map f xs).length = xs.length"
+                }
+              ],
+              "goal": "(List.map f xs).length + 1 = xs.length + 1"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l2-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove `List.length_map` from scratch: mapping `f` never changes a list's length",
+          "subtitle": "Finish the `cons x xs ih` step by unfolding `List.map_cons`, then `List.length_cons`, then `ih`!",
+          "theoremSignature": "theorem my_length_map {α β : Type} (f : α → β) (xs : List α) :\n    (List.map f xs).length = xs.length := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "Run `rw [List.map_cons]`, then `rw [List.length_cons, List.length_cons]`, then `rw [ih]`.",
+          "explanation": "`List.map_cons` produces `f x :: List.map f xs`, `List.length_cons` peels `+ 1` on both sides, and `rw [ih]` closes `(List.map f xs).length + 1 = xs.length + 1`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "(List.map f (x :: xs)).length = (x :: xs).length"
+              },
+              "prompt": "Unfold `List.map` on `x :: xs`:",
+              "options": [
+                {
+                  "code": "rw [List.map_cons]",
+                  "note": "Exposes f x :: List.map f xs"
+                },
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "(f x :: List.map f xs).length = (x :: xs).length"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "(f x :: List.map f xs).length = (x :: xs).length"
+              },
+              "prompt": "Unfold `.length` on both `cons` lists:",
+              "options": [
+                {
+                  "code": "rw [List.length_cons, List.length_cons]",
+                  "note": "Rewrites both sides to ... + 1"
+                },
+                {
+                  "code": "rw [List.nil_append]"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "(List.map f xs).length + 1 = xs.length + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "(List.map f xs).length + 1 = xs.length + 1"
+              },
+              "prompt": "Apply `ih` to finish:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Turns LHS into xs.length + 1 and closes the goal"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(List.map f xs).length = xs.length"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove the functor identity law `List.map id xs = xs` from scratch",
+          "subtitle": "Induct on `xs` and use `List.map_cons` and `ih` in the `cons` case.",
+          "hint": "Use `induction`, then `List.map_cons` and `ih` (remember `id x = x` holds by definition!).",
+          "explanation": "Because `id x` reduces definitionally to `x`, `rw [List.map_cons, ih]` turns `List.map id (x :: xs)` into `id x :: xs`, which is definitionally `x :: xs`!",
+          "codeTemplate": "theorem my_map_id {α : Type} (xs : List α) : List.map id xs = xs := by\n  ___0___ xs with\n  | nil => rfl\n  | cons x xs ih => rw [___1___, ___2___]; rfl",
+          "answers": [
+            "induction",
+            "List.map_cons",
+            "ih"
+          ],
+          "choices": [
+            "induction",
+            "List.map_cons",
+            "ih",
+            "cases",
+            "List.cons_append",
+            "List.reverse_cons"
+          ]
+        },
+        {
+          "id": "u15-l2-e5",
+          "kind": "assemble",
+          "prompt": "Prove that reversing a singleton list `[x]` leaves `[x]` unchanged",
+          "subtitle": "Chain `List.reverse_cons`, `List.reverse_nil`, and `List.nil_append`!",
+          "editorTemplate": "theorem rev_singleton {α : Type} (x : α) : [x].reverse = [x] := by\n  {{answer}}",
+          "hint": "Rewrite with `[List.reverse_cons, List.reverse_nil, List.nil_append]` to turn `(x :: []).reverse` into `[] ++ [x]` and then `[x]`.",
+          "explanation": "`[x]` is `x :: []`, so `List.reverse_cons` gives `[].reverse ++ [x]`, `List.reverse_nil` gives `[] ++ [x]`, and `List.nil_append` closes `[x] = [x]`!",
+          "answerTokens": [
+            "rw",
+            "[",
+            "List.reverse_cons,",
+            "List.reverse_nil,",
+            "List.nil_append",
+            "]"
+          ],
+          "distractors": [
+            "List.append_nil,",
+            "List.map_cons,",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l2-e6",
+          "kind": "order_lines",
+          "prompt": "Prove `List.map_append` from scratch: `List.map f (xs ++ ys) = List.map f xs ++ List.map f ys`",
+          "subtitle": "Induct on `xs` and pull `x ::` out on both sides before applying `ih`.",
+          "theoremSignature": "theorem my_map_append {α β : Type} (f : α → β) (xs ys : List α) :\n    List.map f (xs ++ ys) = List.map f xs ++ List.map f ys := by",
+          "hint": "In `nil`, `rfl` works directly. In `cons x xs ih`, unfold `List.cons_append` and `List.map_cons`, then rewrite with `ih`!",
+          "explanation": "Both `(x :: xs) ++ ys` and `List.map f (x :: xs)` unfold immediately on `cons`, exposing `f x :: List.map f (xs ++ ys) = f x :: (List.map f xs ++ List.map f ys)`, closed by `ih`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "simp only [List.cons_append, List.map_cons]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "rw [ih]",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "induction ys with",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| cons x xs ih => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove `List.map_map` (loop fusion!) from scratch: `map g (map f xs) = map (g ∘ f) xs`",
+          "subtitle": "Fusing two `map` passes into one eliminates intermediate list allocation—prove it is 100% behavior-preserving!",
+          "theoremSignature": "theorem my_map_map {α β γ : Type} (g : β → γ) (f : α → β) (xs : List α) :\n    List.map g (List.map f xs) = List.map (g ∘ f) xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "Unfold `List.map_cons` across both sides (`simp only [List.map_cons, Function.comp_apply]`), then finish with `rw [ih]`!",
+          "explanation": "`List.map_cons` turns the left side into `g (f x) :: List.map g (List.map f xs)` and the right side into `(g ∘ f) x :: List.map (g ∘ f) xs`. After `Function.comp_apply`, `rw [ih]` closes the goal!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "List.map g (List.map f xs) = List.map (g ∘ f) xs"
+                  }
+                ],
+                "goal": "List.map g (List.map f (x :: xs)) = List.map (g ∘ f) (x :: xs)"
+              },
+              "prompt": "Unfold all three `List.map` calls on `cons` and expand `(g ∘ f) x`:",
+              "options": [
+                {
+                  "code": "simp only [List.map_cons, Function.comp_apply]",
+                  "note": "Reduces to g (f x) :: List.map g (List.map f xs) = g (f x) :: List.map (g ∘ f) xs"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "x :: xs blocks ih"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "List.map g (List.map f xs) = List.map (g ∘ f) xs"
+                  }
+                ],
+                "goal": "g (f x) :: List.map g (List.map f xs) = g (f x) :: List.map (g ∘ f) xs"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "List.map g (List.map f xs) = List.map (g ∘ f) xs"
+                  }
+                ],
+                "goal": "g (f x) :: List.map g (List.map f xs) = g (f x) :: List.map (g ∘ f) xs"
+              },
+              "prompt": "Close the goal using `ih`:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Replaces List.map g (List.map f xs) and closes the equality"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β γ",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "g",
+                    "type": "β → γ"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "List.map g (List.map f xs) = List.map (g ∘ f) xs"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [List.reverse_cons]` do to `(x :: (xs ++ ys)).reverse = ys.reverse ++ (x :: xs).reverse`?",
+          "subtitle": "`List.reverse_cons` states `(a :: as).reverse = as.reverse ++ [a]`.",
+          "hint": "`rw` rewrites the first matching `(a :: as).reverse` on the left side.",
+          "explanation": "`rw [List.reverse_cons]` moves `x` to the back as `(xs ++ ys).reverse ++ [x]`, exposing `(xs ++ ys).reverse` so `ih` can fire immediately!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "xs ys",
+                "type": "List α"
+              },
+              {
+                "name": "ih",
+                "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+              }
+            ],
+            "goal": "(x :: (xs ++ ys)).reverse = ys.reverse ++ (x :: xs).reverse"
+          },
+          "appliedTactic": "rw [List.reverse_cons]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                }
+              ],
+              "goal": "(xs ++ ys).reverse ++ [x] = ys.reverse ++ (x :: xs).reverse"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                }
+              ],
+              "goal": "x :: (xs ++ ys).reverse = ys.reverse ++ (x :: xs).reverse"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove `xs.reverse.length = xs.length` from scratch",
+          "subtitle": "Unfold `(x :: xs).reverse` with `List.reverse_cons`, split `.length` across `++` with `List.length_append`, and apply `ih`!",
+          "hint": "Fill in `List.reverse_cons`, `List.length_append`, and `ih`.",
+          "explanation": "`(x :: xs).reverse.length` becomes `(xs.reverse ++ [x]).length = xs.reverse.length + 1 = xs.length + 1 = (x :: xs).length`!",
+          "codeTemplate": "theorem my_length_reverse {α : Type} (xs : List α) : xs.reverse.length = xs.length := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>\n    rw [___0___, ___1___, ___2___]\n    rfl",
+          "answers": [
+            "List.reverse_cons",
+            "List.length_append",
+            "ih"
+          ],
+          "choices": [
+            "List.reverse_cons",
+            "List.length_append",
+            "ih",
+            "List.map_cons",
+            "List.append_assoc",
+            "List.reverse_nil"
+          ]
+        },
+        {
+          "id": "u15-l2-e10",
+          "kind": "assemble",
+          "prompt": "Prove `(xs ++ [x]).reverse = x :: xs.reverse` using `List.reverse_append`",
+          "subtitle": "Notice how `List.reverse_append` moves `[x].reverse` to the front as `[x] ++ xs.reverse = x :: xs.reverse`!",
+          "editorTemplate": "theorem reverse_append_singleton {α : Type} (xs : List α) (x : α) :\n    (xs ++ [x]).reverse = x :: xs.reverse := by\n  {{answer}}",
+          "hint": "Rewrite with `List.reverse_append` and finish with `rfl` (chaining with `;`).",
+          "explanation": "`rw [List.reverse_append]` turns `(xs ++ [x]).reverse` into `[x].reverse ++ xs.reverse`, which computes definitionally to `x :: xs.reverse`!",
+          "answerTokens": [
+            "rw",
+            "[List.reverse_append];",
+            "rfl"
+          ],
+          "distractors": [
+            "rw",
+            "[List.reverse_cons];",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l2-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each step in the `reverse_append` / `reverse_reverse` dependency chain to why it is needed",
+          "subtitle": "Good formal proofs build small, reusable helper lemmas in the right dependency order!",
+          "hint": "`reverse_cons` peels a head to the end; `append_assoc` regroups `++`; `reverse_append` enables `reverse_reverse`!",
+          "explanation": "Trying to prove `xs.reverse.reverse = xs` directly gets stuck on `(xs.reverse ++ [x]).reverse`—which is why proving `reverse_append` first unlocks `reverse_reverse` effortlessly!",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "List.reverse_cons",
+              "right": "Turns (x :: xs).reverse into xs.reverse ++ [x]"
+            },
+            {
+              "id": "p2",
+              "left": "List.append_assoc",
+              "right": "Regroups (ys.reverse ++ xs.reverse) ++ [x] in reverse_append"
+            },
+            {
+              "id": "p3",
+              "left": "List.reverse_append",
+              "right": "Unlocks (xs.reverse ++ [x]).reverse in reverse_reverse"
+            },
+            {
+              "id": "p4",
+              "left": "List.append_nil",
+              "right": "Closes the nil base case ys.reverse = ys.reverse ++ []"
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove `List.reverse_append` from scratch: `(xs ++ ys).reverse = ys.reverse ++ xs.reverse`",
+          "subtitle": "Walk step-by-step through the classic `cons x xs ih` proof!",
+          "theoremSignature": "theorem my_reverse_append {α : Type} (xs ys : List α) :\n    (xs ++ ys).reverse = ys.reverse ++ xs.reverse := by\n  induction xs with\n  | nil => simp\n  | cons x xs ih =>",
+          "hint": "Pull `x ::` out (`List.cons_append`), peel `reverse` on the left (`List.reverse_cons`), substitute `ih`, peel `reverse` on the right (`List.reverse_cons`), and reassociate `++` (`List.append_assoc`)!",
+          "explanation": "Every single rewrite plays a clear algebraic role: `cons_append` → `reverse_cons` → `ih` → `reverse_cons` → `append_assoc`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "((x :: xs) ++ ys).reverse = ys.reverse ++ (x :: xs).reverse"
+              },
+              "prompt": "Pull `x ::` outside `++` and apply `List.reverse_cons` on the left:",
+              "options": [
+                {
+                  "code": "rw [List.cons_append, List.reverse_cons]",
+                  "note": "Turns LHS into (xs ++ ys).reverse ++ [x]"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "xs ++ ys is hidden inside (x :: xs) ++ ys"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "(xs ++ ys).reverse ++ [x] = ys.reverse ++ (x :: xs).reverse"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "(xs ++ ys).reverse ++ [x] = ys.reverse ++ (x :: xs).reverse"
+              },
+              "prompt": "Apply `ih` on the left and expand `(x :: xs).reverse` on the right:",
+              "options": [
+                {
+                  "code": "rw [ih, List.reverse_cons]",
+                  "note": "Produces (ys.reverse ++ xs.reverse) ++ [x] = ys.reverse ++ (xs.reverse ++ [x])"
+                },
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [List.append_nil]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "(ys.reverse ++ xs.reverse) ++ [x] = ys.reverse ++ (xs.reverse ++ [x])"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "(ys.reverse ++ xs.reverse) ++ [x] = ys.reverse ++ (xs.reverse ++ [x])"
+              },
+              "prompt": "Regroup the parentheses to finish:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "rw [List.append_assoc]",
+                  "note": "Matches both sides identically and closes the goal!"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "(xs ++ ys).reverse = ys.reverse ++ xs.reverse"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Prove `List.reverse_reverse` from scratch: reversing a list twice recovers the original list",
+          "subtitle": "Put the induction and rewrite chain in exact logical order!",
+          "theoremSignature": "theorem my_reverse_reverse {α : Type} (xs : List α) : xs.reverse.reverse = xs := by",
+          "hint": "Induct on `xs`. In `cons x xs ih`, expand the inner `(x :: xs).reverse` via `List.reverse_cons`, distribute the outer `reverse` via `List.reverse_append`, apply `ih`, and close `[x].reverse ++ xs = x :: xs` with `rfl`!",
+          "explanation": "`(x :: xs).reverse.reverse` → `(xs.reverse ++ [x]).reverse` → `[x].reverse ++ xs.reverse.reverse` → `[x].reverse ++ xs` → `x :: xs` (`rfl`)!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [List.reverse_cons, List.reverse_append, ih]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "rfl",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [List.reverse_append, List.reverse_cons, ih]",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove `List.map` commutes with `List.reverse`: `List.map f xs.reverse = (List.map f xs).reverse`",
+          "subtitle": "Whether you reverse first and map second, or map first and reverse second, the result is always identical!",
+          "hint": "In `cons x xs ih`, unfold `List.reverse_cons` on the left, distribute `map` with `List.map_append`, substitute `ih`, and unfold `List.map_cons` + `List.reverse_cons` on the right!",
+          "explanation": "Rewriting `List.reverse_cons`, `List.map_append`, `ih`, `List.map_cons`, and `List.reverse_cons` aligns both sides to `(List.map f xs).reverse ++ [f x]`!",
+          "codeTemplate": "theorem my_map_reverse {α β : Type} (f : α → β) (xs : List α) :\n    List.map f xs.reverse = (List.map f xs).reverse := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>\n    rw [___0___, ___1___, ___2___]\n    simp [List.map_cons, List.reverse_cons]",
+          "answers": [
+            "List.reverse_cons",
+            "List.map_append",
+            "ih"
+          ],
+          "choices": [
+            "List.reverse_cons",
+            "List.map_append",
+            "ih",
+            "List.reverse_append",
+            "List.map_map",
+            "List.append_assoc"
+          ]
+        },
+        {
+          "id": "u15-l2-e15",
+          "kind": "predict_goal",
+          "prompt": "Inside `reverse_reverse`, what does `rw [List.reverse_append]` produce on `(xs.reverse ++ [x]).reverse = x :: xs`?",
+          "subtitle": "Remember `List.reverse_append` swaps the order of the two appended lists!",
+          "hint": "`[x]` moves to the front as `[x].reverse`, followed by `++ xs.reverse.reverse`.",
+          "explanation": "`(xs.reverse ++ [x]).reverse` becomes `[x].reverse ++ xs.reverse.reverse`, where `ih` immediately simplifies `xs.reverse.reverse` to `xs`!",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "xs",
+                "type": "List α"
+              },
+              {
+                "name": "ih",
+                "type": "xs.reverse.reverse = xs"
+              }
+            ],
+            "goal": "(xs.reverse ++ [x]).reverse = x :: xs"
+          },
+          "appliedTactic": "rw [List.reverse_append]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "xs.reverse.reverse = xs"
+                }
+              ],
+              "goal": "[x].reverse ++ xs.reverse.reverse = x :: xs"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "xs.reverse.reverse = xs"
+                }
+              ],
+              "goal": "xs.reverse.reverse ++ [x].reverse = x :: xs"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l2-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove `List.reverse` is injective (`xs.reverse = ys.reverse → xs = ys`) WITHOUT induction!",
+          "subtitle": "Apply `List.reverse` to both sides of `h` using `congrArg List.reverse`, then cancel double-reverse!",
+          "theoremSignature": "theorem my_reverse_inj {α : Type} {xs ys : List α} (h : xs.reverse = ys.reverse) : xs = ys := by",
+          "hint": "Form `have h2 := congrArg List.reverse h`, rewrite `List.reverse_reverse` twice at `h2`, and finish with `exact h2`!",
+          "explanation": "Any involution (`f (f x) = x`) is automatically injective without needing induction: apply `f` to `f x = f y` via `congrArg` and cancel!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  }
+                ],
+                "goal": "xs = ys"
+              },
+              "prompt": "Apply `List.reverse` to both sides of `h`:",
+              "options": [
+                {
+                  "code": "have h2 := congrArg List.reverse h",
+                  "note": "Adds h2 : xs.reverse.reverse = ys.reverse.reverse"
+                },
+                {
+                  "code": "injection h",
+                  "note": "reverse is a function, not a constructor!"
+                },
+                {
+                  "code": "rw [h]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "xs.reverse.reverse = ys.reverse.reverse",
+                    "highlight": true
+                  }
+                ],
+                "goal": "xs = ys"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "xs.reverse.reverse = ys.reverse.reverse"
+                  }
+                ],
+                "goal": "xs = ys"
+              },
+              "prompt": "Cancel both double reverses inside `h2`:",
+              "options": [
+                {
+                  "code": "rw [List.reverse_reverse, List.reverse_reverse] at h2",
+                  "note": "Simplifies h2 to xs = ys"
+                },
+                {
+                  "code": "rw [List.reverse_append] at h2"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "xs = ys",
+                    "highlight": true
+                  }
+                ],
+                "goal": "xs = ys"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "xs = ys"
+                  }
+                ],
+                "goal": "xs = ys"
+              },
+              "prompt": "Close the goal with `h2`:",
+              "options": [
+                {
+                  "code": "exact h2",
+                  "note": "Matches ⊢ xs = ys directly"
+                },
+                {
+                  "code": "exact h"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "xs ys",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "h",
+                    "type": "xs.reverse = ys.reverse"
+                  },
+                  {
+                    "name": "h2",
+                    "type": "xs = ys"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove right cancellation of append (`xs ++ zs = ys ++ zs → xs = ys`) via `reverse`!",
+          "subtitle": "Reversing both sides flips the common suffix `zs` to a common prefix `zs.reverse`, where left cancellation applies!",
+          "theoremSignature": "theorem my_append_cancel_right {α : Type} {xs ys zs : List α}\n    (h : xs ++ zs = ys ++ zs) : xs = ys := by",
+          "hint": "Reverse both sides (`congrArg List.reverse h`), expand with `List.reverse_append`, cancel `zs.reverse` on the left (`List.append_cancel_left`), then reverse back and cancel double-reverse!",
+          "explanation": "This algebraic trick avoids messy double induction: `reverse` turns right cancellation into left cancellation in 5 clean lines!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "have h1 := congrArg List.reverse h",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [List.reverse_append, List.reverse_append] at h1",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "have h2 := List.append_cancel_left h1",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "have h3 := congrArg List.reverse h2",
+              "indent": 1
+            },
+            {
+              "id": "l5",
+              "code": "rw [List.reverse_reverse, List.reverse_reverse] at h3; exact h3",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "injection h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l2-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove reversing a list of numbers preserves `sumList`",
+          "subtitle": "Using the helper `sumList_append`, close the inductive step `| cons x xs ih =>`!",
+          "editorTemplate": "def sumList : List Nat → Nat\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ntheorem sumList_append (xs ys : List Nat) : sumList (xs ++ ys) = sumList xs + sumList ys := by\n  induction xs with\n  | nil => simp [sumList]\n  | cons x xs ih => simp only [List.cons_append, sumList]; rw [ih, Nat.add_assoc]\n\ntheorem sumList_reverse (xs : List Nat) : sumList xs.reverse = sumList xs := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih => {{answer}}",
+          "hint": "Rewrite `List.reverse_cons`, `sumList_append`, and `ih`, then simplify `sumList` and close with `omega`!",
+          "explanation": "`sumList (x :: xs).reverse = sumList (xs.reverse ++ [x]) = sumList xs.reverse + (x + 0) = sumList xs + x = x + sumList xs`!",
+          "answerTokens": [
+            "rw [List.reverse_cons, sumList_append, ih];",
+            "simp [sumList];",
+            "omega"
+          ],
+          "distractors": [
+            "rfl",
+            "rw [List.map_append];",
+            "nomatch ih"
+          ]
+        },
+        {
+          "id": "u15-l2-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove `xs.reverse = [] ↔ xs = []` using `reverse` cancellation",
+          "subtitle": "Forward direction: apply `congrArg List.reverse` to `h : xs.reverse = []` and simplify `xs.reverse.reverse`!",
+          "hint": "Split `↔` with `constructor`. Forward: `have h2 := congrArg List.reverse h`, rewrite `List.reverse_reverse` at `h2`, exact `h2`. Reverse: `rw [h]; rfl`!",
+          "explanation": "Because `List.reverse` is an involution fixing `[]`, `xs.reverse = []` holds if and only if `xs = []`—no case split even needed!",
+          "codeTemplate": "theorem reverse_eq_nil_iff {α : Type} (xs : List α) : xs.reverse = [] ↔ xs = [] := by\n  ___0___\n  · intro h\n    have h2 := congrArg List.reverse h\n    rw [___1___] at h2\n    exact h2\n  · intro h\n    rw [___2___]\n    rfl",
+          "answers": [
+            "constructor",
+            "List.reverse_reverse",
+            "h"
+          ],
+          "choices": [
+            "constructor",
+            "List.reverse_reverse",
+            "h",
+            "List.reverse_append",
+            "cases",
+            "ih"
+          ]
+        },
+        {
+          "id": "u15-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove `List.filter` commutes with `List.reverse`: `(xs.reverse).filter p = (xs.filter p).reverse`",
+          "subtitle": "Combine `List.reverse_cons`, `List.filter_append`, `ih`, and `cases p x` inside the `cons x xs ih` step!",
+          "theoremSignature": "theorem my_filter_reverse {α : Type} (p : α → Bool) (xs : List α) :\n    xs.reverse.filter p = (xs.filter p).reverse := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "Rewrite `List.reverse_cons`, `List.filter_append`, and `ih`, then unfold `List.filter_cons` and split on `p x` with `cases p x`!",
+          "explanation": "Rewriting `List.reverse_cons`, `List.filter_append`, and `ih` turns the LHS into `(xs.filter p).reverse ++ [x].filter p`. Splitting `p x` closes both `false` (`... ++ [] = ...`) and `true` (`... ++ [x] = (x :: ...).reverse`)!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "(x :: xs).reverse.filter p = ((x :: xs).filter p).reverse"
+              },
+              "prompt": "Rewrite `(x :: xs).reverse`, distribute `filter` across `++`, and apply `ih`:",
+              "options": [
+                {
+                  "code": "rw [List.reverse_cons, List.filter_append, ih]",
+                  "note": "Turns LHS into (xs.filter p).reverse ++ [x].filter p"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "xs.reverse is hidden inside (x :: xs).reverse"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "(xs.filter p).reverse ++ [x].filter p = ((x :: xs).filter p).reverse"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "(xs.filter p).reverse ++ [x].filter p = ((x :: xs).filter p).reverse"
+              },
+              "prompt": "Unfold `List.filter_cons` on both `[x]` and `x :: xs`:",
+              "options": [
+                {
+                  "code": "simp only [List.filter_cons, List.filter_nil]",
+                  "note": "Exposes the p x condition on both sides"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "rw [List.reverse_reverse]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "(xs.filter p).reverse ++ (if p x = true then [x] else []) = (if p x = true then x :: xs.filter p else xs.filter p).reverse"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "(xs.filter p).reverse ++ (if p x = true then [x] else []) = (if p x = true then x :: xs.filter p else xs.filter p).reverse"
+              },
+              "prompt": "Split `p x` and simplify both branches to finish:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "cases p x <;> simp",
+                  "note": "Closes both false (++ []) and true (reverse_cons) simultaneously!"
+                },
+                {
+                  "code": "exact ih"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α → Bool"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "xs.reverse.filter p = (xs.filter p).reverse"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u15-l3",
+      "unitId": "unit-15",
+      "order": 6,
+      "title": "Subtypes, Fin & Generalizing Induction",
+      "subtitle": "Refinement types { x // P x }, bounded Fin n & induction ... generalizing",
+      "icon": "lock-closed-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "Subtype",
+        "Fin",
+        "generalizing",
+        "⟨val, proof⟩"
+      ],
+      "exercises": [
+        {
+          "id": "u15-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each verified-data & induction tool to what it provides",
+          "subtitle": "Subtypes `{ x // P x }` and `Fin n` bundle invariants directly into values, while `generalizing` unlocks induction for tail-recursive accumulators.",
+          "hint": "`Subtype` pairs a value with a proof; `Fin n` represents `{ i : Nat // i < n }`; `generalizing acc` keeps `acc` universally quantified in `ih`.",
+          "explanation": "Refinement types enforce bounds and invariants at compile time (`⟨val, proof⟩`), and `induction ... generalizing` makes `ih` strong enough for changing accumulators.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "{ x : Nat // x > 0 }",
+              "right": "Subtype pairing a Nat value with a proof that x > 0"
+            },
+            {
+              "id": "p2",
+              "left": "s.val  /  s.property",
+              "right": "Extracts the underlying data or its bundled proof from a Subtype"
+            },
+            {
+              "id": "p3",
+              "left": "Fin n",
+              "right": "Bounded natural numbers i with a proof i < n"
+            },
+            {
+              "id": "p4",
+              "left": "induction xs generalizing acc with",
+              "right": "Makes ih quantify ∀ acc so tail-recursive steps succeed"
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e2",
+          "kind": "fill_sorry",
+          "prompt": "Build a positive natural number `{ n : Nat // n > 0 }` and read both its value and proof",
+          "subtitle": "Use `⟨val, proof⟩` to construct a `Subtype`, `.val` for the number, and `.property` for its proof!",
+          "hint": "Fill in the value `5`, the tactic `omega` to prove `5 > 0`, and `.property` to extract the proof `posFive.val > 0`.",
+          "explanation": "`{ n : Nat // n > 0 }` is notation for `Subtype (fun n : Nat => n > 0)`. Constructing `⟨5, by omega⟩` guarantees at type-check time that `posFive` is strictly positive.",
+          "codeTemplate": "def posFive : { n : Nat // n > 0 } := ⟨___0___, by ___1___⟩\n\ntheorem posFive_val : posFive.val = 5 := by rfl\ntheorem posFive_pos : posFive.val > 0 := posFive.___2___",
+          "answers": [
+            "5",
+            "omega",
+            "property"
+          ],
+          "choices": [
+            "5",
+            "omega",
+            "property",
+            "0",
+            "rfl",
+            "val"
+          ]
+        },
+        {
+          "id": "u15-l3-e3",
+          "kind": "predict_goal",
+          "prompt": "What does `induction xs generalizing acc` give as `ih` when verifying tail-recursive `sumAcc`?",
+          "subtitle": "Watch the `∀ (acc : Nat)` inside `ih`—that's the entire reason `generalizing acc` works!",
+          "hint": "Generalizing `acc` keeps `acc` universally quantified in `ih`, so the inductive step can specialize `ih` to `acc + head`!",
+          "explanation": "Without `generalizing acc`, `ih` would be frozen at the original `acc`, unable to match `sumAcc tail (acc + head)`. With `generalizing acc`, `ih` holds for ALL `acc : Nat`!",
+          "contextCode": "def sumList : List Nat → Nat\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ndef sumAcc : List Nat → Nat → Nat\n  | [], acc => acc\n  | x :: xs, acc => sumAcc xs (acc + x)\n\nexample (xs : List Nat) (acc : Nat) : sumAcc xs acc = acc + sumList xs := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "xs",
+                "type": "List Nat"
+              },
+              {
+                "name": "acc",
+                "type": "Nat"
+              }
+            ],
+            "goal": "sumAcc xs acc = acc + sumList xs"
+          },
+          "appliedTactic": "induction xs generalizing acc",
+          "options": [
+            {
+              "caseLabel": "case cons (after case nil)",
+              "hypotheses": [
+                {
+                  "name": "head",
+                  "type": "Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "tail",
+                  "type": "List Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "tail_ih",
+                  "type": "∀ (acc : Nat), sumAcc tail acc = acc + sumList tail",
+                  "highlight": true
+                },
+                {
+                  "name": "acc",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "sumAcc (head :: tail) acc = acc + sumList (head :: tail)"
+            },
+            {
+              "caseLabel": "case cons",
+              "hypotheses": [
+                {
+                  "name": "head",
+                  "type": "Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "tail",
+                  "type": "List Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "tail_ih",
+                  "type": "sumAcc tail acc = acc + sumList tail",
+                  "highlight": true
+                },
+                {
+                  "name": "acc",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "sumAcc (head :: tail) acc = acc + sumList (head :: tail)"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l3-e4",
+          "kind": "tactic_step",
+          "prompt": "Prove that two positive subtypes with equal `.val` fields are equal using `Subtype.ext`",
+          "subtitle": "Because all proofs of a `Prop` are equal in Lean (proof irrelevance), two subtypes are equal iff their values are equal!",
+          "theoremSignature": "theorem pos_eq {a b : { n : Nat // n > 0 }} (h : a.val = b.val) : a = b := by",
+          "hint": "Apply `Subtype.ext` to reduce `a = b` to `a.val = b.val`, then finish with `exact h`!",
+          "explanation": "`Subtype.ext` strips away the proof field and asks only for `a.val = b.val`, which `exact h` closes immediately.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.val = b.val"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Reduce subtype equality `a = b` to value equality `a.val = b.val`:",
+              "options": [
+                {
+                  "code": "apply Subtype.ext",
+                  "note": "Turns goal into a.val = b.val"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h proves a.val = b.val, not a = b"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.val = b.val"
+                  }
+                ],
+                "goal": "a.val = b.val"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.val = b.val"
+                  }
+                ],
+                "goal": "a.val = b.val"
+              },
+              "prompt": "Close the value equality goal:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "exact h",
+                  "note": "Matches ⊢ a.val = b.val directly"
+                },
+                {
+                  "code": "nomatch h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.val = b.val"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e5",
+          "kind": "assemble",
+          "prompt": "Construct the bounded index `3 : Fin 5` with an inline bounds proof",
+          "subtitle": "A `Fin 5` bundles a `Nat` with a proof that it is strictly less than `5`.",
+          "editorTemplate": "def threeFin : Fin 5 := {{answer}}\n\ntheorem threeFin_val : threeFin.val = 3 := by rfl",
+          "hint": "Pair `3` with `by omega` inside `⟨...⟩`!",
+          "explanation": "`⟨3, by omega⟩` constructs a `Fin 5` value whose `.val` is `3` and whose `.isLt` proof certifies `3 < 5` at compile time—out-of-bounds indices cannot even type-check!",
+          "answerTokens": [
+            "⟨",
+            "3,",
+            "by",
+            "omega",
+            "⟩"
+          ],
+          "distractors": [
+            "5,",
+            "rfl",
+            "some"
+          ]
+        },
+        {
+          "id": "u15-l3-e6",
+          "kind": "order_lines",
+          "prompt": "Prove that `Fin 1` has only one element: every `x : Fin 1` equals `⟨0, by omega⟩`",
+          "subtitle": "Use `Fin.ext` to compare `.val` fields, extract `x.isLt : x.val < 1`, and finish with `omega`!",
+          "theoremSignature": "theorem fin_one_unique (x : Fin 1) : x = ⟨0, by omega⟩ := by",
+          "hint": "Apply `Fin.ext`, record `have h := x.isLt` (so `omega` sees `x.val < 1`), and close `x.val = 0` with `omega`!",
+          "explanation": "`Fin.ext` reduces `x = ⟨0, _⟩` to `x.val = 0`. Since `x.isLt` proves `x.val < 1` and `x.val : Nat`, `omega` concludes `x.val = 0` immediately!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "apply Fin.ext",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "have h := x.isLt",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "omega",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "have h := x.isLt",
+              "apply Fin.ext",
+              "omega"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "nomatch x",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove that adding two positive subtypes yields a positive number (`a.val + b.val > 0`)",
+          "subtitle": "Extract the bundled proofs `a.property` and `b.property` into context so `omega` can use them!",
+          "theoremSignature": "theorem pos_add_pos (a b : { n : Nat // n > 0 }) : a.val + b.val > 0 := by",
+          "hint": "Bring `a.property` into context with `have ha := a.property`, then close `a.val + b.val > 0` with `omega`!",
+          "explanation": "`omega` only sees hypotheses present in the local context—it does not automatically inspect `a.property`. Extracting `have ha := a.property` gives `ha : a.val > 0`, which immediately implies `a.val + b.val > 0`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  }
+                ],
+                "goal": "a.val + b.val > 0"
+              },
+              "prompt": "Bring `a`'s positivity proof into the local context:",
+              "options": [
+                {
+                  "code": "have ha := a.property",
+                  "note": "Adds ha : a.val > 0 to context"
+                },
+                {
+                  "code": "omega",
+                  "note": "omega does not automatically read a.property"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "a.val > 0",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a.val + b.val > 0"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "a.val > 0"
+                  }
+                ],
+                "goal": "a.val + b.val > 0"
+              },
+              "prompt": "Close `a.val + b.val > 0` using `ha`:",
+              "options": [
+                {
+                  "code": "exact ha"
+                },
+                {
+                  "code": "omega",
+                  "note": "Since a.val > 0 and b.val ≥ 0, a.val + b.val > 0"
+                },
+                {
+                  "code": "cases a"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "{ n : Nat // n > 0 }"
+                  },
+                  {
+                    "name": "ha",
+                    "type": "a.val > 0"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `apply Fin.ext` do to a goal `a = b` where `a b : Fin n`?",
+          "subtitle": "`Fin.ext` is the extensionality lemma for bounded indices `Fin n`.",
+          "hint": "Just like `Subtype.ext`, `Fin.ext` replaces equality of `Fin n` values with equality of their underlying `Nat` values (`↑a = ↑b`).",
+          "explanation": "Because `Fin n` is a value `val : Nat` paired with a proof `isLt : val < n`, `apply Fin.ext` reduces `a = b` to `↑a = ↑b` (`a.val = b.val`).",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              },
+              {
+                "name": "a b",
+                "type": "Fin n"
+              },
+              {
+                "name": "h",
+                "type": "a.val = b.val"
+              }
+            ],
+            "goal": "a = b"
+          },
+          "appliedTactic": "apply Fin.ext",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "a b",
+                  "type": "Fin n"
+                },
+                {
+                  "name": "h",
+                  "type": "a.val = b.val"
+                }
+              ],
+              "goal": "↑a = ↑b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "a b",
+                  "type": "Fin n"
+                },
+                {
+                  "name": "h",
+                  "type": "a.val = b.val"
+                }
+              ],
+              "goal": "a.isLt = b.isLt"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l3-e9",
+          "kind": "fill_sorry",
+          "prompt": "Verify tail-recursive `sumAcc` matches recursive `sumList` using `generalizing acc`",
+          "subtitle": "Because `sumAcc` updates `acc` to `acc + x` on every step, we MUST generalize `acc` when inducting on `xs`!",
+          "hint": "Fill in `generalizing`, apply `ih (acc + x)`, and finish the linear addition rearrangement with `omega`!",
+          "explanation": "With `induction xs generalizing acc with`, `ih` holds for every accumulator, so `rw [ih (acc + x)]` turns `sumAcc xs (acc + x)` into `(acc + x) + sumList xs = acc + (x + sumList xs)`!",
+          "codeTemplate": "def sumList (xs : List Nat) : Nat :=\n  match xs with\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ndef sumAcc (xs : List Nat) (acc : Nat) : Nat :=\n  match xs with\n  | [] => acc\n  | x :: xs => sumAcc xs (acc + x)\n\ntheorem sumAcc_eq (xs : List Nat) (acc : Nat) : sumAcc xs acc = acc + sumList xs := by\n  induction xs ___0___ acc with\n  | nil => simp [sumAcc, sumList]\n  | cons x xs ih =>\n    simp only [sumAcc, sumList]\n    rw [___1___]\n    ___2___",
+          "answers": [
+            "generalizing",
+            "ih (acc + x)",
+            "omega"
+          ],
+          "choices": [
+            "generalizing",
+            "ih (acc + x)",
+            "omega",
+            "ih acc",
+            "with",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u15-l3-e10",
+          "kind": "assemble",
+          "prompt": "Prove that `Fin 0` is uninhabited (`∀ x : Fin 0, False`)",
+          "subtitle": "No natural number satisfies `x.val < 0`!",
+          "editorTemplate": "theorem fin_zero_empty : ∀ x : Fin 0, False := by\n  {{answer}}",
+          "hint": "Introduce `x`, extract `have h := x.isLt` (which says `x.val < 0`), and close `False` with `omega`!",
+          "explanation": "`Fin 0` has zero elements because any `x : Fin 0` carries a proof `x.isLt : x.val < 0`, which is impossible for `Nat`!",
+          "answerTokens": [
+            "intro x;",
+            "have h := x.isLt;",
+            "omega"
+          ],
+          "distractors": [
+            "rfl",
+            "nomatch x;",
+            "cases x;"
+          ]
+        },
+        {
+          "id": "u15-l3-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each advanced Subtype, `Fin`, and `generalizing` fact to its explanation",
+          "subtitle": "Understanding these four principles prevents the most common stuck states in verified algorithms.",
+          "hint": "Think about proof irrelevance, why `omega` needs `.property`/`.isLt` in context, and why `generalizing` quantifies accumulators.",
+          "explanation": "Refinement types keep invariants safe at zero runtime cost (proofs are erased at compile time), while `generalizing` keeps induction hypotheses reusable across modified arguments.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "Why `Subtype.ext` ignores `.property`",
+              "right": "Proof irrelevance: any two proofs of the same Prop are equal"
+            },
+            {
+              "id": "p2",
+              "left": "Why `omega` fails on `x : Fin n` until `have := x.isLt`",
+              "right": "omega only reads inequalities visible in the local context"
+            },
+            {
+              "id": "p3",
+              "left": "Why `induction xs` fails on `sumAcc xs acc`",
+              "right": "Frozen `acc` in `ih` cannot match the recursive call `acc + x`"
+            },
+            {
+              "id": "p4",
+              "left": "`{ xs : List α // xs ≠ [] }`",
+              "right": "Non-empty list subtype that makes total `head` impossible to crash"
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Verify tail-recursive list length `lenAcc xs acc = acc + xs.length`",
+          "subtitle": "Finish the `cons x xs ih` step where `ih` has been generalized over `acc`!",
+          "theoremSignature": "def lenAcc {α : Type} : List α → Nat → Nat\n  | [], acc => acc\n  | _ :: xs, acc => lenAcc xs (acc + 1)\n\ntheorem lenAcc_eq {α : Type} (xs : List α) (acc : Nat) :\n    lenAcc xs acc = acc + xs.length := by\n  induction xs generalizing acc with\n  | nil => simp [lenAcc]\n  | cons x xs ih =>",
+          "hint": "Unfold `lenAcc` and `List.length_cons`, apply `ih (acc + 1)`, and close `(acc + 1) + xs.length = acc + (xs.length + 1)` with `omega`!",
+          "explanation": "Unfolding `lenAcc` exposes `lenAcc xs (acc + 1)`, which matches `ih (acc + 1)` cleanly because we generalized `acc`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "lenAcc (x :: xs) acc = acc + (x :: xs).length"
+              },
+              "prompt": "Unfold `lenAcc` and `(x :: xs).length`:",
+              "options": [
+                {
+                  "code": "simp only [lenAcc, List.length_cons]",
+                  "note": "Reduces to lenAcc xs (acc + 1) = acc + (xs.length + 1)"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "lenAcc (x :: xs) hasn't unfolded yet"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "lenAcc xs (acc + 1) = acc + (xs.length + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "lenAcc xs (acc + 1) = acc + (xs.length + 1)"
+              },
+              "prompt": "Rewrite the left side using `ih` at the updated accumulator `acc + 1`:",
+              "options": [
+                {
+                  "code": "rw [ih acc]",
+                  "note": "ih acc does not match lenAcc xs (acc + 1)!"
+                },
+                {
+                  "code": "rw [ih (acc + 1)]",
+                  "note": "Turns LHS into acc + 1 + xs.length"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "acc + 1 + xs.length = acc + (xs.length + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "acc + 1 + xs.length = acc + (xs.length + 1)"
+              },
+              "prompt": "Close the linear arithmetic goal:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega",
+                  "note": "Closes acc + 1 + xs.length = acc + (xs.length + 1)"
+                },
+                {
+                  "code": "exact ih 0"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), lenAcc xs acc = acc + xs.length"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Prove `List.reverseAux xs acc = xs.reverse ++ acc`—the engine inside Lean's own $O(n)$ `List.reverse`!",
+          "subtitle": "Lean implements `xs.reverse` as `List.reverseAux xs []` for linear-time execution; prove it agrees with `xs.reverse ++ acc`!",
+          "theoremSignature": "theorem my_reverseAux_eq {α : Type} (xs acc : List α) :\n    List.reverseAux xs acc = xs.reverse ++ acc := by",
+          "hint": "Use `induction xs generalizing acc with`. In `nil`, `rfl` works. In `cons x xs ih`, unfold `List.reverseAux`, `List.reverse_cons`, `List.append_assoc`, and close via `exact ih (x :: acc)`!",
+          "explanation": "Because `List.reverseAux (x :: xs) acc = List.reverseAux xs (x :: acc)` while `(x :: xs).reverse ++ acc = (xs.reverse ++ [x]) ++ acc = xs.reverse ++ (x :: acc)`, `ih (x :: acc)` closes the step cleanly!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs generalizing acc with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "simp only [List.reverseAux, List.reverse_cons, List.append_assoc]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "exact ih (x :: acc)",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact ih acc",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove `Subtype.ext` from scratch using `cases` and `subst`",
+          "subtitle": "See under the hood why two subtypes with equal `.val` fields are equal!",
+          "hint": "Unpack both `a` and `b` with `cases`, simplify `h` so it becomes an equality between the raw values, substitute it with `subst h`, and close with `rfl`!",
+          "explanation": "Once `cases a` and `cases b` expose `⟨va, ha⟩` and `⟨vb, hb⟩`, `subst h` makes `va` and `vb` identical—and proof irrelevance makes `ha = hb` automatic, so `rfl` closes `⟨va, ha⟩ = ⟨va, hb⟩`!",
+          "codeTemplate": "theorem my_subtype_ext {α : Type} {p : α → Prop} {a b : { x // p x }}\n    (h : a.val = b.val) : a = b := by\n  ___0___ a\n  cases b\n  simp at h\n  ___1___ h\n  ___2___",
+          "answers": [
+            "cases",
+            "subst",
+            "rfl"
+          ],
+          "choices": [
+            "cases",
+            "subst",
+            "rfl",
+            "induction",
+            "nomatch",
+            "omega"
+          ]
+        },
+        {
+          "id": "u15-l3-e15",
+          "kind": "predict_goal",
+          "prompt": "In `my_reverseAux_eq`, what goal remains after `simp only [List.reverseAux, List.reverse_cons, List.append_assoc]`?",
+          "subtitle": "Watch how `[x] ++ acc` simplifies to `x :: acc`!",
+          "hint": "`List.reverseAux (x :: xs) acc` becomes `List.reverseAux xs (x :: acc)`, and `(xs.reverse ++ [x]) ++ acc` reassociates to `xs.reverse ++ ([x] ++ acc)`.",
+          "explanation": "Because `[x] ++ acc` is definitionally `x :: acc`, the resulting goal `List.reverseAux xs (x :: acc) = xs.reverse ++ ([x] ++ acc)` is matched directly by `ih (x :: acc)`!",
+          "contextCode": "example {α : Type} (x : α) (xs acc : List α)\n    (ih : ∀ (acc : List α), List.reverseAux xs acc = xs.reverse ++ acc) :\n    List.reverseAux (x :: xs) acc = (x :: xs).reverse ++ acc := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "x",
+                "type": "α"
+              },
+              {
+                "name": "xs acc",
+                "type": "List α"
+              },
+              {
+                "name": "ih",
+                "type": "∀ (acc : List α), List.reverseAux xs acc = xs.reverse ++ acc"
+              }
+            ],
+            "goal": "List.reverseAux (x :: xs) acc = (x :: xs).reverse ++ acc"
+          },
+          "appliedTactic": "simp only [List.reverseAux, List.reverse_cons, List.append_assoc]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs acc",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "∀ (acc : List α), List.reverseAux xs acc = xs.reverse ++ acc"
+                }
+              ],
+              "goal": "List.reverseAux xs (x :: acc) = xs.reverse ++ ([x] ++ acc)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x",
+                  "type": "α"
+                },
+                {
+                  "name": "xs acc",
+                  "type": "List α"
+                },
+                {
+                  "name": "ih",
+                  "type": "∀ (acc : List α), List.reverseAux xs acc = xs.reverse ++ acc"
+                }
+              ],
+              "goal": "List.reverseAux (x :: xs) acc = xs.reverse ++ acc"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u15-l3-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Verify fused tail-recursive `revMapAcc f xs acc = (xs.map f).reverse ++ acc`",
+          "subtitle": "Fusing `map` and `reverse` into one tail-recursive loop is a classic functional-programming optimization—prove it exact!",
+          "theoremSignature": "def revMapAcc {α β : Type} (f : α → β) : List α → List β → List β\n  | [], acc => acc\n  | x :: xs, acc => revMapAcc f xs (f x :: acc)\n\ntheorem revMapAcc_eq {α β : Type} (f : α → β) (xs : List α) (acc : List β) :\n    revMapAcc f xs acc = (xs.map f).reverse ++ acc := by\n  induction xs generalizing acc with\n  | nil => rfl\n  | cons x xs ih =>",
+          "hint": "Unfold `revMapAcc`, `List.map_cons`, `List.reverse_cons`, and `List.append_assoc`, then apply `ih (f x :: acc)`!",
+          "explanation": "With `generalizing acc`, `ih (f x :: acc)` matches `revMapAcc f xs (f x :: acc) = (xs.map f).reverse ++ ([f x] ++ acc)` immediately!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "revMapAcc f (x :: xs) acc = ((x :: xs).map f).reverse ++ acc"
+              },
+              "prompt": "Unfold `revMapAcc`, `List.map_cons`, and `List.reverse_cons`:",
+              "options": [
+                {
+                  "code": "simp only [revMapAcc, List.map_cons, List.reverse_cons]",
+                  "note": "Produces revMapAcc f xs (f x :: acc) = (xs.map f).reverse ++ [f x] ++ acc"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "revMapAcc (x :: xs) hasn't unfolded yet"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "revMapAcc f xs (f x :: acc) = ((xs.map f).reverse ++ [f x]) ++ acc"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "revMapAcc f xs (f x :: acc) = ((xs.map f).reverse ++ [f x]) ++ acc"
+              },
+              "prompt": "Reassociate `++` on the right so `[f x] ++ acc` (`f x :: acc`) appears:",
+              "options": [
+                {
+                  "code": "rw [List.append_assoc]",
+                  "note": "Turns RHS into (xs.map f).reverse ++ ([f x] ++ acc)"
+                },
+                {
+                  "code": "rw [List.append_nil]"
+                },
+                {
+                  "code": "exact ih acc"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "revMapAcc f xs (f x :: acc) = (xs.map f).reverse ++ ([f x] ++ acc)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "revMapAcc f xs (f x :: acc) = (xs.map f).reverse ++ ([f x] ++ acc)"
+              },
+              "prompt": "Instantiate `ih` at `f x :: acc` to close the proof:",
+              "options": [
+                {
+                  "code": "exact ih acc"
+                },
+                {
+                  "code": "exact ih (f x :: acc)",
+                  "note": "[f x] ++ acc is definitionally f x :: acc, closing the goal!"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case cons",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "f",
+                    "type": "α → β"
+                  },
+                  {
+                    "name": "x",
+                    "type": "α"
+                  },
+                  {
+                    "name": "xs",
+                    "type": "List α"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : List β), revMapAcc f xs acc = (xs.map f).reverse ++ acc"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "List β"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove `List.foldl (· + ·) acc xs = acc + sumList xs` by generalizing induction",
+          "subtitle": "`List.foldl` updates its accumulator at every element, so `generalizing acc` is essential!",
+          "theoremSignature": "def sumList : List Nat → Nat\n  | [] => 0\n  | x :: xs => x + sumList xs\n\ntheorem foldl_add_eq (xs : List Nat) (acc : Nat) :\n    xs.foldl (· + ·) acc = acc + sumList xs := by",
+          "hint": "Induct on `xs` generalizing `acc`. In `nil`, `simp [sumList]`. In `cons x xs ih`, unfold `List.foldl_cons` and `sumList`, rewrite `ih (acc + x)`, and finish with `omega`!",
+          "explanation": "`foldl` is the canonical accumulator loop in functional programming—verifying `foldl` laws almost always uses `induction xs generalizing acc`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs generalizing acc with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => simp [sumList]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons x xs ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "simp only [List.foldl_cons, sumList]",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "rw [ih (acc + x)]; omega",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [ih acc]; omega",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u15-l3-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove every `x : Fin 2` has value `0` or `1`",
+          "subtitle": "Extract `x.isLt` (`x.val < 2`) so `omega` can deduce the exhaustive dichotomy!",
+          "editorTemplate": "theorem fin_two_cases (x : Fin 2) : x.val = 0 ∨ x.val = 1 := by\n  {{answer}}",
+          "hint": "Bring `x.isLt` into context (`have h := x.isLt;`) and let `omega` prove the disjunction!",
+          "explanation": "Since `x.val : Nat` and `x.isLt : x.val < 2`, `omega` knows the only two possibilities are `x.val = 0` or `x.val = 1`.",
+          "answerTokens": [
+            "have h := x.isLt;",
+            "omega"
+          ],
+          "distractors": [
+            "cases x;",
+            "rfl",
+            "nomatch x"
+          ]
+        },
+        {
+          "id": "u15-l3-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove your custom $O(n)$ `fastRev` equals `List.reverse` and is an involution (`fastRev (fastRev xs) = xs`)",
+          "subtitle": "First verify the generalized helper `revAux_spec`, then specialize `acc = []` to get `fastRev_eq` and `fastRev_fastRev`!",
+          "hint": "Use `generalizing` on `acc`, instantiate `ih (x :: acc)` in the step, and rewrite `fastRev_eq` in the involution theorem!",
+          "explanation": "This 2-lemma pattern (generalized accumulator helper + `acc = []` specialization) is THE gold-standard recipe for verifying fast tail-recursive code in Lean 4!",
+          "codeTemplate": "def revAux {α : Type} (xs acc : List α) : List α :=\n  match xs with\n  | [] => acc\n  | x :: xs => revAux xs (x :: acc)\n\ndef fastRev {α : Type} (xs : List α) : List α := revAux xs []\n\ntheorem revAux_spec {α : Type} (xs acc : List α) : revAux xs acc = xs.reverse ++ acc := by\n  induction xs ___0___ acc with\n  | nil => rfl\n  | cons x xs ih =>\n    simp only [revAux, List.reverse_cons, List.append_assoc]\n    exact ___1___\n\ntheorem fastRev_eq {α : Type} (xs : List α) : fastRev xs = xs.reverse := by\n  simp [fastRev, revAux_spec]\n\ntheorem fastRev_fastRev {α : Type} (xs : List α) : fastRev (fastRev xs) = xs := by\n  rw [___2___, fastRev_eq, List.reverse_reverse]",
+          "answers": [
+            "generalizing",
+            "ih (x :: acc)",
+            "fastRev_eq"
+          ],
+          "choices": [
+            "generalizing",
+            "ih (x :: acc)",
+            "fastRev_eq",
+            "ih acc",
+            "with",
+            "revAux_spec"
+          ]
+        },
+        {
+          "id": "u15-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Verify tail-recursive factorial `factAcc n acc = acc * fact n`!",
+          "subtitle": "Combine `induction n generalizing acc` with pure nonlinear `Nat` multiplication laws (`Nat.mul_assoc`, `Nat.mul_left_comm`)!",
+          "theoremSignature": "def fact : Nat → Nat\n  | 0 => 1\n  | n + 1 => (n + 1) * fact n\n\ndef factAcc : Nat → Nat → Nat\n  | 0, acc => acc\n  | n + 1, acc => factAcc n (acc * (n + 1))\n\ntheorem factAcc_eq (n acc : Nat) : factAcc n acc = acc * fact n := by\n  induction n generalizing acc with\n  | zero => simp [factAcc, fact]\n  | succ n ih =>",
+          "hint": "Unfold `factAcc` and `fact`, rewrite with `ih (acc * (n + 1))`, and finish `acc * (n + 1) * fact n = acc * ((n + 1) * fact n)` with `Nat.mul_assoc`!",
+          "explanation": "Unfolding `factAcc` and `fact` turns the goal into `factAcc n (acc * (n + 1)) = acc * ((n + 1) * fact n)`. `ih (acc * (n + 1))` turns the LHS into `(acc * (n + 1)) * fact n`, which `Nat.mul_assoc` closes immediately!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "factAcc (n + 1) acc = acc * fact (n + 1)"
+              },
+              "prompt": "Unfold one step of `factAcc` and `fact`:",
+              "options": [
+                {
+                  "code": "simp only [factAcc, fact]",
+                  "note": "Turns goal into factAcc n (acc * (n + 1)) = acc * ((n + 1) * fact n)"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "factAcc (n + 1) hasn't unfolded yet"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "factAcc n (acc * (n + 1)) = acc * ((n + 1) * fact n)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "factAcc n (acc * (n + 1)) = acc * ((n + 1) * fact n)"
+              },
+              "prompt": "Apply the generalized induction hypothesis at `acc * (n + 1)`:",
+              "options": [
+                {
+                  "code": "rw [ih acc]"
+                },
+                {
+                  "code": "rw [ih (acc * (n + 1))]",
+                  "note": "Replaces LHS with acc * (n + 1) * fact n"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "acc * (n + 1) * fact n = acc * ((n + 1) * fact n)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "acc * (n + 1) * fact n = acc * ((n + 1) * fact n)"
+              },
+              "prompt": "Close the associative multiplication identity:",
+              "options": [
+                {
+                  "code": "omega",
+                  "note": "omega only solves linear arithmetic!"
+                },
+                {
+                  "code": "rw [Nat.mul_assoc]",
+                  "note": "Regroups (acc * (n + 1)) * fact n = acc * ((n + 1) * fact n) and finishes!"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "∀ (acc : Nat), factAcc n acc = acc * fact n"
+                  },
+                  {
+                    "name": "acc",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

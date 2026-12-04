@@ -1,9 +1,9 @@
 {
   "$schema": "./schemas/manifest.schema.json",
   "schemaVersion": 1,
-  "contentVersion": "1.3.0",
+  "contentVersion": "2.0.0",
   "name": "codemaths-leango",
-  "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Programming Basics, Lean 4 Foundations, and Mathlib 4.",
+  "description": "Graph-structured, human-readable curriculum content for LeanGo (CodeMaths) covering Lean 4 Programming Basics, Lean 4 Foundations, Proof Craft, Verified Code, and Mathlib 4.",
   "tracks": [
     {
       "id": "programming-foundations",
@@ -20,8 +20,28 @@
       "field": "Logic & Type Theory",
       "badge": "Core Lean 4",
       "accentColor": "#7624f4",
-      "description": "Start from familiar undergraduate math and logic (no coding background needed) and build up through types, proofs, rewriting, quantifiers, and induction.",
+      "description": "Start from zero: learn what a type is, what a proof is (Propositions as Types), and build up through logic, connectives, rewriting, quantifiers, and induction.",
       "entryUnitIds": ["unit-0"]
+    },
+    {
+      "id": "proof-craft",
+      "title": "Proof Craft",
+      "field": "Classical Logic, Structured & Automated Proofs",
+      "badge": "Intermediate Lean 4",
+      "accentColor": "#ec4899",
+      "description": "Level up beyond Foundations in pure Lean 4: classical case analysis (by_cases, Classical.byContradiction), calc chains, refine/suffices/specialize, direct term proofs, and decide/simp_all/omega automation.",
+      "requiresTracks": ["lean-foundations"],
+      "entryUnitIds": ["unit-11"]
+    },
+    {
+      "id": "verified-code",
+      "title": "Verified Code",
+      "field": "Inductive Types, Lists, Relations & Predicates",
+      "badge": "Verified Programming",
+      "accentColor": "#14b8a6",
+      "description": "Prove theorems about real programs and discrete math in pure Lean 4: custom inductive types, injection/nomatch, verified List/map/reverse laws, Subtype/Fin, injective/surjective functions, relations, and inductive predicates.",
+      "requiresTracks": ["lean-foundations"],
+      "entryUnitIds": ["unit-14"]
     },
     {
       "id": "mathlib-essentials",
@@ -31,7 +51,8 @@
       "accentColor": "#0ea5e9",
       "description": "Step into real mathematics with Mathlib 4: polynomial algebra (ring), linear inequalities (linarith, positivity), primes, and ε-δ limits (Filter.Tendsto).",
       "requiresTracks": ["lean-foundations"],
-      "entryUnitIds": ["unit-6"]
+      "entryUnitIds": ["unit-6"],
+      "hidden": true
     }
   ],
   "graph": {
@@ -91,6 +112,42 @@
         "requires": ["unit-4"]
       },
       {
+        "id": "unit-11",
+        "trackId": "proof-craft",
+        "file": "tracks/proof-craft/unit-11-classical-logic-cases.json",
+        "requires": ["unit-5"]
+      },
+      {
+        "id": "unit-12",
+        "trackId": "proof-craft",
+        "file": "tracks/proof-craft/unit-12-structured-term-proofs.json",
+        "requires": ["unit-11"]
+      },
+      {
+        "id": "unit-13",
+        "trackId": "proof-craft",
+        "file": "tracks/proof-craft/unit-13-automation-decidable.json",
+        "requires": ["unit-12"]
+      },
+      {
+        "id": "unit-14",
+        "trackId": "verified-code",
+        "file": "tracks/verified-code/unit-14-inductive-types-structures.json",
+        "requires": ["unit-5"]
+      },
+      {
+        "id": "unit-15",
+        "trackId": "verified-code",
+        "file": "tracks/verified-code/unit-15-verified-lists-recursion.json",
+        "requires": ["unit-14"]
+      },
+      {
+        "id": "unit-16",
+        "trackId": "verified-code",
+        "file": "tracks/verified-code/unit-16-functions-relations-predicates.json",
+        "requires": ["unit-15"]
+      },
+      {
         "id": "unit-6",
         "trackId": "mathlib-essentials",
         "file": "tracks/mathlib-essentials/unit-06-mathlib-algebra.json",
@@ -107,6 +164,8 @@
   "tacticFiles": [
     "tactics/programming-basics.json",
     "tactics/core-tactics.json",
+    "tactics/proof-craft-tactics.json",
+    "tactics/verified-code-tactics.json",
     "tactics/mathlib-tactics.json"
   ]
 }
