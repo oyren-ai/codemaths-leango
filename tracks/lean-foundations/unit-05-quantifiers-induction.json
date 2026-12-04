@@ -54,7 +54,7 @@
     {
       "id": "u5-l1",
       "unitId": "unit-5",
-      "order": 16,
+      "order": 17,
       "title": "For All ∀ & Exists ∃",
       "subtitle": "intro x & witness ⟨w, proof⟩",
       "icon": "infinite-outline",
@@ -703,13 +703,289 @@
             "intro",
             "exact"
           ]
+        },
+        {
+          "id": "u5-l1-e16",
+          "kind": "predict_goal",
+          "prompt": "What goal does `exists a + 1` leave on the nested existential `⊢ ∃ x y, x + y = 2 * a + 3`?",
+          "hint": "Just like `intro` peels one `∀` binder at a time, `exists` supplies a witness for ONLY the outermost `∃` binder.",
+          "explanation": "`exists a + 1` substitutes `a + 1` for `x` and leaves the inner quantifier `⊢ ∃ y, a + 1 + y = 2 * a + 3` waiting for a second witness.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a",
+                "type": "Nat"
+              }
+            ],
+            "goal": "∃ x y, x + y = 2 * a + 3"
+          },
+          "appliedTactic": "exists a + 1",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "∃ y, a + 1 + y = 2 * a + 3"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a + 1 + (a + 1) = 2 * a + 3"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l1-e17",
+          "kind": "assemble",
+          "prompt": "Provide a pair of nested witnesses proving `∃ x y : Nat, x + y = 2 * a + 1 ∧ x < y`",
+          "prefix": "theorem nested_witness (a : Nat) : ∃ x y : Nat, x + y = 2 * a + 1 ∧ x < y := by",
+          "hint": "Two consecutive numbers summing to `2 * a + 1` with `x < y` are `a` and `a + 1`. Pack both witnesses and `by omega` inside `⟨...⟩`.",
+          "explanation": "Nested existentials flatten inside Lean's anonymous constructor: `⟨a, a + 1, by omega⟩` supplies `x = a`, `y = a + 1`, and lets `omega` prove both `a + (a + 1) = 2 * a + 1` and `a < a + 1`.",
+          "answerTokens": [
+            "exact",
+            "⟨",
+            "a,",
+            "a + 1,",
+            "by omega",
+            "⟩"
+          ],
+          "distractors": [
+            "a + 2,",
+            "0,",
+            "rfl",
+            "intro"
+          ]
+        },
+        {
+          "id": "u5-l1-e18",
+          "kind": "fill_sorry",
+          "prompt": "Prove De Morgan's quantifier law: `(¬ ∃ x, P x) ↔ (∀ x, ¬ P x)`",
+          "hint": "Forward: given `h : ¬ ∃ x, P x`, `x`, and `hx : P x`, feed the witness pair `⟨x, hx⟩` to `h`. Reverse: unpack `he : ∃ x, P x` and apply `h` to `x` and `hx`.",
+          "explanation": "Saying \"no `x` satisfies `P x`\" is constructively equivalent to \"every `x` fails `P x`\": both directions merely pack or unpack `⟨x, hx⟩`.",
+          "codeTemplate": "theorem not_exists_iff (P : Nat → Prop) : (¬ ∃ x, P x) ↔ (∀ x, ¬ P x) := by\n  constructor\n  · intro h x hx\n    exact h ⟨___0___, ___1___⟩\n  · intro h he\n    cases he with\n    | intro x hx => exact ___2___ x hx",
+          "answers": [
+            "x",
+            "hx",
+            "h"
+          ],
+          "choices": [
+            "x",
+            "hx",
+            "h",
+            "he",
+            "P",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u5-l1-e19",
+          "kind": "order_lines",
+          "prompt": "Order the proof of quantifier alternation: `(∃ x, ∀ y, R x y) → (∀ y, ∃ x, R x y)`",
+          "theoremSignature": "theorem exists_forall_to_forall_exists (R : Nat → Nat → Prop) : (∃ x, ∀ y, R x y) → (∀ y, ∃ x, R x y) := by",
+          "hint": "Introduce `h` and `y`, unpack the universal witness `x` and `hx : ∀ y, R x y` from `h`, specialize `hx` at `y`, and re-pack `⟨x, hxy⟩`.",
+          "explanation": "One single `x` that works for every `y` certainly gives a witness for any chosen `y` — instantiate `hx y : R x y` and return `⟨x, hxy⟩`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "intro h y",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "cases h with",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| intro x hx =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "have hxy : R x y := hx y",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "exact ⟨x, hxy⟩",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ⟨y, hx x⟩",
+              "indent": 2
+            },
+            {
+              "id": "d2",
+              "code": "intro x y",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u5-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss challenge: prove Frobenius reciprocity `(∃ x, P x ∧ Q) ↔ (∃ x, P x) ∧ Q`",
+          "theoremSignature": "theorem frobenius_exists (P : Nat → Prop) (Q : Prop) : (∃ x, P x ∧ Q) ↔ (∃ x, P x) ∧ Q := by",
+          "hint": "Because `Q` does not depend on `x`, `Q` can slide outside `∃ x`. Watch the nesting of `⟨...⟩`: `(∃ x, P x) ∧ Q` needs `⟨⟨x, hx.1⟩, hx.2⟩`, while `∃ x, P x ∧ Q` needs `⟨x, hx, h.2⟩`.",
+          "explanation": "Frobenius reciprocity distributes an independent conjunct `Q` across `∃ x`. Getting the tuple nesting right — `⟨⟨x, hx.1⟩, hx.2⟩` vs `⟨x, hx, h.2⟩` — is the key to mastering existential proofs.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(∃ x, P x ∧ Q) ↔ (∃ x, P x) ∧ Q"
+              },
+              "prompt": "Split the bi-implication into forward (`mp`) and reverse (`mpr`) directions:",
+              "options": [
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "intro x"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mp (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(∃ x, P x ∧ Q) → (∃ x, P x) ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mp (1 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(∃ x, P x ∧ Q) → (∃ x, P x) ∧ Q"
+              },
+              "prompt": "Unpack `∃ x, P x ∧ Q` and build `(∃ x, P x) ∧ Q` (watch the pair nesting!):",
+              "options": [
+                {
+                  "code": "· intro h; cases h with | intro x hx => exact ⟨x, hx.1, hx.2⟩"
+                },
+                {
+                  "code": "· intro h; cases h with | intro x hx => exact ⟨⟨x, hx.1⟩, hx.2⟩"
+                },
+                {
+                  "code": "· intro h; exact ⟨h.1, h.2⟩"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case mpr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(∃ x, P x) ∧ Q → ∃ x, P x ∧ Q"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mpr (2 of 2)",
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "(∃ x, P x) ∧ Q → ∃ x, P x ∧ Q"
+              },
+              "prompt": "Unpack `h.1 : ∃ x, P x` and slide `h.2 : Q` inside the existential:",
+              "options": [
+                {
+                  "code": "· intro h; cases h.1 with | intro x hx => exact ⟨⟨x, hx⟩, h.2⟩"
+                },
+                {
+                  "code": "· intro h; exact ⟨h.1, h.2⟩"
+                },
+                {
+                  "code": "· intro h; cases h.1 with | intro x hx => exact ⟨x, hx, h.2⟩"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "P",
+                    "type": "Nat → Prop"
+                  },
+                  {
+                    "name": "Q",
+                    "type": "Prop"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
     {
       "id": "u5-l2",
       "unitId": "unit-5",
-      "order": 17,
+      "order": 18,
       "title": "Nat & Arithmetic Lemmas",
       "subtitle": "Nat.add_zero, Nat.add_succ & comm",
       "icon": "calculator-outline",
@@ -1407,13 +1683,320 @@
             "Nat.mul_comm",
             "rw"
           ]
+        },
+        {
+          "id": "u5-l2-e16",
+          "kind": "predict_goal",
+          "prompt": "What does left-distributivity `rw [Nat.mul_add]` produce on `⊢ a * (b + c) = c * a + b * a`?",
+          "hint": "`Nat.mul_add` reads left-to-right (`a * (b + c) = a * b + a * c`), keeping `a` on the left of each product.",
+          "explanation": "`Nat.mul_add` expands `a * (b + c)` into `a * b + a * c` (unlike `Nat.add_mul`, which distributes from the right). The order of factors still needs `Nat.mul_comm` and `Nat.add_comm`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b c",
+                "type": "Nat"
+              }
+            ],
+            "goal": "a * (b + c) = c * a + b * a"
+          },
+          "appliedTactic": "rw [Nat.mul_add]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a * b + a * c = c * a + b * a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "b * a + c * a = c * a + b * a"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "a * b + c = c * a + b * a"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l2-e17",
+          "kind": "assemble",
+          "prompt": "Prove `(a + b) * c = c * b + c * a` in ONE `rw [...]` chain (no `omega`!)",
+          "prefix": "theorem distrib_swap_mul (a b c : Nat) : (a + b) * c = c * b + c * a := by",
+          "hint": "Move `c` to the left first with `Nat.mul_comm`, distribute `c` with `Nat.mul_add`, then swap the two summands with `Nat.add_comm`!",
+          "explanation": "Commuting first (`(a + b) * c` → `c * (a + b)`) saves two separate `Nat.mul_comm` calls after distributing: `Nat.mul_add` gives `c * a + c * b`, and `Nat.add_comm` finishes immediately!",
+          "answerTokens": [
+            "rw",
+            "[",
+            "Nat.mul_comm,",
+            "Nat.mul_add,",
+            "Nat.add_comm",
+            "]"
+          ],
+          "distractors": [
+            "Nat.add_mul,",
+            "Nat.mul_assoc,",
+            "Nat.add_zero"
+          ]
+        },
+        {
+          "id": "u5-l2-e18",
+          "kind": "fill_sorry",
+          "prompt": "Prove the 4-term shuffle `(a + b) + (c + d) = (a + c) + (b + d)` using `Nat.add_assoc` and `Nat.add_left_comm`",
+          "hint": "Move parentheses right (`Nat.add_assoc`), swap `b` and `c` inside `b + (c + d)` using `Nat.add_left_comm`, then re-associate left (`← Nat.add_assoc`).",
+          "explanation": "`Nat.add_left_comm b c d : b + (c + d) = c + (b + d)` swaps the outer and middle summands in one move; bracketing with `Nat.add_assoc` and `← Nat.add_assoc` finishes the shuffle cleanly.",
+          "codeTemplate": "theorem add_add_add_comm (a b c d : Nat) : (a + b) + (c + d) = (a + c) + (b + d) := by\n  rw [___0___ a b (c + d)]\n  rw [___1___ b c d]\n  rw [___2___ a c (b + d)]",
+          "answers": [
+            "Nat.add_assoc",
+            "Nat.add_left_comm",
+            "← Nat.add_assoc"
+          ],
+          "choices": [
+            "Nat.add_assoc",
+            "← Nat.add_assoc",
+            "Nat.add_left_comm",
+            "Nat.add_comm",
+            "Nat.mul_add",
+            "Nat.succ_add"
+          ]
+        },
+        {
+          "id": "u5-l2-e19",
+          "kind": "order_lines",
+          "prompt": "Order the targeted multiplication rewrites proving `(b * c) * a = c * (b * a)`",
+          "theoremSignature": "theorem mul_assoc_comm_chain (a b c : Nat) : (b * c) * a = c * (b * a) := by",
+          "hint": "Each rewrite unlocks the next: commute `(b * c) * a` to `a * (b * c)`, re-associate left to `(a * b) * c`, commute `c` to the front, then swap `a * b`.",
+          "explanation": "Supplying explicit arguments (`a b c`, `a * b`, etc.) steers `rw` step by step: `(b * c) * a` → `a * (b * c)` → `a * b * c` → `c * (a * b)` → `c * (b * a)`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [Nat.mul_comm (b * c) a]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [← Nat.mul_assoc a b c]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [Nat.mul_comm (a * b) c]",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [Nat.mul_comm a b]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [Nat.mul_assoc a b c]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [Nat.mul_comm b c]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u5-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss challenge: prove the binomial identity `(a + b) * (a + b) = a * a + 2 * (a * b) + b * b` using ONLY `Nat` lemmas!",
+          "theoremSignature": "theorem sq_add_nat (a b : Nat) : (a + b) * (a + b) = a * a + 2 * (a * b) + b * b := by",
+          "hint": "Expand right-to-left with `Nat.add_mul`, expand both inner products with `Nat.mul_add`, align `b * a` to `a * b`, regroup the two `a * b` terms with `Nat.add_assoc`, and finish with `Nat.two_mul`!",
+          "explanation": "You just proved $(a + b)^2 = a^2 + 2ab + b^2$ completely from first-principles `Nat` algebra lemmas — zero automation, pure equational mastery!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "(a + b) * (a + b) = a * a + 2 * (a * b) + b * b"
+              },
+              "prompt": "Expand the outer product `(a + b) * (a + b)` across the left sum:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_mul]"
+                },
+                {
+                  "code": "rw [Nat.mul_assoc]"
+                },
+                {
+                  "code": "rw [Nat.add_comm]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * (a + b) + b * (a + b) = a * a + 2 * (a * b) + b * b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * (a + b) + b * (a + b) = a * a + 2 * (a * b) + b * b"
+              },
+              "prompt": "Distribute both `a * (a + b)` and `b * (a + b)`:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_mul, Nat.add_mul]"
+                },
+                {
+                  "code": "rw [Nat.mul_add, Nat.mul_add]"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + a * b + (b * a + b * b) = a * a + 2 * (a * b) + b * b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + a * b + (b * a + b * b) = a * a + 2 * (a * b) + b * b"
+              },
+              "prompt": "Rewrite the cross term `b * a` into `a * b`:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_comm a b]"
+                },
+                {
+                  "code": "rw [Nat.add_comm]"
+                },
+                {
+                  "code": "rw [Nat.mul_comm b a]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + a * b + (a * b + b * b) = a * a + 2 * (a * b) + b * b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + a * b + (a * b + b * b) = a * a + 2 * (a * b) + b * b"
+              },
+              "prompt": "Group the two middle `a * b` terms together:",
+              "options": [
+                {
+                  "code": "rw [← Nat.add_assoc, Nat.add_assoc (a * a)]"
+                },
+                {
+                  "code": "rw [Nat.add_assoc, Nat.add_assoc]"
+                },
+                {
+                  "code": "rw [Nat.two_mul]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + (a * b + a * b) + b * b = a * a + 2 * (a * b) + b * b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "a * a + (a * b + a * b) + b * b = a * a + 2 * (a * b) + b * b"
+              },
+              "prompt": "Expand `2 * (a * b)` into `a * b + a * b` to close the identity:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_one]"
+                },
+                {
+                  "code": "rw [Nat.two_mul]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
     {
       "id": "u5-l3",
       "unitId": "unit-5",
-      "order": 18,
+      "order": 19,
       "title": "Proof by induction",
       "subtitle": "Your milestone Lean 4 proof!",
       "icon": "trophy-outline",
@@ -2193,6 +2776,398 @@
                   {
                     "name": "ih",
                     "type": "a + n = n + a"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u5-l3-e16",
+          "kind": "predict_goal",
+          "prompt": "In the inductive step of `a ^ (m + n) = a ^ m * a ^ n`, what does `rw [Nat.add_succ, Nat.pow_succ, ih]` leave?",
+          "hint": "`Nat.add_succ` pulls `+ 1` out of the exponent, `Nat.pow_succ` splits off `* a`, and `ih` rewrites `a ^ (m + n)` into `a ^ m * a ^ n` — leaving the right-hand side untouched.",
+          "explanation": "Rewriting the left side yields `a ^ m * a ^ n * a = a ^ m * a ^ (n + 1)`. The right side still has `a ^ (n + 1)`, so you still need `Nat.pow_succ` and `Nat.mul_assoc` to finish.",
+          "contextCode": "theorem my_pow_add_step (a m n : Nat) : a ^ (m + n) = a ^ m * a ^ n := by\n  induction n with\n  | zero => simp\n  | succ n ih =>",
+          "stateBefore": {
+            "caseLabel": "case succ",
+            "hypotheses": [
+              {
+                "name": "a m n",
+                "type": "Nat"
+              },
+              {
+                "name": "ih",
+                "type": "a ^ (m + n) = a ^ m * a ^ n"
+              }
+            ],
+            "goal": "a ^ (m + (n + 1)) = a ^ m * a ^ (n + 1)"
+          },
+          "appliedTactic": "rw [Nat.add_succ, Nat.pow_succ, ih]",
+          "options": [
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "a m n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "a ^ (m + n) = a ^ m * a ^ n"
+                }
+              ],
+              "goal": "a ^ m * a ^ n * a = a ^ m * a ^ (n + 1)"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "a m n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "a ^ (m + n) = a ^ m * a ^ n"
+                }
+              ],
+              "goal": "a ^ m * a ^ n + a = a ^ m * a ^ (n + 1)"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "a m n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "ih",
+                  "type": "a ^ (m + n) = a ^ m * a ^ n"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u5-l3-e17",
+          "kind": "assemble",
+          "prompt": "Finish the exponent law `a ^ (m + n) = a ^ m * a ^ n` after applying `ih`",
+          "editorTemplate": "theorem my_pow_add (a m n : Nat) : a ^ (m + n) = a ^ m * a ^ n := by\n  induction n with\n  | zero => simp\n  | succ n ih =>\n    rw [Nat.add_succ, Nat.pow_succ, ih]\n    {{answer}}",
+          "hint": "The remaining goal is `a ^ m * a ^ n * a = a ^ m * a ^ (n + 1)`. Expand `a ^ (n + 1)` with `Nat.pow_succ`, then regroup the product with `Nat.mul_assoc`.",
+          "explanation": "`Nat.pow_succ` turns the RHS into `a ^ m * (a ^ n * a)`, and `Nat.mul_assoc` re-associates the LHS `(a ^ m * a ^ n) * a` to match it identically!",
+          "answerTokens": [
+            "rw",
+            "[",
+            "Nat.pow_succ,",
+            "Nat.mul_assoc",
+            "]"
+          ],
+          "distractors": [
+            "Nat.add_succ,",
+            "Nat.mul_comm",
+            "ih"
+          ]
+        },
+        {
+          "id": "u5-l3-e18",
+          "kind": "fill_sorry",
+          "prompt": "Prove by induction that the sum of the first `n` odd numbers equals `n * n`",
+          "hint": "Base case `0 = 0 * 0` holds by `rfl`. In the step, unfold `sumOdd`, rewrite with `ih`, expand `(k + 1) * (k + 1)`, and let `omega` close the linear arithmetic.",
+          "explanation": "Unfolding `sumOdd (k + 1)` exposes `sumOdd k + (2 * k + 1)`. Replacing `sumOdd k` with `k * k` via `ih` and expanding `(k + 1) * (k + 1)` to `k * k + k + (k + 1)` leaves a linear identity around `k * k` that `omega` solves immediately!",
+          "codeTemplate": "def sumOdd (n : Nat) : Nat := match n with\n  | 0 => 0\n  | k + 1 => sumOdd k + (2 * k + 1)\n\ntheorem sumOdd_eq_sq (n : Nat) : sumOdd n = n * n := by\n  induction n with\n  | zero => ___0___\n  | succ k ih =>\n    simp only [___1___]\n    rw [___2___, Nat.succ_mul k (k + 1), Nat.mul_succ k k]\n    omega",
+          "answers": [
+            "rfl",
+            "sumOdd",
+            "ih"
+          ],
+          "choices": [
+            "rfl",
+            "sumOdd",
+            "ih",
+            "Nat.add_succ",
+            "Nat.mul_comm",
+            "cases"
+          ]
+        },
+        {
+          "id": "u5-l3-e19",
+          "kind": "order_lines",
+          "prompt": "Prove by induction that `n * (n + 1)` is always even (`∃ k, n * (n + 1) = 2 * k`)",
+          "theoremSignature": "theorem mul_succ_even (n : Nat) : ∃ k, n * (n + 1) = 2 * k := by",
+          "hint": "Base case uses witness `0`. In the step, unpack `k` and `hk : n * (n + 1) = 2 * k` from `ih`, supply the new half-witness `k + n + 1`, then expand `(n + 1) * (n + 2)` and close with `omega`.",
+          "explanation": "Since $(n + 1)(n + 2) = n(n + 1) + 2(n + 1) = 2k + 2(n + 1) = 2(k + n + 1)$, unpacking the inductive witness `k` immediately gives the next witness `k + n + 1`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction n with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| zero => exact ⟨0, rfl⟩",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| succ n ih => cases ih with | intro k hk =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exists k + n + 1",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "rw [Nat.mul_succ, Nat.succ_mul, hk]; omega",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exists k + 1",
+              "indent": 2
+            },
+            {
+              "id": "d2",
+              "code": "| zero => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "induction n with",
+              "| succ n ih => cases ih with | intro k hk =>",
+              "exists k + n + 1",
+              "rw [Nat.mul_succ, Nat.succ_mul, hk]; omega",
+              "| zero => exact ⟨0, rfl⟩"
+            ]
+          ]
+        },
+        {
+          "id": "u5-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: prove Gauss's summation formula `2 * sumTo n = n * (n + 1)` completely from scratch!",
+          "theoremSignature": "def sumTo (n : Nat) : Nat := match n with\n  | 0 => 0\n  | k + 1 => sumTo k + (k + 1)\n\ntheorem gauss_sum (n : Nat) : 2 * sumTo n = n * (n + 1) := by\n  induction n with\n  | zero => rfl\n  | succ n ih =>",
+          "hint": "Unfold `sumTo`, distribute `2 *` with `Nat.mul_add`, substitute `ih`, factor `(n + 1)` backwards with `← Nat.add_mul`, and flip the factors with `Nat.mul_comm`!",
+          "explanation": "Congratulations! You proved Gauss's classic identity $2 \\sum_{k=0}^n k = n(n+1)$ by structural induction and pure algebraic rewriting — not even needing `omega`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "2 * sumTo (n + 1) = (n + 1) * (n + 1 + 1)"
+              },
+              "prompt": "Unfold one step of the recursive definition `sumTo (n + 1)`:",
+              "options": [
+                {
+                  "code": "simp only [sumTo]"
+                },
+                {
+                  "code": "rw [ih]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "2 * (sumTo n + (n + 1)) = (n + 1) * (n + 1 + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "2 * (sumTo n + (n + 1)) = (n + 1) * (n + 1 + 1)"
+              },
+              "prompt": "Distribute `2 *` across `sumTo n + (n + 1)` so `2 * sumTo n` appears:",
+              "options": [
+                {
+                  "code": "rw [Nat.add_mul]"
+                },
+                {
+                  "code": "rw [Nat.mul_add]"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "2 * sumTo n + 2 * (n + 1) = (n + 1) * (n + 1 + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "2 * sumTo n + 2 * (n + 1) = (n + 1) * (n + 1 + 1)"
+              },
+              "prompt": "Apply the induction hypothesis `ih : 2 * sumTo n = n * (n + 1)`:",
+              "options": [
+                {
+                  "code": "rw [← ih]"
+                },
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "n * (n + 1) + 2 * (n + 1) = (n + 1) * (n + 1 + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "n * (n + 1) + 2 * (n + 1) = (n + 1) * (n + 1 + 1)"
+              },
+              "prompt": "Factor out the common right factor `(n + 1)` using right-distributivity backwards:",
+              "options": [
+                {
+                  "code": "rw [← Nat.add_mul]"
+                },
+                {
+                  "code": "rw [← Nat.mul_add]"
+                },
+                {
+                  "code": "rw [Nat.add_mul]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "(n + 2) * (n + 1) = (n + 1) * (n + 1 + 1)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
+                  }
+                ],
+                "goal": "(n + 2) * (n + 1) = (n + 1) * (n + 1 + 1)"
+              },
+              "prompt": "Swap the two factors to close Gauss's sum (`n + 2` is definitionally `n + 1 + 1`!):",
+              "options": [
+                {
+                  "code": "rw [Nat.add_comm]"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "2 * sumTo n = n * (n + 1)"
                   }
                 ],
                 "goal": "No goals",

@@ -1,0 +1,378 @@
+{
+  "$schema": "../schemas/tactics.schema.json",
+  "tactics": [
+    {
+      "id": "by-cases",
+      "name": "by_cases h : P",
+      "category": "Logic",
+      "unitNumber": 7,
+      "tagline": "Split a proof into P and ¬P cases",
+      "description": "Applies the Law of Excluded Middle (`Classical.em P`) to split the current goal into two subgoals: a positive branch with `h : P` and a negative branch with `h : ¬P`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          }
+        ],
+        "goal": "P ∨ ¬P"
+      },
+      "code": "by_cases h : P",
+      "after": {
+        "caseLabel": "case pos (1 of 2)",
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "h",
+            "type": "P",
+            "highlight": true
+          }
+        ],
+        "goal": "P ∨ ¬P   (then case neg with h : ¬P)"
+      }
+    },
+    {
+      "id": "classical-by-contradiction",
+      "name": "Classical.byContradiction",
+      "category": "Logic",
+      "unitNumber": 7,
+      "tagline": "Prove P by deriving False from ¬P",
+      "description": "Applies `Classical.byContradiction : (¬P → False) → P`, turning a goal `⊢ P` into `⊢ ¬P → False` so you can assume `¬P` and reach a contradiction.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "hnn",
+            "type": "¬¬P"
+          }
+        ],
+        "goal": "P"
+      },
+      "code": "apply Classical.byContradiction\nintro hnp\nexact hnn hnp",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Prop"
+          },
+          {
+            "name": "hnn",
+            "type": "¬¬P"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "calc",
+      "name": "calc",
+      "category": "Equality",
+      "unitNumber": 8,
+      "tagline": "Chain equalities, inequalities, or ↔ steps",
+      "description": "Writes readable multi-step chains of `=`, `≤`, `<`, or `↔` relations. Use `_` on continuation lines to carry forward the previous right-hand side.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "a b c",
+            "type": "Nat"
+          },
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "a = c"
+      },
+      "code": "calc a = b := h1\n     _ = c := h2",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "a b c",
+            "type": "Nat"
+          },
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "b = c"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "refine",
+      "name": "refine term ?_",
+      "category": "Core",
+      "unitNumber": 8,
+      "tagline": "Build a proof skeleton with ?_ holes",
+      "description": "Like `exact`, but allows placeholder holes `?_` (or named holes `?name`) that turn into focused subgoals for you to fill in next.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P Q",
+            "type": "Prop"
+          },
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "P ∧ Q"
+      },
+      "code": "refine ⟨hp, ?_⟩",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "P Q",
+            "type": "Prop"
+          },
+          {
+            "name": "hp",
+            "type": "P"
+          },
+          {
+            "name": "hq",
+            "type": "Q"
+          }
+        ],
+        "goal": "Q"
+      }
+    },
+    {
+      "id": "suffices",
+      "name": "suffices h : T by ...",
+      "category": "Logic",
+      "unitNumber": 8,
+      "tagline": "Reduce the goal to a sufficient claim",
+      "description": "Mirrors \"it suffices to show T\": first explain how `h : T` proves the current goal (`from ...` or `by ...`), then prove the new goal `⊢ T`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P Q",
+            "type": "Prop"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          },
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "Q"
+      },
+      "code": "suffices h : P from hpq h",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "P Q",
+            "type": "Prop"
+          },
+          {
+            "name": "hpq",
+            "type": "P → Q"
+          },
+          {
+            "name": "hp",
+            "type": "P"
+          }
+        ],
+        "goal": "P"
+      }
+    },
+    {
+      "id": "specialize",
+      "name": "specialize h arg",
+      "category": "Quantifiers",
+      "unitNumber": 8,
+      "tagline": "Instantiate a ∀ or → hypothesis in place",
+      "description": "Replaces a universal or implication hypothesis `h` with `h arg`, narrowing it directly to the concrete value or premise you need.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Nat → Prop"
+          },
+          {
+            "name": "h",
+            "type": "∀ n : Nat, P n"
+          }
+        ],
+        "goal": "P 5"
+      },
+      "code": "specialize h 5",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Nat → Prop"
+          },
+          {
+            "name": "h",
+            "type": "P 5",
+            "highlight": true
+          }
+        ],
+        "goal": "P 5"
+      }
+    },
+    {
+      "id": "decide",
+      "name": "decide",
+      "category": "Automation",
+      "unitNumber": 9,
+      "tagline": "Close decidable concrete propositions",
+      "description": "Runs Lean's `Decidable` decision procedure to prove concrete inequalities (`3 < 7`), disequalities (`2 ≠ 5`), `Bool` equations, and bounded or finite quantifiers.",
+      "before": {
+        "hypotheses": [],
+        "goal": "3 < 7 ∧ 2 ≠ 5"
+      },
+      "code": "decide",
+      "after": {
+        "hypotheses": [],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "simp-all",
+      "name": "simp_all",
+      "category": "Automation",
+      "unitNumber": 9,
+      "tagline": "Simplify hypotheses and goal together",
+      "description": "Repeatedly rewrites every hypothesis and the goal using `@[simp]` lemmas and all local equalities/propositions until reaching a fixed point or closing the goal.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Nat → Prop"
+          },
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "P a"
+          }
+        ],
+        "goal": "P b"
+      },
+      "code": "simp_all",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "P",
+            "type": "Nat → Prop"
+          },
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h1",
+            "type": "a = b"
+          },
+          {
+            "name": "h2",
+            "type": "P a"
+          }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "split",
+      "name": "split",
+      "category": "Automation",
+      "unitNumber": 9,
+      "tagline": "Branch on if-then-else or match",
+      "description": "Splits a goal (or a hypothesis with `split at h`) into separate subgoals for each branch of an `if ... then ... else ...` or `match` expression.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          }
+        ],
+        "goal": "(if a ≤ b then a else b) ≤ a"
+      },
+      "code": "split",
+      "after": {
+        "caseLabel": "case isTrue (1 of 2)",
+        "hypotheses": [
+          {
+            "name": "a b",
+            "type": "Nat"
+          },
+          {
+            "name": "h",
+            "type": "a ≤ b",
+            "highlight": true
+          }
+        ],
+        "goal": "a ≤ a   (then case isFalse with h : ¬a ≤ b ⊢ b ≤ a)"
+      }
+    },
+    {
+      "id": "congr",
+      "name": "congr / congr 1",
+      "category": "Equality",
+      "unitNumber": 9,
+      "tagline": "Peel matching outer functions off =",
+      "description": "Reduces `⊢ f a = f b` to argument subgoals `⊢ a = b` and closes subgoals matching assumptions. Use `congr 1` to peel exactly one outer layer without over-splitting inner operators like `+`.",
+      "before": {
+        "hypotheses": [
+          {
+            "name": "f",
+            "type": "Nat → Nat"
+          },
+          {
+            "name": "a b",
+            "type": "Nat"
+          }
+        ],
+        "goal": "f (a + b) = f (b + a)"
+      },
+      "code": "congr 1",
+      "after": {
+        "hypotheses": [
+          {
+            "name": "f",
+            "type": "Nat → Nat"
+          },
+          {
+            "name": "a b",
+            "type": "Nat"
+          }
+        ],
+        "goal": "a + b = b + a"
+      }
+    }
+  ]
+}

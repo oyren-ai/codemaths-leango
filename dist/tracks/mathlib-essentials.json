@@ -11,7 +11,8 @@
     ],
     "entryUnitIds": [
       "unit-6"
-    ]
+    ],
+    "hidden": true
   },
   "units": [
     {

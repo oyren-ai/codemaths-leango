@@ -632,6 +632,333 @@
               }
             }
           ]
+        },
+        {
+          "id": "u9-l1-e16",
+          "kind": "fill_sorry",
+          "prompt": "Define function composition `compose f g x = f (g x)` and trace the reversed order `compose inc dbl 4`",
+          "subtitle": "In `compose f g x`, `g` runs first on `x` and `f` runs second on its output—reversing `f` and `g` changes the answer!",
+          "hint": "The test `compose dbl inc 4 = 10` means `inc` runs first (`4 + 1 = 5`), then `dbl` (`5 * 2 = 10`), so `compose f g x = f (g x)`. Then `compose inc dbl 4` computes `inc (dbl 4)`.",
+          "explanation": "With `compose f g x := f (g x)`, `compose dbl inc 4 = dbl (inc 4) = dbl 5 = 10`, while reversing the functions gives `compose inc dbl 4 = inc (dbl 4) = inc 8 = 9`.",
+          "codeTemplate": "def compose (f g : Nat → Nat) (x : Nat) : Nat :=\n  ___0___ (___1___ x)\n\ndef inc (n : Nat) : Nat := n + 1\ndef dbl (n : Nat) : Nat := n * 2\n\ntheorem comp_inc_then_dbl : compose dbl inc 4 = 10 := by rfl\ntheorem comp_dbl_then_inc : compose inc dbl 4 = ___2___ := by rfl",
+          "answers": [
+            "f",
+            "g",
+            "9"
+          ],
+          "choices": [
+            "f",
+            "g",
+            "9",
+            "10",
+            "x",
+            "8"
+          ]
+        },
+        {
+          "id": "u9-l1-e17",
+          "kind": "assemble",
+          "prompt": "Define a higher-order function `applyToFive` that takes `f : Nat → Nat` and returns `f 5`",
+          "subtitle": "Function parameters use arrow types like `(f : Nat → Nat)` inside parentheses, just like `(n : Nat)`.",
+          "editorTemplate": "{{answer}}\ntheorem apply_double : applyToFive (fun x => x * 2) = 10 := by rfl\ntheorem apply_sq : applyToFive (fun x => x * x) = 25 := by rfl",
+          "hint": "Follow `def applyToFive (f : Nat → Nat) : Nat := f 5`.",
+          "explanation": "`applyToFive` accepts any `Nat → Nat` function as input `f`, calls `f 5`, and returns the resulting `Nat` (`10` for doubling, `25` for squaring).",
+          "answerTokens": [
+            "def",
+            "applyToFive",
+            "(f : Nat → Nat)",
+            ":",
+            "Nat",
+            ":=",
+            "f",
+            "5"
+          ],
+          "distractors": [
+            "(f : Nat)",
+            "Nat → Nat",
+            "fun",
+            "=>"
+          ]
+        },
+        {
+          "id": "u9-l1-e18",
+          "kind": "predict_goal",
+          "prompt": "What does `dsimp` turn `((fun a => fun b => a * b + a) x) y = x * (y + 1)` into?",
+          "subtitle": "A curried lambda `fun a => fun b => ...` consumes `x` first and then `y` in one `dsimp` step.",
+          "hint": "Substitute `a := x` and `b := y` into `a * b + a`. Remember that `dsimp` does not factor algebra.",
+          "explanation": "`dsimp` beta-reduces both nested lambdas in one step: `a` becomes `x` and `b` becomes `y`, leaving `x * y + x = x * (y + 1)`. Factoring `x * y + x` into `x * (y + 1)` requires arithmetic lemmas, not `dsimp`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "x y",
+                "type": "Nat"
+              }
+            ],
+            "goal": "((fun a => fun b => a * b + a) x) y = x * (y + 1)"
+          },
+          "appliedTactic": "dsimp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "(fun b => x * b + x) y = x * (y + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "x * y + x = x * (y + 1)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 1
+        },
+        {
+          "id": "u9-l1-e19",
+          "kind": "order_lines",
+          "prompt": "Unfold `twice (fun n => n * 2) b` and chain `h1`, `h2`, and `h3` to prove it equals `16`",
+          "subtitle": "Until you unfold `twice` and reduce the lambda, `b * 2` is hidden inside the higher-order call!",
+          "theoremSignature": "def twice (f : Nat → Nat) (x : Nat) : Nat := f (f x)\n\ntheorem twice_chain (b c d : Nat) (h1 : b * 2 = c) (h2 : c * 2 = d) (h3 : d = 16) : twice (fun n => n * 2) b = 16 := by",
+          "hint": "Start with `dsimp [twice]` to reveal `b * 2 * 2 = 16`, then rewrite `h1`, then `h2`, and finish with `exact h3`.",
+          "explanation": "`dsimp [twice]` unfolds `f (f b)` and beta-reduces the lambda to `b * 2 * 2 = 16`. Then `rw [h1]` gives `c * 2 = 16`, `rw [h2]` gives `d = 16`, and `exact h3` closes the goal.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "dsimp [twice]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [h1]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [h2]",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "exact h3",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [h2, h1]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u9-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss proof: trace `compose (add 3) (fun n => n * 2) x = 15` using partial application, a lambda, and `h : x = 6`",
+          "subtitle": "Unfold `compose`, substitute `x = 6`, expand the partially applied `add 3`, and close with `rfl`.",
+          "theoremSignature": "def add (a b : Nat) : Nat := a + b\ndef compose (f g : Nat → Nat) (x : Nat) : Nat := f (g x)\n\ntheorem pipeline_boss (x : Nat) (h : x = 6) : compose (add 3) (fun n => n * 2) x = 15 := by",
+          "hint": "Use `dsimp [compose]` to get `add 3 (x * 2) = 15`, rewrite `h`, unfold `add 3` with `show 3 + 6 * 2 = 15`, and close with `rfl`.",
+          "explanation": "This combines every function skill in Lesson 1: `compose` passes `x` through the lambda `fun n => n * 2` to get `x * 2`, feeds that result to the partially applied function `add 3`, and after `x = 6` computes `3 + 6 * 2 = 15`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "compose (add 3) (fun n => n * 2) x = 15"
+              },
+              "prompt": "Unfold `compose` and apply the inner lambda to `x`:",
+              "options": [
+                {
+                  "code": "dsimp [compose]",
+                  "note": "Turns compose (add 3) (fun n => n * 2) x into add 3 (x * 2)"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Cannot compute while x is unknown"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h proves x = 6, not this equation"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "add 3 (x * 2) = 15"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "add 3 (x * 2) = 15"
+              },
+              "prompt": "Substitute `x = 6` into the goal:",
+              "options": [
+                {
+                  "code": "dsimp [compose]",
+                  "note": "compose is already unfolded"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "Replaces x with 6"
+                },
+                {
+                  "code": "rfl",
+                  "note": "x is still symbolic"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "add 3 (6 * 2) = 15"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "add 3 (6 * 2) = 15"
+              },
+              "prompt": "Write out the body of `add 3 (6 * 2)`:",
+              "options": [
+                {
+                  "code": "show (3 + 6) * 2 = 15",
+                  "note": "Wrong order: 6 * 2 was computed before adding 3"
+                },
+                {
+                  "code": "show 3 * 6 + 2 = 15",
+                  "note": "add adds its arguments, it does not multiply"
+                },
+                {
+                  "code": "show 3 + 6 * 2 = 15",
+                  "note": "Unfolds add 3 (6 * 2) to 3 + 6 * 2"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "3 + 6 * 2 = 15"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "3 + 6 * 2 = 15"
+              },
+              "prompt": "Close the arithmetic equality `3 + 6 * 2 = 15`:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Evaluates 3 + 12 = 15"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "No x remains in the goal"
+                },
+                {
+                  "code": "exact h",
+                  "note": "h proves x = 6, not 15 = 15"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "x",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "x = 6"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -1312,6 +1639,363 @@
                   {
                     "name": "h",
                     "type": "x = 3"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u9-l2-e16",
+          "kind": "fill_sorry",
+          "prompt": "Complete the 4-tier `shippingFee` function so every exact boundary test passes",
+          "subtitle": "Weight `0` ships free (`0`), `1..5` costs `4`, `6..20` costs `9`, and over `20` costs `15`.",
+          "hint": "Zero weight returns `0`. Both `1` and `5` must return `4` while `6` returns `9`—so choose the non-strict `≤` operator and return `9` for the third tier.",
+          "explanation": "`if w == 0 then 0 else if w ≤ 5 then 4 else if w ≤ 20 then 9 else 15` tests tiers from smallest to largest. Using `<` instead of `≤` would wrongly charge `9` for a 5-unit parcel!",
+          "codeTemplate": "def shippingFee (w : Nat) : Nat :=\n  if w == 0 then ___0___\n  else if w ___1___ 5 then 4\n  else if w ≤ 20 then ___2___\n  else 15\ntheorem ship_zero : shippingFee 0 = 0 := by rfl\ntheorem ship_one : shippingFee 1 = 4 := by rfl\ntheorem ship_five : shippingFee 5 = 4 := by rfl\ntheorem ship_six : shippingFee 6 = 9 := by rfl\ntheorem ship_twenty : shippingFee 20 = 9 := by rfl\ntheorem ship_heavy : shippingFee 21 = 15 := by rfl",
+          "answers": [
+            "0",
+            "≤",
+            "9"
+          ],
+          "choices": [
+            "0",
+            "≤",
+            "9",
+            "<",
+            "≥",
+            "=="
+          ]
+        },
+        {
+          "id": "u9-l2-e17",
+          "kind": "assemble",
+          "prompt": "Write `signInt` on `Int`: return `-1` if `z < 0`, `0` if `z == 0`, and `1` otherwise",
+          "subtitle": "Every branch returns an `Int`, so signed negative results like `-1` work cleanly inside `if ... else if ... else`.",
+          "editorTemplate": "def signInt (z : Int) : Int :=\n  {{answer}}\ntheorem sign_neg : signInt (-7) = -1 := by rfl\ntheorem sign_neg_one : signInt (-1) = -1 := by rfl\ntheorem sign_zero : signInt 0 = 0 := by rfl\ntheorem sign_pos : signInt 4 = 1 := by rfl",
+          "hint": "Chain `if z < 0 then -1 else if z == 0 then 0 else 1` (checking `z == 0` first also works).",
+          "explanation": "The two conditions `z < 0` and `z == 0` never overlap, so either test may come first, and any `Int` that fails both must be strictly positive (`1`). Testing `z < -1` would misclassify `-1` as positive!",
+          "answerTokens": [
+            "if",
+            "z < 0",
+            "then",
+            "-1",
+            "else",
+            "if",
+            "z == 0",
+            "then",
+            "0",
+            "else",
+            "1"
+          ],
+          "altAnswers": [
+            [
+              "if",
+              "z == 0",
+              "then",
+              "0",
+              "else",
+              "if",
+              "z < 0",
+              "then",
+              "-1",
+              "else",
+              "1"
+            ]
+          ],
+          "distractors": [
+            "z < -1",
+            "match",
+            "=>"
+          ]
+        },
+        {
+          "id": "u9-l2-e18",
+          "kind": "predict_goal",
+          "prompt": "What does `split` do to the symbolic conditional `(if n = 0 then 0 else n) = n`?",
+          "subtitle": "`split` breaks a proof about an `if` into two goals: `case isTrue` (with a hypothesis that the condition holds) and `case isFalse` (with its negation).",
+          "hint": "In `case isTrue`, you gain `h : n = 0` and the `if` collapses to `0`, leaving `0 = n`. In `case isFalse`, you gain `¬n = 0` and the `if` collapses to `n`.",
+          "explanation": "To prove a property of an `if` for EVERY `n : Nat`, `split` creates `case isTrue` (assuming `n = 0`, goal `0 = n`) and `case isFalse` (assuming `¬n = 0`, goal `n = n`). It does not close either goal automatically.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "n",
+                "type": "Nat"
+              }
+            ],
+            "goal": "(if n = 0 then 0 else n) = n"
+          },
+          "appliedTactic": "split",
+          "options": [
+            {
+              "caseLabel": "case isTrue (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h✝",
+                  "type": "n = 0"
+                }
+              ],
+              "goal": "0 = n   -- followed by case isFalse: ⊢ n = n"
+            },
+            {
+              "caseLabel": "case isTrue (1 of 2)",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "0 = 0   -- followed by case isFalse: ⊢ n = n"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u9-l2-e19",
+          "kind": "order_lines",
+          "prompt": "Trace a nested conditional `adjust (adjust a) = 6` where the inner call flips the branch for the outer call",
+          "subtitle": "Here `adjust x` adds `5` if `x < 10`, else subtracts `5`. Leave out the wrong branch prediction and wrong rewrite order!",
+          "theoremSignature": "def adjust (x : Nat) : Nat :=\n  if x < 10 then x + 5 else x - 5\n\ntheorem adjust_twice (a b : Nat) (h1 : a = b + 2) (h2 : b = 4) : adjust (adjust a) = 6 := by",
+          "hint": "Rewrite `h1` before `h2` (since `b` isn't in the goal until `h1` runs), then reduce the inner `adjust 6` to `11` (`show adjust 11 = 6`), then close `adjust 11 = 11 - 5 = 6` with `rfl`.",
+          "explanation": "After `rw [h1]` and `rw [h2]`, `a` becomes `4 + 2 = 6`. Because `6 < 10`, the inner `adjust 6` takes the `then` branch to produce `11`, which crosses the threshold so the outer `adjust 11` takes the `else` branch (`11 - 5 = 6`).",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [h1]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [h2]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "show adjust 11 = 6",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "rw [h1]",
+              "rw [h2]",
+              "rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "show adjust 1 = 6",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rw [h2, h1]",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u9-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss proof: prove `safeDivBy n d + n = n` for ANY `n : Nat` when `hd : d = 0`",
+          "subtitle": "Unfold `safeDivBy`, plug in `hd : d = 0`, collapse the true `if` with `rw [if_pos rfl]`, and cancel `0 + n` with `Nat.zero_add`.",
+          "theoremSignature": "def safeDivBy (n d : Nat) : Nat :=\n  if d = 0 then 0 else n / d\n\ntheorem safeDiv_cancel (n d : Nat) (hd : d = 0) : safeDivBy n d + n = n := by",
+          "hint": "`dsimp [safeDivBy]` reveals the `if`, `rw [hd]` makes the test `0 = 0`, `rw [if_pos rfl]` picks the `then` branch (`0`), and `rw [Nat.zero_add]` closes `0 + n = n`.",
+          "explanation": "Because `n` is completely symbolic, `rfl` cannot close the goal. Instead, `rw [if_pos rfl]` uses the proof `rfl : 0 = 0` to reduce `if 0 = 0 then 0 else n / 0` to `0`, and `rw [Nat.zero_add]` finishes `0 + n = n` for every `n`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "safeDivBy n d + n = n"
+              },
+              "prompt": "Unfold `safeDivBy` to expose the `if` expression:",
+              "options": [
+                {
+                  "code": "dsimp [safeDivBy]",
+                  "note": "Replaces safeDivBy n d with if d = 0 then 0 else n / d"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Both n and d are unknown"
+                },
+                {
+                  "code": "rw [Nat.zero_add]",
+                  "note": "No 0 + n is visible yet"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "(if d = 0 then 0 else n / d) + n = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "(if d = 0 then 0 else n / d) + n = n"
+              },
+              "prompt": "Substitute `d = 0` into the `if` condition using `hd`:",
+              "options": [
+                {
+                  "code": "rw [if_pos rfl]",
+                  "note": "The condition is still d = 0, not 0 = 0"
+                },
+                {
+                  "code": "rw [hd]",
+                  "note": "Replaces d with 0"
+                },
+                {
+                  "code": "exact hd",
+                  "note": "hd proves d = 0, not this equation"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "(if 0 = 0 then 0 else n / 0) + n = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "(if 0 = 0 then 0 else n / 0) + n = n"
+              },
+              "prompt": "Reduce the `if 0 = 0` expression to its `then` branch (`0`):",
+              "options": [
+                {
+                  "code": "rw [Nat.zero_add]",
+                  "note": "The if has not reduced to 0 yet"
+                },
+                {
+                  "code": "rfl",
+                  "note": "0 + n is not definitionally equal to n on Nat"
+                },
+                {
+                  "code": "rw [if_pos rfl]",
+                  "note": "Uses rfl : 0 = 0 to pick the then branch"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "0 + n = n"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
+                  }
+                ],
+                "goal": "0 + n = n"
+              },
+              "prompt": "Finish `0 + n = n` for arbitrary `n : Nat`:",
+              "options": [
+                {
+                  "code": "rw [Nat.zero_add]",
+                  "note": "Simplifies 0 + n to n and closes the goal"
+                },
+                {
+                  "code": "rw [Nat.add_zero]",
+                  "note": "Matches n + 0, not 0 + n"
+                },
+                {
+                  "code": "rfl",
+                  "note": "0 + n does not reduce by rfl when n is symbolic"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "n d",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "hd",
+                    "type": "d = 0"
                   }
                 ],
                 "goal": "No goals",
@@ -2097,6 +2781,281 @@
                     "type": "a = true"
                   }
                 ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u9-l3-e16",
+          "kind": "fill_sorry",
+          "prompt": "Build Boolean implication (`boolImp`) and biconditional (`boolIff`) from `!`, `||`, and `&&`",
+          "subtitle": "`boolImp a b` (\"if `a` then `b`\") is `false` ONLY when `a = true` and `b = false`; `boolIff` holds when both directions hold.",
+          "hint": "\"If `a` then `b`\" is equivalent to \"NOT `a` OR `b`\". Biconditional means `boolImp a b` AND `boolImp b a`.",
+          "explanation": "`!a || b` defines boolean implication (true whenever `a` is false or `b` is true), and `boolImp a b && boolImp b a` checks both directions—the exact boolean shadow of `→` and `↔` in logic!",
+          "codeTemplate": "def boolImp (a b : Bool) : Bool :=\n  ___0___ a ___1___ b\n\ndef boolIff (a b : Bool) : Bool :=\n  boolImp a b ___2___ boolImp b a\n\ntheorem imp_tf : boolImp true false = false := by rfl\ntheorem imp_ft : boolImp false true = true := by rfl\ntheorem imp_ff : boolImp false false = true := by rfl\ntheorem iff_tt : boolIff true true = true := by rfl\ntheorem iff_ff : boolIff false false = true := by rfl\ntheorem iff_tf : boolIff true false = false := by rfl\ntheorem iff_ft : boolIff false true = false := by rfl",
+          "answers": [
+            "!",
+            "||",
+            "&&"
+          ],
+          "choices": [
+            "!",
+            "||",
+            "&&",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "id": "u9-l3-e17",
+          "kind": "assemble",
+          "prompt": "Write `isLeapYear`: divisible by `400`, OR divisible by `4` AND NOT divisible by `100`",
+          "subtitle": "Because `&&` binds tighter than `||`, `A || B && C` automatically groups as `A || (B && C)`!",
+          "editorTemplate": "def isLeapYear (y : Nat) : Bool :=\n  {{answer}}\ntheorem leap_2000 : isLeapYear 2000 = true := by rfl\ntheorem leap_1900 : isLeapYear 1900 = false := by rfl\ntheorem leap_2024 : isLeapYear 2024 = true := by rfl\ntheorem leap_2023 : isLeapYear 2023 = false := by rfl",
+          "hint": "Combine `y % 400 == 0` with `||`, and join `y % 4 == 0` and `!(y % 100 == 0)` using `&&`.",
+          "explanation": "Gregorian leap years are multiples of `400` (`2000`), or multiples of `4` that are not century years (`2024`, excluding `1900`). Operator precedence keeps the `&&` pair grouped tightly even without extra parentheses.",
+          "answerTokens": [
+            "y % 400 == 0",
+            "||",
+            "y % 4 == 0",
+            "&&",
+            "!(y % 100 == 0)"
+          ],
+          "altAnswers": [
+            [
+              "y % 400 == 0",
+              "||",
+              "!(y % 100 == 0)",
+              "&&",
+              "y % 4 == 0"
+            ],
+            [
+              "y % 4 == 0",
+              "&&",
+              "!(y % 100 == 0)",
+              "||",
+              "y % 400 == 0"
+            ],
+            [
+              "!(y % 100 == 0)",
+              "&&",
+              "y % 4 == 0",
+              "||",
+              "y % 400 == 0"
+            ]
+          ],
+          "distractors": [
+            "y % 100 == 0",
+            "!(y % 400 == 0)"
+          ]
+        },
+        {
+          "id": "u9-l3-e18",
+          "kind": "predict_goal",
+          "prompt": "What does `simp` turn `(!(!a) && b) = (b && a)` into?",
+          "subtitle": "`simp` cancels double negation on `Bool`, but does it also prove `&&` is commutative?",
+          "hint": "`!(!a)` simplifies to `a`, leaving `(a && b)` on the left and `(b && a)` on the right.",
+          "explanation": "`simp` applies `Bool.not_not` to turn `!(!a)` into `a`, leaving `(a && b) = (b && a)`. Just like `+` and `*`, `simp` does not apply `Bool.and_comm` automatically so the goal stays open.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "Bool"
+              }
+            ],
+            "goal": "(!(!a) && b) = (b && a)"
+          },
+          "appliedTactic": "simp",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Bool"
+                }
+              ],
+              "goal": "(a && b) = (b && a)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Bool"
+                }
+              ],
+              "goal": "(!a && b) = (b && a)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Bool"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u9-l3-e19",
+          "kind": "order_lines",
+          "prompt": "Prove `(!(!a || (a && b))) = a` given `h : b = false` by chaining four boolean laws—no `cases` needed!",
+          "subtitle": "Each rewrite unlocks the exact pattern needed by the next `Bool` lemma.",
+          "theoremSignature": "theorem bool_algebra_boss (a b : Bool) (h : b = false) : (!(!a || (a && b))) = a := by",
+          "hint": "Substitute `b = false` with `rw [h]`, collapse `a && false` (`Bool.and_false`), collapse `|| false` (`Bool.or_false`), and cancel `!!a` (`Bool.not_not`).",
+          "explanation": "Rewriting algebraically avoids splitting cases altogether: `rw [h]` gives `a && false`, `Bool.and_false` turns it into `false`, `Bool.or_false` drops `|| false`, and `Bool.not_not` cancels `!!a` to close `a = a`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [h]",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "rw [Bool.and_false]",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "rw [Bool.or_false]",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [Bool.not_not]",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [Bool.or_true]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u9-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Boss proof: prove XOR self-cancellation `xorBool (xorBool a b) b = a` for EVERY pair `a b : Bool`",
+          "subtitle": "XOR with the same key `b` twice always recovers `a`! Combine `cases a` with `cases b <;> rfl` (the `<;>` combinator runs `rfl` on both subgoals of `cases b`).",
+          "theoremSignature": "def xorBool (a b : Bool) : Bool := (a || b) && !(a && b)\n\ntheorem xorBool_cancel (a b : Bool) : xorBool (xorBool a b) b = a := by",
+          "hint": "First split `a` with `cases a`, then in both `case false` and `case true` split `b` and close both rows at once using `cases b <;> rfl`.",
+          "explanation": "This proves the classic XOR encryption property `(a ⊕ b) ⊕ b = a` across all 4 truth-table rows! Splitting `a` gives two goals, and in each one `cases b <;> rfl` splits `b` into `false` and `true` and verifies both by computation.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "xorBool (xorBool a b) b = a"
+              },
+              "prompt": "Both `a` and `b` are symbolic. Start by splitting `a` into `false` and `true`:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Cannot reduce xorBool while a and b are unknown"
+                },
+                {
+                  "code": "cases a",
+                  "note": "Splits into case false and case true for a"
+                },
+                {
+                  "code": "exact a",
+                  "note": "a is a Bool, not a proof"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case false",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "xorBool (xorBool false b) b = false"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case false",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "xorBool (xorBool false b) b = false"
+              },
+              "prompt": "`b` is still unknown in `case false`. Split `b` and close BOTH rows (`false` and `true`) in one shot:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Still stuck on unknown b"
+                },
+                {
+                  "code": "cases a",
+                  "note": "a was already split"
+                },
+                {
+                  "code": "cases b <;> rfl",
+                  "note": "Splits b and runs rfl on both false and true rows"
+                }
+              ],
+              "correctIndex": 2,
+              "stateAfter": {
+                "caseLabel": "case true",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "xorBool (xorBool true b) b = true"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case true",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "xorBool (xorBool true b) b = true"
+              },
+              "prompt": "Only `case true` remains. Split `b` and verify both remaining rows to finish:",
+              "options": [
+                {
+                  "code": "cases b <;> rfl",
+                  "note": "Verifies both b = false and b = true for a = true"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Cannot reduce xorBool while b is unknown"
+                },
+                {
+                  "code": "rw [Bool.not_not]",
+                  "note": "No !! pattern is visible before unfolding"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
                 "goal": "No goals",
                 "solved": true
               }

@@ -1,0 +1,194 @@
+{
+  "$schema": "../schemas/tactics.schema.json",
+  "tactics": [
+    {
+      "id": "vc-inductive-data",
+      "name": "inductive Name where",
+      "category": "Core",
+      "unitNumber": 10,
+      "tagline": "Define custom algebraic data types",
+      "description": "Declares a closed data type by enumerating all of its constructors (`| ...`). Add `deriving Repr` for `#eval` output, and prove properties with `cases` or `induction`.",
+      "code": "inductive Dir where\n  | left\n  | right\n  deriving Repr\n\ndef flipDir : Dir → Dir\n  | Dir.left => Dir.right\n  | Dir.right => Dir.left\n\ntheorem flip_twice (d : Dir) : flipDir (flipDir d) = d := by\n  cases d with\n  | left => rfl\n  | right => rfl"
+    },
+    {
+      "id": "vc-injection",
+      "name": "injection h with h1 ...",
+      "category": "Equality",
+      "unitNumber": 10,
+      "tagline": "Extract equal arguments from matching constructors",
+      "description": "Applies constructor injectivity to `h : C a₁ ... = C b₁ ...`, adding `a₁ = b₁`, … to the local context (or closing the goal directly if an extracted equality matches `⊢`).",
+      "before": {
+        "hypotheses": [
+          { "name": "a b", "type": "Nat" },
+          { "name": "h", "type": "some a = some b" }
+        ],
+        "goal": "a + 1 = b + 1"
+      },
+      "code": "injection h with hab",
+      "after": {
+        "hypotheses": [
+          { "name": "a b", "type": "Nat" },
+          { "name": "h", "type": "some a = some b" },
+          { "name": "hab", "type": "a = b", "highlight": true }
+        ],
+        "goal": "a + 1 = b + 1"
+      }
+    },
+    {
+      "id": "vc-nomatch",
+      "name": "nomatch h",
+      "category": "Logic",
+      "unitNumber": 10,
+      "tagline": "Close goals from clashing constructors",
+      "description": "Uses Lean's no-confusion principle to eliminate any impossible hypothesis equating distinct constructors (`0 = n + 1`, `none = some x`, `[] = x :: xs`, or distinct enum values).",
+      "before": {
+        "hypotheses": [
+          { "name": "n", "type": "Nat" },
+          { "name": "h", "type": "0 = n + 1" }
+        ],
+        "goal": "False"
+      },
+      "code": "nomatch h",
+      "after": {
+        "hypotheses": [
+          { "name": "n", "type": "Nat" },
+          { "name": "h", "type": "0 = n + 1" }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "vc-list-induction",
+      "name": "induction xs with",
+      "category": "Quantifiers",
+      "unitNumber": 11,
+      "tagline": "Structural induction on List α",
+      "description": "Splits a goal on `xs : List α` into `| nil =>` (base case `[]`) and `| cons x xs ih =>` (step case with induction hypothesis `ih` on the tail `xs`).",
+      "before": {
+        "hypotheses": [
+          { "name": "α", "type": "Type" },
+          { "name": "xs", "type": "List α" }
+        ],
+        "goal": "xs ++ [] = xs"
+      },
+      "code": "induction xs with\n| nil => rfl\n| cons x xs ih => rw [List.cons_append, ih]",
+      "after": {
+        "hypotheses": [
+          { "name": "α", "type": "Type" },
+          { "name": "xs", "type": "List α" }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "vc-induction-generalizing",
+      "name": "induction xs generalizing acc with",
+      "category": "Quantifiers",
+      "unitNumber": 11,
+      "tagline": "Quantify accumulators inside ih",
+      "description": "Moves `acc` into a universal quantifier `∀ acc, ...` before inducting on `xs`, allowing `ih` to be instantiated at modified accumulators (`acc + x`, `x :: acc`) in tail-recursive proofs.",
+      "before": {
+        "hypotheses": [
+          { "name": "α", "type": "Type" },
+          { "name": "xs acc", "type": "List α" }
+        ],
+        "goal": "List.reverseAux xs acc = xs.reverse ++ acc"
+      },
+      "code": "induction xs generalizing acc with\n| nil => rfl\n| cons x xs ih =>\n  simp only [List.reverseAux, List.reverse_cons, List.append_assoc]\n  exact ih (x :: acc)",
+      "after": {
+        "hypotheses": [
+          { "name": "α", "type": "Type" }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "vc-subtype",
+      "name": "{ x : α // P x }  (Subtype)",
+      "category": "Core",
+      "unitNumber": 11,
+      "tagline": "Refinement types pairing values with proofs",
+      "description": "Construct a subtype with `⟨val, proof⟩`, read `.val` and `.property`, and prove two subtypes equal from equal values via `Subtype.ext`.",
+      "code": "def posFour : { n : Nat // n > 0 } := ⟨4, by omega⟩\n\ntheorem pos_eq {a b : { n : Nat // n > 0 }} (h : a.val = b.val) : a = b :=\n  Subtype.ext h"
+    },
+    {
+      "id": "vc-fin",
+      "name": "Fin n  /  Fin.ext",
+      "category": "Core",
+      "unitNumber": 11,
+      "tagline": "Bounded natural numbers i < n",
+      "description": "`Fin n` pairs a natural number `.val` with a compile-time bounds proof `.isLt : val < n`. Prove two `Fin n` values equal using `apply Fin.ext`.",
+      "before": {
+        "hypotheses": [
+          { "name": "n", "type": "Nat" },
+          { "name": "a b", "type": "Fin n" },
+          { "name": "h", "type": "a.val = b.val" }
+        ],
+        "goal": "a = b"
+      },
+      "code": "apply Fin.ext\nexact h",
+      "after": {
+        "hypotheses": [
+          { "name": "n", "type": "Nat" },
+          { "name": "a b", "type": "Fin n" },
+          { "name": "h", "type": "a.val = b.val" }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "vc-funext",
+      "name": "funext x",
+      "category": "Equality",
+      "unitNumber": 12,
+      "tagline": "Prove two functions equal pointwise",
+      "description": "Applies function extensionality to turn a function equality goal `⊢ f = g` into `⊢ f x = g x` for an arbitrary input `x`.",
+      "before": {
+        "hypotheses": [],
+        "goal": "(fun n : Nat => 0 + n) = (fun n => n)"
+      },
+      "code": "funext n",
+      "after": {
+        "hypotheses": [
+          { "name": "n", "type": "Nat", "highlight": true }
+        ],
+        "goal": "0 + n = n"
+      }
+    },
+    {
+      "id": "vc-propext",
+      "name": "propext",
+      "category": "Equality",
+      "unitNumber": 12,
+      "tagline": "Turn logical equivalence ↔ into Prop equality =",
+      "description": "Propositional extensionality upgrades `P ↔ Q` into `P = Q` on `Prop`. Combine with `funext` to prove predicate equality (`P = Q` for `P Q : α → Prop`).",
+      "before": {
+        "hypotheses": [
+          { "name": "P Q", "type": "Prop" }
+        ],
+        "goal": "(P ∧ Q) = (Q ∧ P)"
+      },
+      "code": "apply propext\nexact And.comm",
+      "after": {
+        "hypotheses": [
+          { "name": "P Q", "type": "Prop" }
+        ],
+        "goal": "No goals",
+        "solved": true
+      }
+    },
+    {
+      "id": "vc-inductive-prop",
+      "name": "inductive P : α → Prop",
+      "category": "Logic",
+      "unitNumber": 12,
+      "tagline": "Define predicates by inference rules & rule induction",
+      "description": "Declares an indexed inductive predicate family. Build derivations using its constructors, invert or refute impossible indices with `cases h`, and prove universal theorems over all derivations with `induction h with`.",
+      "code": "inductive Even : Nat → Prop where\n  | zero : Even 0\n  | step {n : Nat} : Even n → Even (n + 2)\n\ntheorem even_four : Even 4 :=\n  Even.step (Even.step Even.zero)\n\ntheorem not_even_one : ¬ Even 1 := by\n  intro h\n  cases h"
+    }
+  ]
+}

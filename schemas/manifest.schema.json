@@ -22,7 +22,8 @@
           "accentColor": { "type": "string" },
           "description": { "type": "string" },
           "requiresTracks": { "type": "array", "items": { "type": "string" } },
-          "entryUnitIds": { "type": "array", "items": { "type": "string" } }
+          "entryUnitIds": { "type": "array", "items": { "type": "string" } },
+          "hidden": { "type": "boolean" }
         }
       }
     },

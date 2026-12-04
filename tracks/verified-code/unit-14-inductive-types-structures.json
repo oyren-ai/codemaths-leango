@@ -1,0 +1,3791 @@
+{
+  "$schema": "../../schemas/unit.schema.json",
+  "id": "unit-14",
+  "number": 10,
+  "title": "Inductive Types & Structures",
+  "description": "Define custom algebraic data types and records, prove properties by exhaustive cases, exploit constructor injectivity and disjointness, and verify Prod and Option laws.",
+  "accentColor": "#14b8a6",
+  "intro": {
+    "overview": "Verified software starts by modeling your problem's exact states with custom `inductive` types and `structure` records—making illegal states unrepresentable—and then proving invariants over them. Every `inductive` type in Lean 4 automatically gives you three superpowers: exhaustive case analysis (`cases`), constructor injectivity (`injection`, e.g. `some a = some b → a = b`), and constructor disjointness (`nomatch`, e.g. `0 ≠ n + 1` or `none ≠ some x`).",
+    "mathToLean": [
+      {
+        "math": "Define a closed sum / algebraic type",
+        "lean": "inductive Color where | red | green | blue",
+        "note": "Add `deriving Repr` so `#eval` can print values"
+      },
+      {
+        "math": "Proof by exhaustive cases",
+        "lean": "cases x with | ctor₁ => ... | ctor₂ => ...",
+        "note": "One subgoal per constructor—Lean enforces none is missed"
+      },
+      {
+        "math": "Constructors are injective",
+        "lean": "injection h with h1 h2",
+        "note": "Extracts equal fields from equal constructor applications"
+      },
+      {
+        "math": "Distinct constructors are unequal",
+        "lean": "nomatch h",
+        "note": "Closes any goal from impossible hypotheses like `0 = n + 1` or `none = some x`"
+      },
+      {
+        "math": "Record / pair unpacking",
+        "lean": "cases p with | mk a b => ...",
+        "note": "Both `structure` and `α × β` (`Prod`) have a single `mk` constructor"
+      },
+      {
+        "math": "Proving records equal by fields",
+        "lean": "cases p; cases q; simp at hx hy; rw [hx, hy]",
+        "note": "Pure Lean 4 way to prove structure equality from field equalities"
+      }
+    ],
+    "watchOut": [
+      "`injection h` works when BOTH sides of `h` use the *same* constructor (`some a = some b`); if the constructors *clash* (`none = some b` or `0 = n + 1`), use `nomatch h` (or `contradiction`).",
+      "In Lean 4, `injection h` automatically closes the goal if one of the extracted equalities already matches `⊢`! If you still need to rewrite with the extracted equality, name it via `injection h with hab`.",
+      "Do not confuse `match` (for writing functions/expressions) with `cases` (for splitting goals inside a `by` proof)—and use `induction` instead of `cases` whenever your type is recursive (like trees or `MyNat`)."
+    ]
+  },
+  "guidebook": [
+    {
+      "tactic": "inductive Name where  &  cases x with",
+      "mathMeaning": "Define an algebraic data type and prove facts by exhaustive case analysis.",
+      "summary": "`inductive` declares a new type by listing all of its constructors (`| ...`). Add `deriving Repr` to display values with `#eval`. In proofs, `cases x with` splits a goal on `x` into one branch per constructor.",
+      "whenToUse": "Whenever modeling finite states, tagged unions, ASTs, or trees—and proving properties about functions defined on them.",
+      "example": "inductive Light where\n  | red | yellow | green\n  deriving Repr\n\ndef nextLight : Light → Light\n  | Light.red => Light.green\n  | Light.green => Light.yellow\n  | Light.yellow => Light.red\n\ntheorem next_cycle (l : Light) : nextLight (nextLight (nextLight l)) = l := by\n  cases l with\n  | red => rfl\n  | yellow => rfl\n  | green => rfl"
+    },
+    {
+      "tactic": "injection h with h1 ...",
+      "mathMeaning": "Constructors are injective: C(a₁, …, aₖ) = C(b₁, …, bₖ) ⇒ a₁ = b₁ ∧ … ∧ aₖ = bₖ.",
+      "summary": "Given an equality `h` whose left and right sides start with the same inductive constructor (`some`, `Nat.succ`, `List.cons`, `Prod.mk`, or your own constructor), `injection h with ...` adds equalities between their corresponding arguments to your context (and closes the goal directly if one matches `⊢`).",
+      "whenToUse": "Whenever you have a hypothesis equating two applications of the same constructor.",
+      "example": "theorem cons_head_eq {α : Type} {x y : α} {xs ys : List α}\n    (h : x :: xs = y :: ys) : x = y ∧ xs = ys := by\n  injection h with hx hxs\n  exact ⟨hx, hxs⟩"
+    },
+    {
+      "tactic": "nomatch h  /  contradiction",
+      "mathMeaning": "No-confusion: distinct constructors of an inductive type can never be equal.",
+      "summary": "When a hypothesis `h` equates two different constructors—such as `0 = n + 1`, `none = some x`, `[] = x :: xs`, or `Color.red = Color.blue`—there are zero possible cases, so `nomatch h` closes any goal immediately.",
+      "whenToUse": "To prove inequalities (`≠`) between constructors or rule out unreachable branches after `cases`.",
+      "example": "theorem none_ne_some {α : Type} (x : α) : (none : Option α) ≠ some x := by\n  intro h\n  nomatch h"
+    },
+    {
+      "tactic": "structure / Prod / Option proofs",
+      "mathMeaning": "Unpack records & pairs with `cases` to prove componentwise equalities and Option laws.",
+      "summary": "A `structure` (and `Prod`, written `α × β`) is a 1-constructor inductive type, so `cases p` replaces `p` with its fields. An `Option α` splits via `cases o with | none => ... | some x => ...`.",
+      "whenToUse": "When proving record extensionality (`p = q` from equal fields), pair identities, or `Option.map`/`Option.bind` laws.",
+      "example": "structure Point where\n  x : Nat\n  y : Nat\n\ntheorem point_eq {p q : Point} (hx : p.x = q.x) (hy : p.y = q.y) : p = q := by\n  cases p\n  cases q\n  simp at hx hy\n  rw [hx, hy]"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "u14-l1",
+      "unitId": "unit-14",
+      "order": 1,
+      "title": "Custom Inductive Types & cases",
+      "subtitle": "Defining algebraic data types & proving facts by exhaustive cases",
+      "icon": "shapes-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "inductive",
+        "cases ... with",
+        "deriving Repr"
+      ],
+      "exercises": [
+        {
+          "id": "u14-l1-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each inductive-type building block to its role in Lean 4",
+          "subtitle": "Algebraic data types let you model exact domain states—and prove properties by inspecting every constructor.",
+          "hint": "`inductive` declares the type, `|` introduces each constructor, `deriving Repr` enables `#eval` printing, and `cases` splits a proof by constructor.",
+          "explanation": "An `inductive` type enumerates every possible shape a value can take. Adding `deriving Repr` lets Lean display values, and `cases x with` splits any proof into one subgoal per constructor.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "inductive Color where",
+              "right": "Declares a new algebraic data type"
+            },
+            {
+              "id": "p2",
+              "left": "| red | green | blue",
+              "right": "Lists all constructors of the type"
+            },
+            {
+              "id": "p3",
+              "left": "deriving Repr",
+              "right": "Auto-generates printable display for #eval"
+            },
+            {
+              "id": "p4",
+              "left": "cases c with",
+              "right": "Splits a proof into one branch per constructor"
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e2",
+          "kind": "fill_sorry",
+          "prompt": "Define a 3-state `TrafficLight` inductive type that Lean can print with `#eval`",
+          "subtitle": "Use `inductive ... where`, list each constructor with `|`, and finish with `deriving Repr`.",
+          "hint": "Fill in the type declaration keyword, the missing constructor bar, and the `deriving` clause.",
+          "explanation": "`inductive TrafficLight where` creates a closed finite type with exactly three values (`red`, `yellow`, `green`), and `deriving Repr` lets Lean print them.",
+          "codeTemplate": "___0___ TrafficLight where\n  | red\n  ___1___ yellow\n  | green\n  ___2___ Repr",
+          "answers": [
+            "inductive",
+            "|",
+            "deriving"
+          ],
+          "choices": [
+            "inductive",
+            "|",
+            "deriving",
+            "structure",
+            "match",
+            "=>"
+          ]
+        },
+        {
+          "id": "u14-l1-e3",
+          "kind": "predict_goal",
+          "prompt": "What happens when you run `cases b` on `b : Bool` to prove `!(!b) = b`?",
+          "subtitle": "In Lean 4, `Bool` is an inductive type with two constructors: `false` and `true`.",
+          "hint": "`cases b` replaces `b` with each constructor in turn; Lean presents the `false` branch first.",
+          "explanation": "`cases b` creates two subgoals: one with `b` replaced by `false` (`!!false = false`) and one with `b` replaced by `true` (`!!true = true`), both closed by `rfl`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "b",
+                "type": "Bool"
+              }
+            ],
+            "goal": "(!(!b)) = b"
+          },
+          "appliedTactic": "cases b",
+          "options": [
+            {
+              "caseLabel": "case false",
+              "hypotheses": [],
+              "goal": "(!(!false)) = false   (and case true: (!(!true)) = true)"
+            },
+            {
+              "caseLabel": "case zero",
+              "hypotheses": [],
+              "goal": "(!(!0)) = 0"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "b",
+                  "type": "Bool"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l1-e4",
+          "kind": "order_lines",
+          "prompt": "Prove that flipping a `Dir` twice always returns the original direction",
+          "subtitle": "Because `d` is unknown, `rfl` alone fails—split `d` into `left` and `right` first.",
+          "theoremSignature": "inductive Dir where\n  | left\n  | right\n\ndef flipDir (d : Dir) : Dir :=\n  match d with\n  | Dir.left => Dir.right\n  | Dir.right => Dir.left\n\ntheorem flipDir_flipDir (d : Dir) : flipDir (flipDir d) = d := by",
+          "hint": "Start with `cases d with`, then close both `left` and `right` branches with `rfl`.",
+          "explanation": "Once `cases d with` substitutes `Dir.left` or `Dir.right`, `flipDir (flipDir d)` reduces by definition to `d`, so `rfl` finishes each branch.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases d with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| left => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| right => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases d with",
+              "| right => rfl",
+              "| left => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| zero => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e5",
+          "kind": "assemble",
+          "prompt": "Write `nextLight` cycling `red → green → yellow → red` so the verification tests pass",
+          "subtitle": "Inside `def nextLight (l : Light) : Light := …`, match all three constructors of `Light`.",
+          "editorTemplate": "inductive Light where\n  | red\n  | yellow\n  | green\n  deriving Repr\n\ndef nextLight (l : Light) : Light := {{answer}}\n\ntheorem next_red : nextLight Light.red = Light.green := by rfl\ntheorem next_green : nextLight Light.green = Light.yellow := by rfl\ntheorem next_yellow : nextLight Light.yellow = Light.red := by rfl",
+          "hint": "Start with `match l with`, then provide the three branches mapping `red`, `green`, and `yellow`.",
+          "explanation": "Matching `l` against `Light.red`, `Light.green`, and `Light.yellow` covers every constructor exhaustively, and all three specification theorems check by `rfl`.",
+          "answerTokens": [
+            "match",
+            "l",
+            "with",
+            "| Light.red => Light.green",
+            "| Light.green => Light.yellow",
+            "| Light.yellow => Light.red"
+          ],
+          "altAnswers": [
+            [
+              "match",
+              "l",
+              "with",
+              "| Light.red => Light.green",
+              "| Light.yellow => Light.red",
+              "| Light.green => Light.yellow"
+            ],
+            [
+              "match",
+              "l",
+              "with",
+              "| Light.green => Light.yellow",
+              "| Light.yellow => Light.red",
+              "| Light.red => Light.green"
+            ],
+            [
+              "match",
+              "l",
+              "with",
+              "| Light.green => Light.yellow",
+              "| Light.red => Light.green",
+              "| Light.yellow => Light.red"
+            ],
+            [
+              "match",
+              "l",
+              "with",
+              "| Light.yellow => Light.red",
+              "| Light.red => Light.green",
+              "| Light.green => Light.yellow"
+            ],
+            [
+              "match",
+              "l",
+              "with",
+              "| Light.yellow => Light.red",
+              "| Light.green => Light.yellow",
+              "| Light.red => Light.green"
+            ]
+          ],
+          "distractors": [
+            "cases",
+            "| _ => Light.red",
+            "if"
+          ]
+        },
+        {
+          "id": "u14-l1-e6",
+          "kind": "tactic_step",
+          "prompt": "Prove that advancing `Light` three times returns to the starting color for every `l : Light`",
+          "subtitle": "Step through `cases l` and close all three generated subgoals (`red`, `yellow`, `green`).",
+          "theoremSignature": "inductive Light where\n  | red | yellow | green\n\ndef nextLight : Light → Light\n  | Light.red => Light.green\n  | Light.green => Light.yellow\n  | Light.yellow => Light.red\n\ntheorem nextLight_cycle (l : Light) : nextLight (nextLight (nextLight l)) = l := by",
+          "hint": "First split `l` with `cases l`, then close each concrete constructor goal with `rfl`.",
+          "explanation": "`cases l` produces three subgoals (`red`, `yellow`, `green`). In each branch, three applications of `nextLight` compute back to the same constructor, closed by `rfl`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "l",
+                    "type": "Light"
+                  }
+                ],
+                "goal": "nextLight (nextLight (nextLight l)) = l"
+              },
+              "prompt": "Split `l` into all three `Light` constructors:",
+              "options": [
+                {
+                  "code": "cases l",
+                  "note": "Generates 3 goals: red, yellow, green"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Cannot reduce an unknown variable l"
+                },
+                {
+                  "code": "intro l",
+                  "note": "l is already in context"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case red (3 goals)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.red)) = Light.red"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case red (3 goals)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.red)) = Light.red"
+              },
+              "prompt": "Close the `red` branch by computation:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Computes red → green → yellow → red"
+                },
+                {
+                  "code": "omega",
+                  "note": "omega only solves Nat/Int arithmetic"
+                },
+                {
+                  "code": "contradiction",
+                  "note": "No contradictory hypothesis"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case yellow (2 goals)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.yellow)) = Light.yellow"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case yellow (2 goals)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.yellow)) = Light.yellow"
+              },
+              "prompt": "Close the `yellow` branch:",
+              "options": [
+                {
+                  "code": "cases Light.yellow"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Computes yellow → red → green → yellow"
+                },
+                {
+                  "code": "exact l"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case green (1 goal)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.green)) = Light.green"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case green (1 goal)",
+                "hypotheses": [],
+                "goal": "nextLight (nextLight (nextLight Light.green)) = Light.green"
+              },
+              "prompt": "Close the final `green` branch:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Computes green → yellow → red → green"
+                },
+                {
+                  "code": "intro h"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e7",
+          "kind": "fill_sorry",
+          "prompt": "Define a parameterized `Box` type that is either `empty` or `full` holding a value of type `α`",
+          "subtitle": "Constructors in an `inductive` type can carry typed payloads just like `Option.some`.",
+          "hint": "The type parameter goes after the type name (`α : Type`), and the `full` constructor takes `(val : α)`.",
+          "explanation": "Parameterized inductive types let one definition (`Box α`) work for `Box Nat`, `Box String`, or any type `α`.",
+          "codeTemplate": "inductive Box (___0___ : Type) where\n  | empty\n  | full (val : ___1___)\n  deriving ___2___",
+          "answers": [
+            "α",
+            "α",
+            "Repr"
+          ],
+          "choices": [
+            "α",
+            "Repr",
+            "Nat",
+            "Prop",
+            "Bool"
+          ]
+        },
+        {
+          "id": "u14-l1-e8",
+          "kind": "predict_goal",
+          "prompt": "What subgoals does `cases s` create on a sum type `s : α ⊕ β`?",
+          "subtitle": "Lean's built-in `Sum α β` (`α ⊕ β`) has constructors `Sum.inl a` and `Sum.inr b`.",
+          "hint": "Splitting a sum exposes the payload `val` inside either `Sum.inl` or `Sum.inr`.",
+          "explanation": "`α ⊕ β` is the disjoint union of two types. `cases s` produces `case inl` with `val : α` and `case inr` with `val : β`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α β",
+                "type": "Type"
+              },
+              {
+                "name": "s",
+                "type": "α ⊕ β"
+              }
+            ],
+            "goal": "Sum.swap (Sum.swap s) = s"
+          },
+          "appliedTactic": "cases s",
+          "options": [
+            {
+              "caseLabel": "case inl",
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                },
+                {
+                  "name": "val",
+                  "type": "α",
+                  "highlight": true
+                }
+              ],
+              "goal": "Sum.swap (Sum.swap (Sum.inl val)) = Sum.inl val   (and case inr)"
+            },
+            {
+              "caseLabel": "case mk",
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                },
+                {
+                  "name": "a",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "b",
+                  "type": "β",
+                  "highlight": true
+                }
+              ],
+              "goal": "Sum.swap (Sum.swap (a, b)) = (a, b)"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l1-e9",
+          "kind": "order_lines",
+          "prompt": "Prove that swapping a `Sum` value twice is the identity function",
+          "subtitle": "Split `s : α ⊕ β` into `inl a` and `inr b` so `Sum.swap` evaluates in both cases.",
+          "theoremSignature": "theorem sum_swap_swap {α β : Type} (s : α ⊕ β) : Sum.swap (Sum.swap s) = s := by",
+          "hint": "Use `cases s with`, then close `| inl a =>` and `| inr b =>` with `rfl`.",
+          "explanation": "`Sum.swap (Sum.inl a)` computes to `Sum.inr a`, and swapping again gives `Sum.inl a`—and symmetrically for `Sum.inr b`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases s with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| inl a => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| inr b => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases s with",
+              "| inr b => rfl",
+              "| inl a => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| some a => rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| none => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e10",
+          "kind": "assemble",
+          "prompt": "Prove that flipping a `Coin` always toggles `isHeads`",
+          "subtitle": "Complete the tactic proof after `:= by` using `cases c with` for `heads` and `tails`.",
+          "editorTemplate": "inductive Coin where\n  | heads\n  | tails\n\ndef flipCoin : Coin → Coin\n  | Coin.heads => Coin.tails\n  | Coin.tails => Coin.heads\n\ndef isHeads : Coin → Bool\n  | Coin.heads => true\n  | Coin.tails => false\n\ntheorem isHeads_flip (c : Coin) : isHeads (flipCoin c) = !isHeads c := by\n  {{answer}}",
+          "hint": "Case-split on `c` and close both `heads` and `tails` with `rfl`.",
+          "explanation": "For `Coin.heads`, both sides reduce to `false`; for `Coin.tails`, both sides reduce to `true`. `cases c with` lets Lean verify both cases automatically.",
+          "answerTokens": [
+            "cases c with",
+            "| heads => rfl",
+            "| tails => rfl"
+          ],
+          "altAnswers": [
+            [
+              "cases c with",
+              "| tails => rfl",
+              "| heads => rfl"
+            ]
+          ],
+          "distractors": [
+            "induction c with",
+            "| true => rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u14-l1-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each algebraic data type to its structural category",
+          "subtitle": "Recognizing the shape of an `inductive` type tells you immediately whether you need `cases` or `induction`.",
+          "hint": "Non-recursive types use `cases`; self-referential types like `Nat` or `Tree` give inductive hypotheses under `induction`.",
+          "explanation": "Enums have payload-free constructors; tagged payloads attach data; `Sum` combines two arbitrary types; recursive types reference themselves in constructors and support structural induction.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "inductive Compass where | N | E | S | W",
+              "right": "Finite enumeration (0-argument constructors)"
+            },
+            {
+              "id": "p2",
+              "left": "inductive Shape where | circle (r : Nat) | rect (w h : Nat)",
+              "right": "Tagged union with typed constructor payloads"
+            },
+            {
+              "id": "p3",
+              "left": "α ⊕ β  (Sum α β)",
+              "right": "Built-in polymorphic disjoint union (inl / inr)"
+            },
+            {
+              "id": "p4",
+              "left": "inductive NatTree where | leaf (n : Nat) | node (l r : NatTree)",
+              "right": "Recursive inductive type (supports induction)"
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove De Morgan's law for `Bool`: `(!(a && b)) = (!a || !b)` by case analysis on `a`",
+          "subtitle": "Notice the parentheses around `!(a && b)` (prefix `!` binds looser than `=` in Lean 4!). Splitting `a` alone exposes both reductions.",
+          "theoremSignature": "theorem bool_not_and (a b : Bool) : (!(a && b)) = (!a || !b) := by",
+          "hint": "Split `a` first with `cases a`. In both `false` and `true` branches, `&&` and `||` reduce immediately so `rfl` closes each goal!",
+          "explanation": "In Lean 4, `false && b` reduces to `false` and `true && b` reduces to `b`, while `!false || !b` reduces to `true` and `!true || !b` reduces to `!b`—so splitting `a` alone already makes both branches close by `rfl`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(!(a && b)) = (!a || !b)"
+              },
+              "prompt": "Split on the first Boolean `a` (the left operand of `&&` and `||`):",
+              "options": [
+                {
+                  "code": "cases a",
+                  "note": "Splits into a = false and a = true"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Neither && nor || can reduce on variable a"
+                },
+                {
+                  "code": "omega",
+                  "note": "Not a Nat/Int arithmetic goal"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case false (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(!(false && b)) = (!false || !b)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case false (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(!(false && b)) = (!false || !b)"
+              },
+              "prompt": "Both sides reduce to `true` regardless of `b`. Close `case false`:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "!(false && b) = true and (true || !b) = true"
+                },
+                {
+                  "code": "rw [b]",
+                  "note": "b is a Bool, not an equality"
+                },
+                {
+                  "code": "contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case true (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(!(true && b)) = (!true || !b)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case true (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "(!(true && b)) = (!true || !b)"
+              },
+              "prompt": "Both sides reduce to `!b`. Close `case true`:",
+              "options": [
+                {
+                  "code": "exact b"
+                },
+                {
+                  "code": "rfl",
+                  "note": "!(true && b) reduces to !b, and (false || !b) reduces to !b"
+                },
+                {
+                  "code": "left"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "b",
+                    "type": "Bool"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e13",
+          "kind": "fill_sorry",
+          "prompt": "Define a polymorphic binary tree `BinTree α` with `leaf` and `node` constructors",
+          "subtitle": "Recursive constructors mention the type being defined (`BinTree α`) for their child subtrees.",
+          "hint": "A `node` stores a left subtree, a value of type `α`, and a right subtree.",
+          "explanation": "`BinTree α` is a classic recursive algebraic data type: every finite tree is built from `leaf` and `node left val right`.",
+          "codeTemplate": "inductive BinTree (α : Type) where\n  | ___0___\n  | node (left : ___1___) (val : α) (right : ___2___)\n  deriving Repr",
+          "answers": [
+            "leaf",
+            "BinTree α",
+            "BinTree α"
+          ],
+          "choices": [
+            "leaf",
+            "BinTree α",
+            "α",
+            "List α",
+            "empty"
+          ]
+        },
+        {
+          "id": "u14-l1-e14",
+          "kind": "order_lines",
+          "prompt": "Prove that mirroring a binary tree twice gives back the original tree",
+          "subtitle": "Recursive types have structural `induction` just like `Nat`—the `branch` case gives two induction hypotheses `ihl` and `ihr`!",
+          "theoremSignature": "inductive NatTree where\n  | leaf (n : Nat)\n  | branch (l r : NatTree)\n\ndef mirror : NatTree → NatTree\n  | NatTree.leaf n => NatTree.leaf n\n  | NatTree.branch l r => NatTree.branch (mirror r) (mirror l)\n\ntheorem mirror_mirror (t : NatTree) : mirror (mirror t) = t := by",
+          "hint": "Run `induction t with`. In `leaf n`, `rfl` works; in `branch l r ihl ihr`, simplify `mirror` using both `ihl` and `ihr`.",
+          "explanation": "Because `branch` takes two recursive children `l` and `r`, `induction t with` automatically supplies two induction hypotheses `ihl : mirror (mirror l) = l` and `ihr : mirror (mirror r) = r`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction t with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| leaf n => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| branch l r ihl ihr => simp [mirror, ihl, ihr]",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "induction t with",
+              "| branch l r ihl ihr => simp [mirror, ihl, ihr]",
+              "| leaf n => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "cases t with",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| branch l r => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e15",
+          "kind": "predict_goal",
+          "prompt": "What hypotheses appear in the `branch` subgoal after `induction t` on `NatTree`?",
+          "subtitle": "Every recursive field of a constructor yields its own induction hypothesis.",
+          "hint": "`NatTree.branch` has two `NatTree` children `l` and `r`, so Lean generates both `ihl` and `ihr`.",
+          "explanation": "Structural induction generalizes mathematical induction from `Nat` to any recursive `inductive` type: every recursive child gets an induction hypothesis automatically.",
+          "contextCode": "inductive NatTree where\n  | leaf (n : Nat)\n  | branch (l r : NatTree)\n\ndef size : NatTree → Nat\n  | NatTree.leaf _ => 1\n  | NatTree.branch l r => size l + size r\n\ndef mirror : NatTree → NatTree\n  | NatTree.leaf n => NatTree.leaf n\n  | NatTree.branch l r => NatTree.branch (mirror r) (mirror l)\n\nexample (t : NatTree) : size (mirror t) = size t := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "t",
+                "type": "NatTree"
+              }
+            ],
+            "goal": "size (mirror t) = size t"
+          },
+          "appliedTactic": "induction t",
+          "options": [
+            {
+              "caseLabel": "case branch (after case leaf)",
+              "hypotheses": [
+                {
+                  "name": "l r",
+                  "type": "NatTree",
+                  "highlight": true
+                },
+                {
+                  "name": "l_ih",
+                  "type": "size (mirror l) = size l",
+                  "highlight": true
+                },
+                {
+                  "name": "r_ih",
+                  "type": "size (mirror r) = size r",
+                  "highlight": true
+                }
+              ],
+              "goal": "size (mirror (NatTree.branch l r)) = size (NatTree.branch l r)"
+            },
+            {
+              "caseLabel": "case branch",
+              "hypotheses": [
+                {
+                  "name": "l r",
+                  "type": "NatTree",
+                  "highlight": true
+                }
+              ],
+              "goal": "size (mirror (NatTree.branch l r)) = size (NatTree.branch l r)"
+            },
+            {
+              "caseLabel": "case succ",
+              "hypotheses": [
+                {
+                  "name": "n",
+                  "type": "Nat",
+                  "highlight": true
+                },
+                {
+                  "name": "ih",
+                  "type": "size (mirror n) = size n",
+                  "highlight": true
+                }
+              ],
+              "goal": "size (mirror (n + 1)) = size (n + 1)"
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l1-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Finish proving that `mirror` preserves the leaf count `size` of any binary tree",
+          "subtitle": "Unfold `mirror` and `size`, apply both induction hypotheses, and commute addition!",
+          "theoremSignature": "inductive NatTree where\n  | leaf (n : Nat)\n  | branch (l r : NatTree)\n\ndef size : NatTree → Nat\n  | NatTree.leaf _ => 1\n  | NatTree.branch l r => size l + size r\n\ndef mirror : NatTree → NatTree\n  | NatTree.leaf n => NatTree.leaf n\n  | NatTree.branch l r => NatTree.branch (mirror r) (mirror l)\n\ntheorem size_mirror (t : NatTree) : size (mirror t) = size t := by\n  induction t with\n  | leaf n => rfl\n  | branch l r ihl ihr =>",
+          "hint": "Unfold `mirror` and `size` first (`simp only [mirror, size]`), rewrite using `ihl` and `ihr`, then swap the sum with `Nat.add_comm`.",
+          "explanation": "Unfolding `mirror` and `size` exposes `size (mirror r) + size (mirror l) = size l + size r`. Rewriting with `ihl, ihr` yields `size r + size l = size l + size r`, closed by `Nat.add_comm`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "size (mirror (NatTree.branch l r)) = size (NatTree.branch l r)"
+              },
+              "prompt": "Unfold `mirror` and `size` on both sides:",
+              "options": [
+                {
+                  "code": "simp only [mirror, size]",
+                  "note": "Reduces to size (mirror r) + size (mirror l) = size l + size r"
+                },
+                {
+                  "code": "rw [ihl]",
+                  "note": "mirror (branch l r) hides mirror l"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "size (mirror r) + size (mirror l) = size l + size r"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "size (mirror r) + size (mirror l) = size l + size r"
+              },
+              "prompt": "Apply both induction hypotheses:",
+              "options": [
+                {
+                  "code": "rw [ihl, ihr]",
+                  "note": "Replaces both mirrored sizes with original sizes"
+                },
+                {
+                  "code": "exact ihl"
+                },
+                {
+                  "code": "rw [Nat.add_zero]"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "size r + size l = size l + size r"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "size r + size l = size l + size r"
+              },
+              "prompt": "Close the swapped sum:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "rw [Nat.add_comm]",
+                  "note": "Swaps size r + size l to size l + size r"
+                },
+                {
+                  "code": "rw [Nat.add_assoc]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case branch",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "NatTree"
+                  },
+                  {
+                    "name": "ihl",
+                    "type": "size (mirror l) = size l"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "size (mirror r) = size r"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Verify soundness of an expression compiler pass that drops `+ 0` on the left",
+          "subtitle": "Here `opt` optimizes `Expr.add (Expr.lit 0) b` into `opt b`—prove `eval (opt e) = eval e` for every AST `e : Expr`!",
+          "theoremSignature": "inductive Expr where\n  | lit (n : Nat)\n  | add (a b : Expr)\n\ndef eval : Expr → Nat\n  | Expr.lit n => n\n  | Expr.add a b => eval a + eval b\n\ndef opt : Expr → Expr\n  | Expr.lit n => Expr.lit n\n  | Expr.add (Expr.lit 0) b => opt b\n  | Expr.add a b => Expr.add (opt a) (opt b)\n\ntheorem eval_opt (e : Expr) : eval (opt e) = eval e := by",
+          "hint": "Induct on `e`. In the `add a b iha ihb` branch, case-split `a` so `opt` knows whether `a` is `lit 0` or anything else!",
+          "explanation": "Verified compilers prove `eval (opt e) = eval e` by structural induction on the AST `e`, splitting `a` inside `add a b` to match the pattern `Expr.add (Expr.lit 0) b`.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction e with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| lit n => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| add a b iha ihb =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "cases a with",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "| lit n => cases n <;> simp [opt, eval, ihb]",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "| add c d => simp [opt, eval, iha, ihb]",
+              "indent": 2
+            }
+          ],
+          "altAnswers": [
+            [
+              "induction e with",
+              "| lit n => rfl",
+              "| add a b iha ihb =>",
+              "cases a with",
+              "| add c d => simp [opt, eval, iha, ihb]",
+              "| lit n => cases n <;> simp [opt, eval, ihb]"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "| add a b => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l1-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Complete the inductive step proving `mirror` preserves tree `depth`",
+          "subtitle": "Use `simp` with `mirror`, `depth`, both induction hypotheses, and `Nat.max_comm`.",
+          "editorTemplate": "inductive NatTree where\n  | leaf (n : Nat)\n  | branch (l r : NatTree)\n\ndef depth : NatTree → Nat\n  | NatTree.leaf _ => 0\n  | NatTree.branch l r => 1 + max (depth l) (depth r)\n\ndef mirror : NatTree → NatTree\n  | NatTree.leaf n => NatTree.leaf n\n  | NatTree.branch l r => NatTree.branch (mirror r) (mirror l)\n\ntheorem depth_mirror (t : NatTree) : depth (mirror t) = depth t := by\n  induction t with\n  | leaf n => rfl\n  | branch l r ihl ihr => {{answer}}",
+          "hint": "Unfold `mirror` and `depth`, rewrite with `ihl` and `ihr`, and commute `max` via `Nat.max_comm`.",
+          "explanation": "`depth (mirror (branch l r))` equals `1 + max (depth (mirror r)) (depth (mirror l))`. After `ihl` and `ihr`, `Nat.max_comm` matches `1 + max (depth l) (depth r)`.",
+          "answerTokens": [
+            "simp",
+            "[mirror, depth, ihl, ihr, Nat.max_comm]"
+          ],
+          "distractors": [
+            "rfl",
+            "[Nat.add_comm]",
+            "omega",
+            "cases l"
+          ]
+        },
+        {
+          "id": "u14-l1-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Prove functor composition for `Sum.map` on disjoint unions (`α ⊕ β`)",
+          "subtitle": "Mapping `f₁`/`f₂` and then `g₁`/`g₂` over any sum `s : α ⊕ β` equals mapping `g₁ ∘ f₁` and `g₂ ∘ f₂` in one pass!",
+          "hint": "Case-split `s` with `cases s with`, handling `inl a` and `inr b`—once the constructor is exposed, both sides reduce identically!",
+          "explanation": "Sum types form a bifunctor: `Sum.map g₁ g₂ (Sum.map f₁ f₂ s) = Sum.map (g₁ ∘ f₁) (g₂ ∘ f₂) s`. Exhaustive case analysis on `s` verifies both `inl` and `inr` in one shot.",
+          "codeTemplate": "theorem sum_map_comp {α β γ δ ε ζ : Type}\n    (f₁ : α → γ) (f₂ : β → δ) (g₁ : γ → ε) (g₂ : δ → ζ) (s : α ⊕ β) :\n    Sum.map g₁ g₂ (Sum.map f₁ f₂ s) = Sum.map (g₁ ∘ f₁) (g₂ ∘ f₂) s := by\n  ___0___ s with\n  | ___1___ a => rfl\n  | ___2___ b => rfl",
+          "answers": [
+            "cases",
+            "inl",
+            "inr"
+          ],
+          "choices": [
+            "cases",
+            "inl",
+            "inr",
+            "induction",
+            "some",
+            "none"
+          ]
+        },
+        {
+          "id": "u14-l1-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove homomorphism `toNat (myAdd a b) = toNat a + toNat b` for custom Peano `MyNat`",
+          "subtitle": "You built your own natural numbers `MyNat` and addition `myAdd`—now prove `toNat` faithfully translates `myAdd` into built-in `Nat` addition!",
+          "theoremSignature": "inductive MyNat where\n  | zero\n  | succ (n : MyNat)\n\ndef toNat : MyNat → Nat\n  | MyNat.zero => 0\n  | MyNat.succ n => toNat n + 1\n\ndef myAdd : MyNat → MyNat → MyNat\n  | MyNat.zero, b => b\n  | MyNat.succ a, b => MyNat.succ (myAdd a b)\n\ntheorem toNat_myAdd (a b : MyNat) : toNat (myAdd a b) = toNat a + toNat b := by\n  induction a with\n  | zero => simp [myAdd, toNat]\n  | succ a ih =>",
+          "hint": "Unfold `myAdd` and `toNat`, substitute `ih`, then reassociate/commute the `+ 1` with `omega` (or `Nat.succ_add`).",
+          "explanation": "Unfolding `myAdd` and `toNat` turns `toNat (succ (myAdd a b))` into `toNat (myAdd a b) + 1`. Rewriting with `ih` gives `(toNat a + toNat b) + 1 = (toNat a + 1) + toNat b`, which `omega` closes immediately!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "toNat (myAdd (MyNat.succ a) b) = toNat (MyNat.succ a) + toNat b"
+              },
+              "prompt": "Unfold `myAdd` and `toNat` on both sides:",
+              "options": [
+                {
+                  "code": "simp only [myAdd, toNat]",
+                  "note": "Exposes toNat (myAdd a b) + 1 = toNat a + 1 + toNat b"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "myAdd (succ a) b hides myAdd a b"
+                },
+                {
+                  "code": "omega",
+                  "note": "Cannot see inside myAdd / toNat yet"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "toNat (myAdd a b) + 1 = toNat a + 1 + toNat b"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "toNat (myAdd a b) + 1 = toNat a + 1 + toNat b"
+              },
+              "prompt": "Substitute the induction hypothesis `ih`:",
+              "options": [
+                {
+                  "code": "exact ih"
+                },
+                {
+                  "code": "rw [ih]",
+                  "note": "Turns LHS into toNat a + toNat b + 1"
+                },
+                {
+                  "code": "rw [← ih]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "toNat a + toNat b + 1 = toNat a + 1 + toNat b"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "toNat a + toNat b + 1 = toNat a + 1 + toNat b"
+              },
+              "prompt": "Close the linear `Nat` arithmetic identity:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega",
+                  "note": "Closes (x + y) + 1 = (x + 1) + y automatically"
+                },
+                {
+                  "code": "cases b"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "MyNat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "toNat (myAdd a b) = toNat a + toNat b"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u14-l2",
+      "unitId": "unit-14",
+      "order": 2,
+      "title": "injection, nomatch & No-Confusion",
+      "subtitle": "Proving constructors are injective & distinct (0 ≠ n + 1, some a = some b)",
+      "icon": "shield-checkmark-outline",
+      "xpReward": 25,
+      "tacticsIntroduced": [
+        "injection",
+        "nomatch",
+        "contradiction"
+      ],
+      "exercises": [
+        {
+          "id": "u14-l2-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each no-confusion principle and tactic to what it proves",
+          "subtitle": "Inductive constructors are always **injective** (equal outputs imply equal inputs) and **disjoint** (different constructors can never be equal).",
+          "hint": "`injection` peels matching constructors; `nomatch` refutes clashing constructors.",
+          "explanation": "Lean automatically generates no-confusion principles for every `inductive` type: `injection` extracts equal fields when constructors match, while `nomatch` (or `contradiction`) immediately closes impossible equalities between distinct constructors.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "injection h with hab",
+              "right": "Extracts a = b from h : some a = some b"
+            },
+            {
+              "id": "p2",
+              "left": "nomatch h",
+              "right": "Closes any goal from an impossible equality like 0 = n + 1"
+            },
+            {
+              "id": "p3",
+              "left": "0 ≠ n + 1",
+              "right": "Distinct constructors of Nat are never equal"
+            },
+            {
+              "id": "p4",
+              "left": "x :: xs = y :: ys → x = y ∧ xs = ys",
+              "right": "Constructor injectivity for List.cons"
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e2",
+          "kind": "predict_goal",
+          "prompt": "What does `injection h with hab` add when `h : Nat.succ a = Nat.succ b`?",
+          "subtitle": "When constructors match, `injection` strips the constructor off both sides and equates their arguments.",
+          "hint": "`Nat.succ` wraps one argument (`a` vs `b`), so `injection h with hab` introduces `hab : a = b`.",
+          "explanation": "Peano's axiom says `succ a = succ b → a = b`. In Lean, `injection h with hab` applies constructor injectivity directly to produce `hab : a = b`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "Nat.succ a = Nat.succ b"
+              }
+            ],
+            "goal": "a + 5 = b + 5"
+          },
+          "appliedTactic": "injection h with hab",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "Nat.succ a = Nat.succ b"
+                },
+                {
+                  "name": "hab",
+                  "type": "a = b",
+                  "highlight": true
+                }
+              ],
+              "goal": "a + 5 = b + 5"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "Nat.succ a = Nat.succ b"
+                }
+              ],
+              "goal": "a = b"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l2-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove that if `some a = some b`, then `a + 1 = b + 1`",
+          "subtitle": "Extract `a = b` with `injection h with hab`, then substitute it into the goal.",
+          "theoremSignature": "theorem some_eq_add_one (a b : Nat) (h : some a = some b) : a + 1 = b + 1 := by",
+          "hint": "Peel off `some` with `injection h with hab`, then rewrite with `rw [hab]`.",
+          "explanation": "`injection h with hab` turns `h : some a = some b` into `hab : a = b`, and `rw [hab]` turns `a + 1 = b + 1` into `b + 1 = b + 1`, closing the goal.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some a = some b"
+                  }
+                ],
+                "goal": "a + 1 = b + 1"
+              },
+              "prompt": "Extract `a = b` from `h : some a = some b`:",
+              "options": [
+                {
+                  "code": "injection h with hab",
+                  "note": "Adds hab : a = b to context"
+                },
+                {
+                  "code": "nomatch h",
+                  "note": "some = some is not contradictory!"
+                },
+                {
+                  "code": "rw [h]",
+                  "note": "some a does not appear in the goal"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some a = some b"
+                  },
+                  {
+                    "name": "hab",
+                    "type": "a = b",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a + 1 = b + 1"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some a = some b"
+                  },
+                  {
+                    "name": "hab",
+                    "type": "a = b"
+                  }
+                ],
+                "goal": "a + 1 = b + 1"
+              },
+              "prompt": "Close `a + 1 = b + 1` using `hab`:",
+              "options": [
+                {
+                  "code": "exact hab",
+                  "note": "hab proves a = b, not a + 1 = b + 1"
+                },
+                {
+                  "code": "rw [hab]",
+                  "note": "Rewrites a to b and closes b + 1 = b + 1"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some a = some b"
+                  },
+                  {
+                    "name": "hab",
+                    "type": "a = b"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e4",
+          "kind": "assemble",
+          "prompt": "Prove Peano's disjointness axiom: `0 ≠ n + 1`",
+          "subtitle": "Remember `a ≠ b` is shorthand for `a = b → False`—assume `h : 0 = n + 1` and refute it with `nomatch`!",
+          "prefix": "theorem zero_ne_succ (n : Nat) : 0 ≠ n + 1 := by\n ",
+          "hint": "Introduce `h : 0 = n + 1` with `intro h`, then close the impossible equality with `nomatch h` (using `;` to chain them on one line).",
+          "explanation": "`0` is `Nat.zero` while `n + 1` is `Nat.succ n`. Because they are distinct constructors of `Nat`, `nomatch h` finds zero valid cases for `h : 0 = n + 1` and proves `False` immediately.",
+          "answerTokens": [
+            "intro",
+            "h;",
+            "nomatch",
+            "h"
+          ],
+          "distractors": [
+            "injection",
+            "rfl",
+            "exact"
+          ]
+        },
+        {
+          "id": "u14-l2-e5",
+          "kind": "fill_sorry",
+          "prompt": "Prove that `none` can never equal `some x`",
+          "subtitle": "`Option.none` and `Option.some` are distinct constructors of `Option α`.",
+          "hint": "Assume the equality `h : none = some x` with `intro h`, then refute it with `nomatch`.",
+          "explanation": "Because `none` and `some` are different constructors of `Option α`, `h : none = some x` has no possible constructor witness, so `nomatch h` closes `False`.",
+          "codeTemplate": "theorem none_ne_some {α : Type} (x : α) : (none : Option α) ≠ some x := by\n  ___0___ h\n  ___1___ h",
+          "answers": [
+            "intro",
+            "nomatch"
+          ],
+          "choices": [
+            "intro",
+            "nomatch",
+            "injection",
+            "rfl",
+            "cases"
+          ]
+        },
+        {
+          "id": "u14-l2-e6",
+          "kind": "predict_goal",
+          "prompt": "What hypotheses does `injection h with hx hxs` create from `h : x :: xs = y :: ys`?",
+          "subtitle": "A constructor with two fields yields two equalities at once.",
+          "hint": "`List.cons` takes a head (`x` vs `y`) and a tail (`xs` vs `ys`), so `injection` gives both `hx` and `hxs`.",
+          "explanation": "`List.cons` (`::`) is injective in BOTH arguments: `x :: xs = y :: ys` yields `hx : x = y` AND `hxs : xs = ys`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α",
+                "type": "Type"
+              },
+              {
+                "name": "x y",
+                "type": "α"
+              },
+              {
+                "name": "xs ys",
+                "type": "List α"
+              },
+              {
+                "name": "h",
+                "type": "x :: xs = y :: ys"
+              }
+            ],
+            "goal": "x = y ∧ xs = ys"
+          },
+          "appliedTactic": "injection h with hx hxs",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x y",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "h",
+                  "type": "x :: xs = y :: ys"
+                },
+                {
+                  "name": "hx",
+                  "type": "x = y",
+                  "highlight": true
+                },
+                {
+                  "name": "hxs",
+                  "type": "xs = ys",
+                  "highlight": true
+                }
+              ],
+              "goal": "x = y ∧ xs = ys"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x y",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                },
+                {
+                  "name": "h",
+                  "type": "x :: xs = y :: ys"
+                },
+                {
+                  "name": "hx",
+                  "type": "x = y",
+                  "highlight": true
+                }
+              ],
+              "goal": "xs = ys"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α",
+                  "type": "Type"
+                },
+                {
+                  "name": "x y",
+                  "type": "α"
+                },
+                {
+                  "name": "xs ys",
+                  "type": "List α"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l2-e7",
+          "kind": "order_lines",
+          "prompt": "Prove that equal cons-lists have equal heads and equal tails",
+          "subtitle": "Extract both equalities from `h : x :: xs = y :: ys` and bundle them with `⟨hx, hxs⟩`.",
+          "theoremSignature": "theorem cons_eq_cons {α : Type} {x y : α} {xs ys : List α} (h : x :: xs = y :: ys) : x = y ∧ xs = ys := by",
+          "hint": "Run `injection h with hx hxs`, then finish with `exact ⟨hx, hxs⟩`.",
+          "explanation": "`injection h with hx hxs` extracts `hx : x = y` and `hxs : xs = ys`, and `exact ⟨hx, hxs⟩` proves the conjunction.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "injection h with hx hxs",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "exact ⟨hx, hxs⟩",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "nomatch h",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "exact h",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e8",
+          "kind": "tactic_step",
+          "prompt": "Peel two layers of `Nat.succ` to prove `a = b` from `Nat.succ (Nat.succ a) = Nat.succ (Nat.succ b)`",
+          "subtitle": "One `injection` peels one constructor layer; apply it a second time to finish!",
+          "theoremSignature": "theorem succ_succ_inj (a b : Nat) (h : Nat.succ (Nat.succ a) = Nat.succ (Nat.succ b)) : a = b := by",
+          "hint": "First run `injection h with h1`, giving `h1 : Nat.succ a = Nat.succ b`. Then `injection h1` closes `a = b` directly!",
+          "explanation": "Each `injection` strips one matching constructor. When the extracted equality (`a = b`) already matches the goal, `injection h1` closes the goal immediately!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.succ.succ = b.succ.succ"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Strip the outer `Nat.succ` from `h`:",
+              "options": [
+                {
+                  "code": "injection h with h1",
+                  "note": "Adds h1 : a.succ = b.succ"
+                },
+                {
+                  "code": "nomatch h"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.succ.succ = b.succ.succ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a.succ = b.succ",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.succ.succ = b.succ.succ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a.succ = b.succ"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Strip the inner `Nat.succ` from `h1` to close `a = b`:",
+              "options": [
+                {
+                  "code": "exact h1"
+                },
+                {
+                  "code": "injection h1",
+                  "note": "Extracts a = b and immediately closes the goal"
+                },
+                {
+                  "code": "rw [h1]"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "a.succ.succ = b.succ.succ"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a.succ = b.succ"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove that the empty list `[]` never equals `a :: as`, and `true` never equals `false`",
+          "subtitle": "`nomatch` and `contradiction` both eliminate clashing constructors.",
+          "hint": "Introduce the impossible equality hypothesis, then eliminate it with `nomatch h` or `contradiction`.",
+          "explanation": "Both `[] = a :: as` and `true = false` equate distinct constructors (`List.nil` vs `List.cons`, `Bool.true` vs `Bool.false`), so `nomatch h` and `contradiction` close them immediately.",
+          "codeTemplate": "theorem nil_ne_cons {α : Type} (a : α) (as : List α) : ([] : List α) ≠ a :: as := by\n  intro h\n  ___0___ h\n\ntheorem bool_true_ne_false : true ≠ false := by\n  intro h\n  ___1___",
+          "answers": [
+            "nomatch",
+            "contradiction"
+          ],
+          "altAnswers": [
+            [
+              "cases",
+              "contradiction"
+            ]
+          ],
+          "choices": [
+            "nomatch",
+            "contradiction",
+            "cases",
+            "rfl",
+            "injection"
+          ]
+        },
+        {
+          "id": "u14-l2-e10",
+          "kind": "assemble",
+          "prompt": "Prove that two distinct constructors of your custom `Color` type are unequal",
+          "subtitle": "No-confusion works automatically for every custom `inductive` type you define!",
+          "editorTemplate": "inductive Color where\n  | red\n  | green\n  | blue\n\ntheorem red_ne_blue : Color.red ≠ Color.blue := by\n  {{answer}}",
+          "hint": "Assume `h : Color.red = Color.blue` via `intro h`, then close `False` with `nomatch h`.",
+          "explanation": "Lean generates no-confusion machinery for every `inductive` declaration automatically, so `Color.red ≠ Color.blue` is proved identically to `0 ≠ 1`.",
+          "answerTokens": [
+            "intro",
+            "h;",
+            "nomatch",
+            "h"
+          ],
+          "distractors": [
+            "rfl",
+            "injection",
+            "omega"
+          ]
+        },
+        {
+          "id": "u14-l2-e11",
+          "kind": "match_pairs",
+          "prompt": "Choose the right strategy for each constructor equality hypothesis `h`",
+          "subtitle": "Same outer constructor → `injection`; different outer constructors → `nomatch` (or `contradiction`).",
+          "hint": "Compare the outermost constructor on the left and right of `=`.",
+          "explanation": "Checking whether the outer constructors match or clash instantly tells you whether `h` yields useful field equalities (`injection`) or derives `False` (`nomatch`).",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "h : some a = some b",
+              "right": "Use injection h (same constructor: yields a = b)"
+            },
+            {
+              "id": "p2",
+              "left": "h : none = some a",
+              "right": "Use nomatch h (distinct constructors: derives False)"
+            },
+            {
+              "id": "p3",
+              "left": "h : (a, b) = (c, d)",
+              "right": "Use injection h with h1 h2 (yields a = c and b = d)"
+            },
+            {
+              "id": "p4",
+              "left": "h : Sum.inl a = Sum.inr b",
+              "right": "Use nomatch h (inl ≠ inr: derives False)"
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove `a = b` from `h : some (a + 1) = some (b + 1)` by chaining two `injection` steps",
+          "subtitle": "First peel `Option.some`, then peel `Nat.succ` (`+ 1`)!",
+          "theoremSignature": "theorem some_succ_inj (a b : Nat) (h : some (a + 1) = some (b + 1)) : a = b := by",
+          "hint": "Run `injection h with h1` to get `h1 : a + 1 = b + 1`, then run `injection h1` to extract `a = b`.",
+          "explanation": "`a + 1` is definitionally `Nat.succ a`, so after peeling `some` with `injection h with h1`, a second `injection h1` peels `Nat.succ` and closes `a = b`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some (a + 1) = some (b + 1)"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Peel off the outer `some` constructor:",
+              "options": [
+                {
+                  "code": "injection h with h1",
+                  "note": "Yields h1 : a + 1 = b + 1"
+                },
+                {
+                  "code": "nomatch h"
+                },
+                {
+                  "code": "cases h"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some (a + 1) = some (b + 1)"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a + 1 = b + 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "a = b"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some (a + 1) = some (b + 1)"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a + 1 = b + 1"
+                  }
+                ],
+                "goal": "a = b"
+              },
+              "prompt": "Peel off the `+ 1` (`Nat.succ`) constructor from `h1`:",
+              "options": [
+                {
+                  "code": "exact h1"
+                },
+                {
+                  "code": "injection h1",
+                  "note": "Extracts a = b and solves the goal"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "h",
+                    "type": "some (a + 1) = some (b + 1)"
+                  },
+                  {
+                    "name": "h1",
+                    "type": "a + 1 = b + 1"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e13",
+          "kind": "order_lines",
+          "prompt": "Prove that no value `x : α ⊕ β` can equal both `Sum.inl a` and `Sum.inr b`",
+          "subtitle": "Substitute `h1` into `h2` first so the two constructors directly face each other!",
+          "theoremSignature": "theorem not_inl_and_inr {α β : Type} (x : α ⊕ β) (a : α) (b : β)\n    (h1 : x = Sum.inl a) (h2 : x = Sum.inr b) : False := by",
+          "hint": "Rewrite `h1` inside `h2` (`rw [h1] at h2`) to get `h2 : Sum.inl a = Sum.inr b`, then close with `nomatch h2`.",
+          "explanation": "Until both constructors appear in the same equation, `nomatch` cannot see the clash. `rw [h1] at h2` produces `Sum.inl a = Sum.inr b`, which `nomatch h2` refutes instantly.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "rw [h1] at h2",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "nomatch h2",
+              "indent": 1
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "nomatch h1",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "injection h2",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e14",
+          "kind": "fill_sorry",
+          "prompt": "Extract both elements from a two-element list equality `[a, b] = [c, d]`",
+          "subtitle": "Remember `[a, b]` is syntactic sugar for `a :: b :: []`, so two `injection` steps unpack both pairs!",
+          "hint": "First `injection h with hac htail` extracts `hac : a = c` and `htail : [b] = [d]`, then `injection htail with hbd _` extracts `hbd : b = d`.",
+          "explanation": "Because `[a, b]` is `a :: (b :: [])`, nested `injection` steps peel off each `List.cons` layer to prove `a = c ∧ b = d`.",
+          "codeTemplate": "theorem pair_list_inj {α : Type} {a b c d : α} (h : [a, b] = [c, d]) : a = c ∧ b = d := by\n  ___0___ h with hac htail\n  ___1___ htail with hbd _\n  exact ⟨___2___, hbd⟩",
+          "answers": [
+            "injection",
+            "injection",
+            "hac"
+          ],
+          "choices": [
+            "injection",
+            "hac",
+            "htail",
+            "nomatch",
+            "cases"
+          ]
+        },
+        {
+          "id": "u14-l2-e15",
+          "kind": "predict_goal",
+          "prompt": "What happens after `injection h with h1 h2` on `h : (a, b) = (c, d)`?",
+          "subtitle": "`(a, b)` is constructor `Prod.mk a b`, so `injection` unpacks both coordinates at once.",
+          "hint": "Equating two `Prod.mk` values yields one equality per field (`h1 : a = c`, `h2 : b = d`).",
+          "explanation": "Even pairs `(a, b)` are an inductive type (`Prod`) with one constructor `Prod.mk`, so `injection h with h1 h2` extracts `a = c` and `b = d` cleanly.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b c d",
+                "type": "Nat"
+              },
+              {
+                "name": "h",
+                "type": "(a, b) = (c, d)"
+              }
+            ],
+            "goal": "a + b = c + d"
+          },
+          "appliedTactic": "injection h with h1 h2",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "(a, b) = (c, d)"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = c",
+                  "highlight": true
+                },
+                {
+                  "name": "h2",
+                  "type": "b = d",
+                  "highlight": true
+                }
+              ],
+              "goal": "a + b = c + d"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h",
+                  "type": "(a, b) = (c, d)"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = b",
+                  "highlight": true
+                },
+                {
+                  "name": "h2",
+                  "type": "c = d",
+                  "highlight": true
+                }
+              ],
+              "goal": "a + b = c + d"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l2-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove `n ≠ n + 1` by induction using ONLY `nomatch` and `injection` (no `omega`!)",
+          "subtitle": "The `zero` case is already closed by `nomatch`; finish the `succ n ih` inductive step!",
+          "theoremSignature": "theorem nat_ne_succ (n : Nat) : n ≠ n + 1 := by\n  induction n with\n  | zero => intro h; nomatch h\n  | succ n ih =>",
+          "hint": "Assume `h : n + 1 = n + 1 + 1`, peel off one `+ 1` with `injection h with h'`, then hand `h'` to `ih`!",
+          "explanation": "Combining induction with `injection` proves `n ≠ n + 1` from pure Peano axioms: assuming `succ n = succ (succ n)` gives `n = succ n`, contradicting `ih : n ≠ n + 1`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  }
+                ],
+                "goal": "n + 1 ≠ n + 1 + 1"
+              },
+              "prompt": "Assume `n + 1 = n + 1 + 1` so we can derive `False`:",
+              "options": [
+                {
+                  "code": "intro h",
+                  "note": "Adds h : n + 1 = n + 1 + 1 and sets goal to False"
+                },
+                {
+                  "code": "nomatch ih"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n + 1 = n + 1 + 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n + 1 = n + 1 + 1"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Peel off one `+ 1` (`Nat.succ`) from `h`:",
+              "options": [
+                {
+                  "code": "nomatch h",
+                  "note": "Both sides are succ, so constructors do not clash!"
+                },
+                {
+                  "code": "injection h with h'",
+                  "note": "Yields h' : n = n + 1"
+                },
+                {
+                  "code": "exact ih h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n + 1 = n + 1 + 1"
+                  },
+                  {
+                    "name": "h'",
+                    "type": "n = n + 1",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n + 1 = n + 1 + 1"
+                  },
+                  {
+                    "name": "h'",
+                    "type": "n = n + 1"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Combine `ih : n ≠ n + 1` and `h' : n = n + 1` to prove `False`:",
+              "options": [
+                {
+                  "code": "exact ih h'",
+                  "note": "Applies n = n + 1 → False to h'"
+                },
+                {
+                  "code": "exact h'"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case succ",
+                "hypotheses": [
+                  {
+                    "name": "n",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "ih",
+                    "type": "n ≠ n + 1"
+                  },
+                  {
+                    "name": "h",
+                    "type": "n + 1 = n + 1 + 1"
+                  },
+                  {
+                    "name": "h'",
+                    "type": "n = n + 1"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove that no finite list can equal itself with an element prepended (`xs ≠ x :: xs`)",
+          "subtitle": "Notice we generalize `x` (by leaving `∀ x` inside the induction goal) so the inductive step works when the head changes!",
+          "theoremSignature": "theorem list_ne_cons_self {α : Type} (xs : List α) : ∀ x : α, xs ≠ x :: xs := by",
+          "hint": "Induct on `xs`. In `nil`, `intro x h; nomatch h`. In `cons y ys ih`, `intro x h`, `injection h with hyx hys`, then apply `ih y` to `hys`!",
+          "explanation": "If `y :: ys = x :: y :: ys`, constructor injectivity gives `y = x` AND `ys = y :: ys`, which contradicts `ih y : ys ≠ y :: ys`!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "induction xs with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| nil => intro x h; nomatch h",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| cons y ys ih =>",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "intro x h",
+              "indent": 2
+            },
+            {
+              "id": "l5",
+              "code": "injection h with _ hys",
+              "indent": 2
+            },
+            {
+              "id": "l6",
+              "code": "exact ih y hys",
+              "indent": 2
+            }
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "exact ih x hys",
+              "indent": 2
+            }
+          ]
+        },
+        {
+          "id": "u14-l2-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove both injectivity and disjointness for a custom `Result α ε` error type",
+          "subtitle": "Complete `ok_ne_err` proving a successful `Result.ok v` can never equal `Result.err e`.",
+          "editorTemplate": "inductive Result (α ε : Type) where\n  | ok (val : α)\n  | err (msg : ε)\n\ntheorem ok_inj {α ε : Type} {a b : α} (h : Result.ok a = (Result.ok b : Result α ε)) : a = b := by\n  injection h\n\ntheorem ok_ne_err {α ε : Type} (a : α) (e : ε) : Result.ok a ≠ Result.err e := by\n  {{answer}}",
+          "hint": "Assume the equality `h` and refute the distinct constructors `ok` vs `err` with `nomatch h`.",
+          "explanation": "Error-handling types like `Result α ε` gain both `ok_inj` (via `injection`) and `ok_ne_err` (via `nomatch`) for free from Lean's inductive type rules.",
+          "answerTokens": [
+            "intro",
+            "h;",
+            "nomatch",
+            "h"
+          ],
+          "distractors": [
+            "injection",
+            "rfl",
+            "cases"
+          ]
+        },
+        {
+          "id": "u14-l2-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Invert `Option.map f o = some y` to recover the original element `x` inside `o`",
+          "subtitle": "When `Option.map f o` produces `some y`, `o` couldn't have been `none`—it must be `some x` with `f x = y`!",
+          "hint": "Split `o` with `cases o with`: `none` makes `h : none = some y` impossible (`nomatch`), and `some x` gives `h : some (f x) = some y` (`injection`).",
+          "explanation": "Inverting `Option.map` combines `cases`, `nomatch`, `injection`, and existential witnesses `⟨x, rfl, hfx⟩`—a workhorse pattern in verified functional programming!",
+          "codeTemplate": "theorem option_map_eq_some {α β : Type} {f : α → β} {o : Option α} {y : β}\n    (h : Option.map f o = some y) : ∃ x, o = some x ∧ f x = y := by\n  ___0___ o with\n  | none => ___1___ h\n  | some x =>\n    ___2___ h with hfx\n    exact ⟨x, rfl, hfx⟩",
+          "answers": [
+            "cases",
+            "nomatch",
+            "injection"
+          ],
+          "choices": [
+            "cases",
+            "nomatch",
+            "injection",
+            "induction",
+            "rfl",
+            "omega"
+          ]
+        },
+        {
+          "id": "u14-l2-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove no finite binary `Tree` can equal its own right subtree (`t ≠ Tree.node l t`)",
+          "subtitle": "Finish the `| node l r _ ihr =>` inductive step using `intro`, `injection`, and `ihr`!",
+          "theoremSignature": "inductive Tree where\n  | leaf\n  | node (l r : Tree)\n\ntheorem tree_ne_right (t : Tree) : ∀ l : Tree, t ≠ Tree.node l t := by\n  induction t with\n  | leaf => intro l h; nomatch h\n  | node l r _ ihr =>",
+          "hint": "Introduce `l'` and `h : Tree.node l r = Tree.node l' (Tree.node l r)`, extract the right-child equality `hr : r = Tree.node l r` via `injection`, and contradict `ihr l`!",
+          "explanation": "Because `Tree` is inductively defined (well-founded), no finite tree can contain itself as a proper subtree. In the `node l r` case, `injection h with _ hr` exposes `r = Tree.node l r`, contradicting `ihr l`!",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  }
+                ],
+                "goal": "∀ (l' : Tree), Tree.node l r ≠ Tree.node l' (Tree.node l r)"
+              },
+              "prompt": "Introduce `l'` and the equality hypothesis `h`:",
+              "options": [
+                {
+                  "code": "intro l' h",
+                  "note": "Adds l' : Tree and h : node l r = node l' (node l r)"
+                },
+                {
+                  "code": "nomatch ihr"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r l'",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tree.node l r = Tree.node l' (Tree.node l r)",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r l'",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tree.node l r = Tree.node l' (Tree.node l r)"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Extract the right-subtree equality `hr : r = Tree.node l r` using `injection`:",
+              "options": [
+                {
+                  "code": "nomatch h"
+                },
+                {
+                  "code": "injection h with _ hr",
+                  "note": "Ignores l = l' and extracts hr : r = Tree.node l r"
+                },
+                {
+                  "code": "cases h"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r l'",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tree.node l r = Tree.node l' (Tree.node l r)"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "r = Tree.node l r",
+                    "highlight": true
+                  }
+                ],
+                "goal": "False"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r l'",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tree.node l r = Tree.node l' (Tree.node l r)"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "r = Tree.node l r"
+                  }
+                ],
+                "goal": "False"
+              },
+              "prompt": "Apply `ihr` at left subtree `l` to `hr`:",
+              "options": [
+                {
+                  "code": "exact ihr l' hr",
+                  "note": "hr has l, not l'!"
+                },
+                {
+                  "code": "exact ihr l hr",
+                  "note": "ihr l : r ≠ Tree.node l r contradicts hr"
+                },
+                {
+                  "code": "exact hr"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case node",
+                "hypotheses": [
+                  {
+                    "name": "l r l'",
+                    "type": "Tree"
+                  },
+                  {
+                    "name": "ihr",
+                    "type": "∀ (l : Tree), r ≠ Tree.node l r"
+                  },
+                  {
+                    "name": "h",
+                    "type": "Tree.node l r = Tree.node l' (Tree.node l r)"
+                  },
+                  {
+                    "name": "hr",
+                    "type": "r = Tree.node l r"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u14-l3",
+      "unitId": "unit-14",
+      "order": 3,
+      "title": "Structures, Prod & Option Proofs",
+      "subtitle": "Proving equality of records, pairs (Prod) & Option values",
+      "icon": "cube-outline",
+      "xpReward": 30,
+      "tacticsIntroduced": [
+        "structure",
+        "Prod.mk",
+        "Option.some",
+        "cases p"
+      ],
+      "exercises": [
+        {
+          "id": "u14-l3-e1",
+          "kind": "match_pairs",
+          "prompt": "Match each record, pair, and `Option` concept to its Lean 4 meaning",
+          "subtitle": "In Lean 4, every `structure` is a single-constructor `inductive` type (`mk`), so `cases p` unpacks all its fields at once!",
+          "hint": "`p.1` / `p.2` project pairs, `cases p` unpacks a structure or pair, `Prod.ext` proves pair equality from components, and `Option.map` transforms the value inside `some`.",
+          "explanation": "Records (`structure`) and pairs (`Prod`, written `α × β`) are single-constructor inductive types, while `Option α` has two constructors (`none` and `some`).",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "cases p with | mk a b =>",
+              "right": "Unpacks a pair or 2-field structure into a and b"
+            },
+            {
+              "id": "p2",
+              "left": "Prod.ext h1 h2",
+              "right": "Proves p = q from p.1 = q.1 and p.2 = q.2"
+            },
+            {
+              "id": "p3",
+              "left": "Option.map f o",
+              "right": "Applies f inside some x, leaving none as none"
+            },
+            {
+              "id": "p4",
+              "left": "Prod.mk a b  (or (a, b))",
+              "right": "Constructs an ordered pair of type α × β"
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e2",
+          "kind": "predict_goal",
+          "prompt": "What goal does `cases p` produce when proving the pair eta law `(p.1, p.2) = p`?",
+          "subtitle": "Splitting a pair `p : α × β` replaces `p` with `(fst, snd)` everywhere in the goal.",
+          "hint": "`Prod` has only one constructor `Prod.mk`, so `cases p` produces a single subgoal with two fields.",
+          "explanation": "`cases p` unpacks `p` into `(fst, snd)`, turning `(p.1, p.2) = p` into `((fst, snd).1, (fst, snd).2) = (fst, snd)`, which reduces directly by `rfl`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "α β",
+                "type": "Type"
+              },
+              {
+                "name": "p",
+                "type": "α × β"
+              }
+            ],
+            "goal": "(p.1, p.2) = p"
+          },
+          "appliedTactic": "cases p",
+          "options": [
+            {
+              "caseLabel": "case mk",
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                },
+                {
+                  "name": "fst",
+                  "type": "α",
+                  "highlight": true
+                },
+                {
+                  "name": "snd",
+                  "type": "β",
+                  "highlight": true
+                }
+              ],
+              "goal": "((fst, snd).1, (fst, snd).2) = (fst, snd)"
+            },
+            {
+              "caseLabel": "case nil",
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                }
+              ],
+              "goal": "([], []) = []"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "α β",
+                  "type": "Type"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l3-e3",
+          "kind": "tactic_step",
+          "prompt": "Prove that every pair `p : α × β` equals `(p.1, p.2)`",
+          "subtitle": "Introduce `p`, unpack it with `cases p`, and close with `rfl`.",
+          "theoremSignature": "theorem prod_eta {α β : Type} : ∀ p : α × β, (p.1, p.2) = p := by",
+          "hint": "Run `intro p`, then `cases p`, then `rfl`.",
+          "explanation": "After `cases p` exposes `p = (a, b)`, `(a, b).1` computes to `a` and `(a, b).2` computes to `b`, so `rfl` finishes the proof!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  }
+                ],
+                "goal": "∀ (p : α × β), (p.1, p.2) = p"
+              },
+              "prompt": "Introduce the arbitrary pair `p`:",
+              "options": [
+                {
+                  "code": "intro p",
+                  "note": "Moves p : α × β into context"
+                },
+                {
+                  "code": "cases p",
+                  "note": "p is not in context yet"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α × β",
+                    "highlight": true
+                  }
+                ],
+                "goal": "(p.1, p.2) = p"
+              }
+            },
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "p",
+                    "type": "α × β"
+                  }
+                ],
+                "goal": "(p.1, p.2) = p"
+              },
+              "prompt": "Unpack `p` into its two components:",
+              "options": [
+                {
+                  "code": "constructor"
+                },
+                {
+                  "code": "cases p",
+                  "note": "Splits p into (fst, snd)"
+                },
+                {
+                  "code": "nomatch p"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "fst",
+                    "type": "α",
+                    "highlight": true
+                  },
+                  {
+                    "name": "snd",
+                    "type": "β",
+                    "highlight": true
+                  }
+                ],
+                "goal": "((fst, snd).1, (fst, snd).2) = (fst, snd)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "fst",
+                    "type": "α"
+                  },
+                  {
+                    "name": "snd",
+                    "type": "β"
+                  }
+                ],
+                "goal": "((fst, snd).1, (fst, snd).2) = (fst, snd)"
+              },
+              "prompt": "Close the reflexive identity:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Both projections compute immediately"
+                },
+                {
+                  "code": "omega"
+                },
+                {
+                  "code": "contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "α β",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "fst",
+                    "type": "α"
+                  },
+                  {
+                    "name": "snd",
+                    "type": "β"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e4",
+          "kind": "fill_sorry",
+          "prompt": "Prove that `Prod.swap` is its own inverse: `Prod.swap (Prod.swap p) = p`",
+          "subtitle": "Unpack `p : α × β` using `cases p with | mk a b =>`.",
+          "hint": "The single constructor of `Prod` is `mk`, taking two fields `a` and `b`.",
+          "explanation": "On `(a, b)`, `Prod.swap (Prod.swap (a, b))` reduces to `Prod.swap (b, a)` and then `(a, b)`, closed by `rfl`.",
+          "codeTemplate": "theorem prod_swap_swap {α β : Type} (p : α × β) : Prod.swap (Prod.swap p) = p := by\n  ___0___ p with\n  | ___1___ a b => ___2___",
+          "answers": [
+            "cases",
+            "mk",
+            "rfl"
+          ],
+          "choices": [
+            "cases",
+            "mk",
+            "rfl",
+            "some",
+            "inl",
+            "induction"
+          ]
+        },
+        {
+          "id": "u14-l3-e5",
+          "kind": "assemble",
+          "prompt": "Prove that rebuilding a `Point` from its fields `p.x` and `p.y` recovers `p`",
+          "subtitle": "Like `Prod`, a `structure` has a single constructor `mk`, so `cases p` exposes `{ x := a, y := b }`.",
+          "editorTemplate": "structure Point where\n  x : Nat\n  y : Nat\n\ntheorem point_eta (p : Point) : ({ x := p.x, y := p.y } : Point) = p := by\n  {{answer}}",
+          "hint": "Unpack `p` with `cases p` and close with `rfl` (chaining with `;`).",
+          "explanation": "Because `structure Point` has one constructor `Point.mk`, `cases p` replaces `p` with `⟨x, y⟩`, making `{ x := p.x, y := p.y } = p` hold by `rfl`.",
+          "answerTokens": [
+            "cases",
+            "p;",
+            "rfl"
+          ],
+          "distractors": [
+            "nomatch",
+            "injection",
+            "omega"
+          ]
+        },
+        {
+          "id": "u14-l3-e6",
+          "kind": "order_lines",
+          "prompt": "Prove pair extensionality (`Prod.ext`) from scratch without calling `Prod.ext`",
+          "subtitle": "To prove two pairs `p` and `q` equal from equal projections `p.1 = q.1` and `p.2 = q.2`, unpack both pairs first!",
+          "theoremSignature": "theorem my_prod_ext {α β : Type} {p q : α × β} (h1 : p.1 = q.1) (h2 : p.2 = q.2) : p = q := by",
+          "hint": "Run `cases p` and `cases q`, simplify the projections in `h1` and `h2` with `simp at h1 h2`, then rewrite `rw [h1, h2]`!",
+          "explanation": "In pure Lean 4 (without Mathlib's `ext` tactic), splitting structures/pairs with `cases` and rewriting by component equalities is the standard way to prove record equality.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases p",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "cases q",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "simp at h1 h2",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "rw [h1, h2]",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases q",
+              "cases p",
+              "simp at h1 h2",
+              "rw [h1, h2]"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rw [h1, h2]",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e7",
+          "kind": "tactic_step",
+          "prompt": "Prove the functor identity law for `Option`: `Option.map id o = o`",
+          "subtitle": "Split `o : Option α` into `none` and `some val`, then close both branches by computation.",
+          "theoremSignature": "theorem option_map_id {α : Type} (o : Option α) : Option.map id o = o := by",
+          "hint": "Run `cases o`, then close `case none` with `rfl` and `case some` with `rfl`.",
+          "explanation": "Mapping the identity function `id` over `none` yields `none`, and over `some val` yields `some (id val) = some val`.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "o",
+                    "type": "Option α"
+                  }
+                ],
+                "goal": "Option.map id o = o"
+              },
+              "prompt": "Split `o` into its two `Option` constructors:",
+              "options": [
+                {
+                  "code": "cases o",
+                  "note": "Generates case none and case some"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Option.map waits for o to be a constructor"
+                },
+                {
+                  "code": "intro o"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case none (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  }
+                ],
+                "goal": "Option.map id none = none"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case none (2 goals)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  }
+                ],
+                "goal": "Option.map id none = none"
+              },
+              "prompt": "Close the `none` case:",
+              "options": [
+                {
+                  "code": "rfl",
+                  "note": "Option.map id none computes to none"
+                },
+                {
+                  "code": "nomatch o"
+                },
+                {
+                  "code": "contradiction"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case some (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "val",
+                    "type": "α",
+                    "highlight": true
+                  }
+                ],
+                "goal": "Option.map id (some val) = some val"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case some (1 goal)",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "val",
+                    "type": "α"
+                  }
+                ],
+                "goal": "Option.map id (some val) = some val"
+              },
+              "prompt": "Close the `some` case:",
+              "options": [
+                {
+                  "code": "injection val"
+                },
+                {
+                  "code": "rfl",
+                  "note": "Option.map id (some val) = some (id val) = some val"
+                },
+                {
+                  "code": "exact val"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case some",
+                "hypotheses": [
+                  {
+                    "name": "α",
+                    "type": "Type"
+                  },
+                  {
+                    "name": "val",
+                    "type": "α"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e8",
+          "kind": "predict_goal",
+          "prompt": "What does `cases p` produce on a custom `structure Point` with fields `x` and `y`?",
+          "subtitle": "Unpacking a structure exposes every field as a plain local variable.",
+          "hint": "`cases p` replaces `p` with `{ x := x, y := y }`, so `p.x` simplifies to `x` and `p.y` to `y`.",
+          "explanation": "Because `structure Point` has constructor `Point.mk (x y : Nat)`, `cases p` replaces `p` with its two `Nat` fields `x` and `y`.",
+          "contextCode": "structure Point where\n  x : Nat\n  y : Nat\n\nexample (p : Point) : p.x + p.y = p.y + p.x := by",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "p",
+                "type": "Point"
+              }
+            ],
+            "goal": "p.x + p.y = p.y + p.x"
+          },
+          "appliedTactic": "cases p",
+          "options": [
+            {
+              "caseLabel": "case mk",
+              "hypotheses": [
+                {
+                  "name": "x y",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "x + y = y + x"
+            },
+            {
+              "caseLabel": "case x",
+              "hypotheses": [
+                {
+                  "name": "x",
+                  "type": "Nat",
+                  "highlight": true
+                }
+              ],
+              "goal": "x + x = x + x"
+            },
+            {
+              "hypotheses": [],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l3-e9",
+          "kind": "fill_sorry",
+          "prompt": "Prove the functor composition law for `Option.map`",
+          "subtitle": "Mapping `f` then `g` over an `Option` equals mapping their composition `g ∘ f` in a single pass.",
+          "hint": "Split `o` into `none` and `some x`—both branches compute to identical expressions!",
+          "explanation": "When `o = none`, both sides are `none`; when `o = some x`, both sides are `some (g (f x))`. This law justifies fusing consecutive `Option.map` calls in verified code.",
+          "codeTemplate": "theorem option_map_comp {α β γ : Type} (f : α → β) (g : β → γ) (o : Option α) :\n    Option.map g (Option.map f o) = Option.map (g ∘ f) o := by\n  ___0___ o with\n  | ___1___ => rfl\n  | ___2___ x => rfl",
+          "answers": [
+            "cases",
+            "none",
+            "some"
+          ],
+          "choices": [
+            "cases",
+            "none",
+            "some",
+            "nil",
+            "cons",
+            "mk"
+          ]
+        },
+        {
+          "id": "u14-l3-e10",
+          "kind": "assemble",
+          "prompt": "Prove `Point` equality from field equalities `hx : p.x = q.x` and `hy : p.y = q.y`",
+          "subtitle": "In pure Lean 4, unpack both structures with `cases`, simplify `hx` and `hy`, and rewrite!",
+          "editorTemplate": "structure Point where\n  x : Nat\n  y : Nat\n\ntheorem point_eq {p q : Point} (hx : p.x = q.x) (hy : p.y = q.y) : p = q := by\n  {{answer}}",
+          "hint": "Unpack `p` and `q` with `cases p; cases q`, simplify the field projections in `hx hy`, and rewrite with `rw [hx, hy]`.",
+          "explanation": "After `cases p` and `cases q`, `hx` and `hy` simplify to equalities of the raw `Nat` fields, and `rw [hx, hy]` makes both `Point.mk` records identical!",
+          "answerTokens": [
+            "cases p;",
+            "cases q;",
+            "simp at hx hy;",
+            "rw [hx, hy]"
+          ],
+          "altAnswers": [
+            [
+              "cases q;",
+              "cases p;",
+              "simp at hx hy;",
+              "rw [hx, hy]"
+            ]
+          ],
+          "distractors": [
+            "rfl",
+            "nomatch hx;",
+            "omega"
+          ]
+        },
+        {
+          "id": "u14-l3-e11",
+          "kind": "match_pairs",
+          "prompt": "Match each structural/Option law to what it guarantees in verified code",
+          "subtitle": "These identities power refactoring and algebraic reasoning over pairs, records, and optional values.",
+          "hint": "Look closely at `getD` (default fallback), `bind` (chaining optional computations), and `Prod.mk.injEq`.",
+          "explanation": "Eta laws reconstruct records from fields; `Prod.mk.injEq` splits pair equality into two equalities; `Option.getD` unwraps `some`; and `Option.bind none f` short-circuits immediately.",
+          "pairs": [
+            {
+              "id": "p1",
+              "left": "((a, b) = (c, d)) ↔ (a = c ∧ b = d)",
+              "right": "Pair equality splits componentwise (Prod.mk.injEq)"
+            },
+            {
+              "id": "p2",
+              "left": "Option.getD (some x) d = x",
+              "right": "Present value ignores the fallback default d"
+            },
+            {
+              "id": "p3",
+              "left": "Option.bind none f = none",
+              "right": "Failure short-circuits chained Option operations"
+            },
+            {
+              "id": "p4",
+              "left": "Option.bind o some = o",
+              "right": "Right identity law for the Option monad"
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e12",
+          "kind": "tactic_step",
+          "prompt": "Prove that scaling a 2D vector `v : Vec2` by `b` and then by `a` equals scaling by `a * b`",
+          "subtitle": "Unpack `v`, unfold `scale`, and reassociate multiplication in both coordinates!",
+          "theoremSignature": "structure Vec2 where\n  x : Nat\n  y : Nat\n\ndef scale (k : Nat) (v : Vec2) : Vec2 :=\n  { x := k * v.x, y := k * v.y }\n\ntheorem scale_scale (a b : Nat) (v : Vec2) : scale a (scale b v) = scale (a * b) v := by",
+          "hint": "Unpack `v` with `cases v`, simplify `scale` using `simp only [scale]`, then finish with `rw [Nat.mul_assoc, Nat.mul_assoc]`!",
+          "explanation": "After `cases v` and `simp only [scale]`, the goal is `{ x := a * (b * x), y := a * (b * y) } = { x := a * b * x, y := a * b * y }`. Applying `Nat.mul_assoc` twice closes both coordinates!",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "a b",
+                    "type": "Nat"
+                  },
+                  {
+                    "name": "v",
+                    "type": "Vec2"
+                  }
+                ],
+                "goal": "scale a (scale b v) = scale (a * b) v"
+              },
+              "prompt": "Unpack the record `v : Vec2`:",
+              "options": [
+                {
+                  "code": "cases v",
+                  "note": "Exposes fields x and y"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "a b x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "scale a (scale b { x := x, y := y }) = scale (a * b) { x := x, y := y }"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "a b x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "scale a (scale b { x := x, y := y }) = scale (a * b) { x := x, y := y }"
+              },
+              "prompt": "Unfold `scale` on both sides:",
+              "options": [
+                {
+                  "code": "simp only [scale]",
+                  "note": "Exposes a * (b * x) and a * (b * y)"
+                },
+                {
+                  "code": "rw [Nat.mul_assoc]",
+                  "note": "Multiplication is still hidden inside scale"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "a b x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "{ x := a * (b * x), y := a * (b * y) } = { x := a * b * x, y := a * b * y }"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "a b x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "{ x := a * (b * x), y := a * (b * y) } = { x := a * b * x, y := a * b * y }"
+              },
+              "prompt": "Reassociate multiplication in both fields to close the goal:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_assoc, Nat.mul_assoc]",
+                  "note": "Rewrites a * b * x and a * b * y (or ← direction)"
+                },
+                {
+                  "code": "rw [← Nat.mul_assoc, ← Nat.mul_assoc]",
+                  "note": "Turns a * (b * x) and a * (b * y) into a * b * x and a * b * y"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "a b x y",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e13",
+          "kind": "order_lines",
+          "prompt": "Prove the Option monad right-identity law: `Option.bind o some = o`",
+          "subtitle": "Chaining `o` with `some` does nothing—verify it by splitting `o` into `none` and `some x`!",
+          "theoremSignature": "theorem option_bind_some {α : Type} (o : Option α) : Option.bind o some = o := by",
+          "hint": "Run `cases o with`, then close both `none` and `some x` with `rfl`.",
+          "explanation": "`Option.bind none some` computes to `none`, and `Option.bind (some x) some` computes to `some x`, proving right identity for the `Option` monad.",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases o with",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "| none => rfl",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "| some x => rfl",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases o with",
+              "| some x => rfl",
+              "| none => rfl"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            },
+            {
+              "id": "d2",
+              "code": "| nil => rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e14",
+          "kind": "fill_sorry",
+          "prompt": "Prove associativity of `Option.bind` (the third monad law!)",
+          "subtitle": "Whether you parenthesize chained fallible lookups left or right, the result is always identical.",
+          "hint": "Split the outermost `o : Option α` into `none` and `some x`—both branches reduce identically by `rfl`!",
+          "explanation": "For `none`, both sides immediately short-circuit to `none`. For `some x`, both sides reduce to `Option.bind (f x) g`!",
+          "codeTemplate": "theorem option_bind_assoc {α β γ : Type} (o : Option α) (f : α → Option β) (g : β → Option γ) :\n    Option.bind (Option.bind o f) g = Option.bind o (fun x => Option.bind (f x) g) := by\n  ___0___ o with\n  | ___1___ => rfl\n  | ___2___ x => rfl",
+          "answers": [
+            "cases",
+            "none",
+            "some"
+          ],
+          "choices": [
+            "cases",
+            "none",
+            "some",
+            "induction",
+            "mk",
+            "inl"
+          ]
+        },
+        {
+          "id": "u14-l3-e15",
+          "kind": "predict_goal",
+          "prompt": "What does `rw [Prod.mk.injEq]` do to the goal `(a, b) = (c, d)`?",
+          "subtitle": "`Prod.mk.injEq` is a built-in core Lean lemma turning pair equality into a conjunction of coordinate equalities.",
+          "hint": "Rewriting with `Prod.mk.injEq` splits `(a, b) = (c, d)` into `a = c ∧ b = d`.",
+          "explanation": "`Prod.mk.injEq` turns any pair equality goal (or hypothesis) into `a = c ∧ b = d`, ready for `constructor` or `exact ⟨h1, h2⟩`.",
+          "stateBefore": {
+            "hypotheses": [
+              {
+                "name": "a b c d",
+                "type": "Nat"
+              },
+              {
+                "name": "h1",
+                "type": "a = c"
+              },
+              {
+                "name": "h2",
+                "type": "b = d"
+              }
+            ],
+            "goal": "(a, b) = (c, d)"
+          },
+          "appliedTactic": "rw [Prod.mk.injEq]",
+          "options": [
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = c"
+                },
+                {
+                  "name": "h2",
+                  "type": "b = d"
+                }
+              ],
+              "goal": "a = c ∧ b = d"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                },
+                {
+                  "name": "h1",
+                  "type": "a = c"
+                },
+                {
+                  "name": "h2",
+                  "type": "b = d"
+                }
+              ],
+              "goal": "a = c ∨ b = d"
+            },
+            {
+              "hypotheses": [
+                {
+                  "name": "a b c d",
+                  "type": "Nat"
+                }
+              ],
+              "goal": "No goals",
+              "solved": true
+            }
+          ],
+          "correctIndex": 0
+        },
+        {
+          "id": "u14-l3-e16",
+          "kind": "tactic_step",
+          "prompt": "Boss Proof 1: Prove associativity of 2D vector addition on `structure Vec2`",
+          "subtitle": "Unpack all three vectors `u`, `v`, `w` and reduce vector associativity to `Nat.add_assoc`!",
+          "theoremSignature": "structure Vec2 where\n  x : Nat\n  y : Nat\n\ndef addVec (u v : Vec2) : Vec2 :=\n  { x := u.x + v.x, y := u.y + v.y }\n\ntheorem addVec_assoc (u v w : Vec2) : addVec (addVec u v) w = addVec u (addVec v w) := by",
+          "hint": "Unpack `u`, `v`, and `w` (using `cases`), then simplify with `simp [addVec, Nat.add_assoc]`!",
+          "explanation": "Proving algebraic laws on custom records follows a clean recipe: unpack every record with `cases`, unfold the record operation, and let componentwise arithmetic lemmas close the goal.",
+          "steps": [
+            {
+              "stateBefore": {
+                "hypotheses": [
+                  {
+                    "name": "u v w",
+                    "type": "Vec2"
+                  }
+                ],
+                "goal": "addVec (addVec u v) w = addVec u (addVec v w)"
+              },
+              "prompt": "Unpack `u` into its fields:",
+              "options": [
+                {
+                  "code": "cases u",
+                  "note": "Exposes u.x and u.y"
+                },
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "omega"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "v w",
+                    "type": "Vec2"
+                  },
+                  {
+                    "name": "ux uy",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "addVec (addVec { x := ux, y := uy } v) w = addVec { x := ux, y := uy } (addVec v w)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "v w",
+                    "type": "Vec2"
+                  },
+                  {
+                    "name": "ux uy",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "addVec (addVec { x := ux, y := uy } v) w = addVec { x := ux, y := uy } (addVec v w)"
+              },
+              "prompt": "Unpack `v` and `w` together:",
+              "options": [
+                {
+                  "code": "cases v; cases w",
+                  "note": "Exposes all remaining coordinates"
+                },
+                {
+                  "code": "rw [Nat.add_assoc]"
+                },
+                {
+                  "code": "constructor"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "ux uy vx vy wx wy",
+                    "type": "Nat",
+                    "highlight": true
+                  }
+                ],
+                "goal": "addVec (addVec ⟨ux, uy⟩ ⟨vx, vy⟩) ⟨wx, wy⟩ = addVec ⟨ux, uy⟩ (addVec ⟨vx, vy⟩ ⟨wx, wy⟩)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "ux uy vx vy wx wy",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "addVec (addVec ⟨ux, uy⟩ ⟨vx, vy⟩) ⟨wx, wy⟩ = addVec ⟨ux, uy⟩ (addVec ⟨vx, vy⟩ ⟨wx, wy⟩)"
+              },
+              "prompt": "Unfold `addVec` and apply `Nat.add_assoc` in both coordinates:",
+              "options": [
+                {
+                  "code": "rfl"
+                },
+                {
+                  "code": "simp [addVec, Nat.add_assoc]",
+                  "note": "Simplifies both x and y fields to equal expressions"
+                },
+                {
+                  "code": "exact Nat.add_assoc"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "ux uy vx vy wx wy",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e17",
+          "kind": "order_lines",
+          "prompt": "Boss Proof 2: Prove commutativity of `Vec2` addition (`addVec u v = addVec v u`)",
+          "subtitle": "Unpack both records, unfold `addVec`, and commute each coordinate cleanly.",
+          "theoremSignature": "structure Vec2 where\n  x : Nat\n  y : Nat\n\ndef addVec (u v : Vec2) : Vec2 :=\n  { x := u.x + v.x, y := u.y + v.y }\n\ntheorem addVec_comm (u v : Vec2) : addVec u v = addVec v u := by",
+          "hint": "Run `cases u`, `cases v`, `simp only [addVec]`, then commute both `x` and `y` sums with `rw [Nat.add_comm]` (Wait: `simp [addVec, Nat.add_comm]` or `congr 1 <;> exact Nat.add_comm _ _`!).",
+          "explanation": "After `cases u` and `cases v`, `simp only [addVec]` exposes `{ x := ux + vx, y := uy + vy } = { x := vx + ux, y := vy + uy }`, and `congr 1` splits the structure equality into its two field equalities!",
+          "correctLines": [
+            {
+              "id": "l1",
+              "code": "cases u",
+              "indent": 1
+            },
+            {
+              "id": "l2",
+              "code": "cases v",
+              "indent": 1
+            },
+            {
+              "id": "l3",
+              "code": "simp only [addVec]",
+              "indent": 1
+            },
+            {
+              "id": "l4",
+              "code": "congr 1 <;> exact Nat.add_comm _ _",
+              "indent": 1
+            }
+          ],
+          "altAnswers": [
+            [
+              "cases v",
+              "cases u",
+              "simp only [addVec]",
+              "congr 1 <;> exact Nat.add_comm _ _"
+            ]
+          ],
+          "distractorLines": [
+            {
+              "id": "d1",
+              "code": "rfl",
+              "indent": 1
+            }
+          ]
+        },
+        {
+          "id": "u14-l3-e18",
+          "kind": "assemble",
+          "prompt": "Boss Proof 3: Prove functor composition for `Prod.map`",
+          "subtitle": "Mapping `(f₁, f₂)` then `(g₁, g₂)` over a pair `p : α × β` equals mapping `(g₁ ∘ f₁, g₂ ∘ f₂)` in one pass.",
+          "editorTemplate": "theorem prod_map_comp {α β γ δ ε ζ : Type}\n    (f₁ : α → γ) (f₂ : β → δ) (g₁ : γ → ε) (g₂ : δ → ζ) (p : α × β) :\n    Prod.map g₁ g₂ (Prod.map f₁ f₂ p) = Prod.map (g₁ ∘ f₁) (g₂ ∘ f₂) p := by\n  {{answer}}",
+          "hint": "Unpack `p` with `cases p` and both sides compute to `(g₁ (f₁ a), g₂ (f₂ b))`, closed by `rfl`!",
+          "explanation": "Just like `Sum.map`, `Prod.map` respects function composition. Unpacking `p` with `cases p` exposes `(a, b)`, reducing both sides identically.",
+          "answerTokens": [
+            "cases",
+            "p;",
+            "rfl"
+          ],
+          "distractors": [
+            "induction",
+            "omega",
+            "nomatch"
+          ]
+        },
+        {
+          "id": "u14-l3-e19",
+          "kind": "fill_sorry",
+          "prompt": "Boss Proof 4: Bridge Boolean `o.isSome = true` and logical `∃ x, o = some x`",
+          "subtitle": "Connecting executable `Bool` checks to `Prop` specifications is the heartbeat of verified software!",
+          "hint": "Split the `↔` with `constructor`, then case-split `o` in the forward direction (`none` fails via `nomatch h`, `some x` provides `⟨x, rfl⟩`), and unpack `⟨x, hx⟩` in the reverse direction!",
+          "explanation": "Proving `o.isSome = true ↔ ∃ x, o = some x` bridges a fast runtime Boolean test (`o.isSome`) with a rich mathematical existential (`∃ x, o = some x`).",
+          "codeTemplate": "theorem isSome_iff_exists {α : Type} (o : Option α) :\n    o.isSome = true ↔ ∃ x, o = some x := by\n  ___0___\n  · intro h\n    ___1___ o with\n    | none => ___2___ h\n    | some x => exact ⟨x, rfl⟩\n  · intro h\n    cases h with\n    | intro x hx => rw [hx]; rfl",
+          "answers": [
+            "constructor",
+            "cases",
+            "nomatch"
+          ],
+          "choices": [
+            "constructor",
+            "cases",
+            "nomatch",
+            "injection",
+            "induction",
+            "rfl"
+          ]
+        },
+        {
+          "id": "u14-l3-e20",
+          "kind": "tactic_step",
+          "prompt": "Final Boss: Prove scaling a `Rect` by `k` multiplies its area by `k * k`",
+          "subtitle": "Unfold `area` and `scaleRect`, and rearrange the 4-factor product using pure Lean 4 `Nat` multiplication laws!",
+          "theoremSignature": "structure Rect where\n  w : Nat\n  h : Nat\n\ndef area (r : Rect) : Nat := r.w * r.h\n\ndef scaleRect (k : Nat) (r : Rect) : Rect :=\n  { w := k * r.w, h := k * r.h }\n\ntheorem area_scaleRect (k : Nat) (r : Rect) : area (scaleRect k r) = k * k * area r := by\n  cases r with\n  | mk w h =>",
+          "hint": "Unfold `area` and `scaleRect`, associate both sides to the right (`Nat.mul_assoc`), then swap `w` and `k` using `Nat.mul_left_comm w k h`!",
+          "explanation": "Because `k * w * (k * h)` is nonlinear, `omega` cannot solve it! Using `Nat.mul_assoc` and `Nat.mul_left_comm` proves the quadratic scaling law purely inside core Lean 4.",
+          "steps": [
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "area (scaleRect k { w := w, h := h }) = k * k * area { w := w, h := h }"
+              },
+              "prompt": "Unfold `area` and `scaleRect` on both sides:",
+              "options": [
+                {
+                  "code": "simp only [area, scaleRect]",
+                  "note": "Reduces goal to k * w * (k * h) = k * k * (w * h)"
+                },
+                {
+                  "code": "omega",
+                  "note": "omega cannot solve nonlinear multiplication"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "k * w * (k * h) = k * k * (w * h)"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "k * w * (k * h) = k * k * (w * h)"
+              },
+              "prompt": "Associate both sides to the right so `w` and `k` stand side-by-side:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_assoc, Nat.mul_assoc]",
+                  "note": "Turns goal into k * (w * (k * h)) = k * (k * (w * h))"
+                },
+                {
+                  "code": "rw [Nat.mul_comm]"
+                },
+                {
+                  "code": "rfl"
+                }
+              ],
+              "correctIndex": 0,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "k * (w * (k * h)) = k * (k * (w * h))"
+              }
+            },
+            {
+              "stateBefore": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "k * (w * (k * h)) = k * (k * (w * h))"
+              },
+              "prompt": "Swap the inner `w` and `k` factors with `Nat.mul_left_comm`:",
+              "options": [
+                {
+                  "code": "rw [Nat.mul_assoc]"
+                },
+                {
+                  "code": "rw [Nat.mul_left_comm w k h]",
+                  "note": "Rewrites w * (k * h) to k * (w * h) and closes the goal!"
+                },
+                {
+                  "code": "exact rfl"
+                }
+              ],
+              "correctIndex": 1,
+              "stateAfter": {
+                "caseLabel": "case mk",
+                "hypotheses": [
+                  {
+                    "name": "k w h",
+                    "type": "Nat"
+                  }
+                ],
+                "goal": "No goals",
+                "solved": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
