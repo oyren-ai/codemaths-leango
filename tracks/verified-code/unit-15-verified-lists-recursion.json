@@ -2324,7 +2324,7 @@
           "id": "u15-l2-e9",
           "kind": "fill_sorry",
           "prompt": "Prove `xs.reverse.length = xs.length` from scratch",
-          "subtitle": "Unfold `(x :: xs).reverse` with `List.reverse_cons`, split `.length` across `++` with `List.length_append`, and apply `ih`!",
+          "subtitle": "Complete the inductive step by rewriting the reversed cons list, splitting length over append, and applying the induction hypothesis.",
           "hint": "Fill in `List.reverse_cons`, `List.length_append`, and `ih`.",
           "explanation": "`(x :: xs).reverse.length` becomes `(xs.reverse ++ [x]).length = xs.reverse.length + 1 = xs.length + 1 = (x :: xs).length`!",
           "codeTemplate": "theorem my_length_reverse {α : Type} (xs : List α) : xs.reverse.length = xs.length := by\n  induction xs with\n  | nil => rfl\n  | cons x xs ih =>\n    rw [___0___, ___1___, ___2___]\n    rfl",

@@ -2284,8 +2284,8 @@
         {
           "id": "u0-l3-e18",
           "kind": "fill_sorry",
-          "prompt": "Boss Challenge: pick `intro`, `have`, `exact`, and `rfl` across two proofs",
-          "subtitle": "Every tactic goes into the exact spot matching its Infoview job.",
+          "prompt": "Boss Challenge: fill in the four missing tactics across both proofs",
+          "subtitle": "Match each slot to what the Infoview goal asks for.",
           "hint": "Use `intro` to assume `hp`, `have` to build `hq : Q`, `exact` to cite `hq`, and `rfl` for `3 * 4 = 12`.",
           "explanation": "`intro`, `have`, `exact`, and `rfl` form the core toolkit of Unit 1 — with these four moves you can already verify real logic and computation proofs.",
           "codeTemplate": "theorem step_combo (P Q : Prop) (f : P → Q) : P → Q := by\n  ___0___ hp\n  ___1___ hq : Q := f hp\n  ___2___ hq\n\ntheorem prod_check : 3 * 4 = 12 := by\n  ___3___",

@@ -1691,7 +1691,7 @@
           "id": "u10-l2-e19",
           "kind": "order_lines",
           "prompt": "Prove `doubleRec n = n * 2` for EVERY `n : Nat` by induction!",
-          "subtitle": "Use `induction n with`, close `| zero => rfl`, then in `| succ k ih =>` unfold `doubleRec`, rewrite with `ih`, and rewrite with `Nat.succ_mul` (`(k + 1) * 2 = k * 2 + 2`).",
+          "subtitle": "Order the base case and inductive step cleanly — watch out for the distractor that drops the inductive hypothesis.",
           "theoremSignature": "def doubleRec (n : Nat) : Nat :=\n  match n with\n  | 0 => 0\n  | k + 1 => doubleRec k + 2\n\ntheorem doubleRec_eq (n : Nat) : doubleRec n = n * 2 := by",
           "hint": "Start with `induction n with` (not `cases n with`, which lacks `ih`!). In `| succ k ih =>`, run `dsimp [doubleRec]`, `rw [ih]`, and `rw [Nat.succ_mul]`.",
           "explanation": "In `| zero => rfl`, both sides compute to `0`. In `| succ k ih =>`, `dsimp [doubleRec]` exposes `doubleRec k + 2 = (k + 1) * 2`, `rw [ih]` turns the left side into `k * 2 + 2`, and `rw [Nat.succ_mul]` turns `(k + 1) * 2` into `k * 2 + 2`—closing the proof for all infinitely many `n : Nat`!",

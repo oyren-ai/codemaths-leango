@@ -1879,7 +1879,7 @@
         {
           "id": "u12-l2-e19",
           "kind": "fill_sorry",
-          "prompt": "Boss 4: Combine `suffices` and `Classical.byContradiction` to prove `a = b` from `a ≤ b` and `¬(a < b)`",
+          "prompt": "Boss 4: Prove `a = b` from `a ≤ b` and `¬(a < b)` using a backward intermediate goal and contradiction",
           "hint": "State `suffices h : b ≤ a by omega` (since `a ≤ b` and `b ≤ a` force `a = b`), then prove `b ≤ a` by contradiction using `h2 : ¬(a < b)`!",
           "explanation": "`suffices` turns antisymmetry (`a ≤ b ∧ b ≤ a → a = b`) into a crisp backward reduction, and `omega` connects `¬(b ≤ a)` to `a < b`.",
           "codeTemplate": "theorem eq_of_le_not_lt (a b : Nat) (h1 : a ≤ b) (h2 : ¬(a < b)) : a = b := by\n  ___0___ h : b ≤ a by omega\n  apply ___1___\n  intro hnb\n  exact ___2___ (by omega)",
